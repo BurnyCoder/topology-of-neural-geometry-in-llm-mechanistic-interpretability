@@ -10,7 +10,7 @@ from huggingface_hub import CommitOperationAdd, HfApi
 
 from neurotopo import config
 from neurotopo.data import hub
-from neurotopo.report.science import GIT, REVIEW
+from neurotopo.report.science import GIT
 
 log = logging.getLogger(__name__)
 
@@ -61,8 +61,9 @@ def run():
               if hasattr(f,"blob_id")}
     manifest = json.loads((config.path("inputs")/"manifest.json").read_text())
     payload = {"README.md":hub.dataset_card(manifest).encode(), "paper.pdf":root/"paper/main.pdf",
-               "summary.md":external_markdown(root/"reports/summary.md"),
-               f"reports/reviews/{REVIEW}.md":external_markdown(root/f"reports/reviews/{REVIEW}.md")}
+               "summary.md":external_markdown(root/"reports/summary.md")}
+    for review in sorted((root / "reports/reviews").glob("2???-??-??-*.md")):
+        payload[review.relative_to(root).as_posix()] = external_markdown(review)
     # A running publish log is incomplete. Experiment logs are already closed and can be mirrored.
     active_logs = {Path(h.baseFilename).resolve() for h in logging.getLogger().handlers if hasattr(h,"baseFilename")}
     for folder in ("results","logs"):

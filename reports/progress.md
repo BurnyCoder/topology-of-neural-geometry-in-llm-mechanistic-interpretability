@@ -1,5 +1,7 @@
 # Progress
 
+**1 December 2026.** A comparison with the pre-audit publication identified missing material in the paper, experiment reports, dataset guide and literature reviews. The restored figures and explanations use the corrected November evidence. The explorer’s Method A button and the help links for four renamed result rows now point to their glossary entries. [Content review and reproduction command](reviews/2026-12-01-content-preservation.md) · [Results and schema comparison](../results/publication/content_preservation.json)
+
 **26 November 2026.** The independent replay recovered the registered H1 decision. The [audit report](reviews/2026-11-26-scientific-audit.md) records the changes to H4 agreement, H5 eligibility, near-closure scoring, path certificates and calibration. The [study result tables](../results/science/) contain the current observations. Both steering phases remain untested.
 
 

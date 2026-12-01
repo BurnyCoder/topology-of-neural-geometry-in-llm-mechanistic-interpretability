@@ -1,0 +1,38 @@
+{
+  "baseline": "880e7a353c2172f019ef449cc0ff3666a39955b3",
+  "baseline_paths_present": 474,
+  "baseline_markdown_files": 41,
+  "baseline_markdown_image_targets_by_file": 36,
+  "original_readme_anchors_retained": 22,
+  "original_paper_figures_retained": 21,
+  "current_paper_figures": 22,
+  "original_paper_citations_retained": 37,
+  "current_paper_citations": 43,
+  "changed_existing_result_json_checked": 13,
+  "changed_existing_explorer_json_checked": 45,
+  "changed_existing_tables": {
+    "results/exp1/per_cloud.csv.gz": {
+      "rows": 39000,
+      "previous_columns": 27,
+      "identity_column": "sample_id"
+    },
+    "results/exp2/invariants.csv": {
+      "rows": 44,
+      "previous_columns": 34,
+      "identity_column": "id"
+    },
+    "results/exp4/bottleneck_matrix.csv": {
+      "rows": 52,
+      "previous_columns": 53,
+      "identity_column": "Unnamed: 0"
+    },
+    "results/exp5/projection.csv": {
+      "rows": 14,
+      "previous_columns": 11,
+      "identity_column": "id"
+    }
+  },
+  "changed_existing_arrays": {
+    "results/exp3/theta_B.npz": 2
+  }
+}

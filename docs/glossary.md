@@ -37,6 +37,8 @@ The **concept** of a point is what it stands for: a weekday, a month, a hue, a r
 ### Prompt-template design
 Several prompts share a concept label. The cluster-centre null preserves each prompt's offset from its observed concept mean and draws new concept centres. Labels specify groups even when their point clouds overlap. [Reference implementation](../src/neurotopo/tda/nulls.py)
 
+<a id="method-a-exact-topology-of-the-fitted-shape"></a>
+
 ## Method A and the catalog object
 
 ### Fitted shape (13 families)

@@ -1,4 +1,5 @@
 """Release-level regressions against a fixed, independently checked study corpus."""
+import json
 import re
 
 import pandas as pd
@@ -127,3 +128,38 @@ def test_mirror_preserves_historical_git_bytes_and_normalizes_new_text():
     assert mirrored_text(legacy, git_id(canonical)) == canonical
     assert mirrored_text(legacy, None) == canonical
     assert mirrored_text(b"a\0\r\nb", None) == b"a\0\r\nb"
+
+def test_paper_keeps_worked_example_controls_and_projection_figures():
+    paper = (config.ROOT / "paper/main.tex").read_text(encoding="utf-8")
+    figures = set(re.findall(r"\\includegraphics(?:\[[^]]*\])?\{([^}]+)\}", paper))
+    for stem in ("toy", "traversal", "power", "detected_voids", "top10", "exp1_outliers", "scientific_audit"):
+        assert f"fig_{stem}.png" in figures
+
+
+def test_dataset_guide_identifies_every_observation_and_its_reference_test():
+    assessment = pd.read_csv(config.path("results") / "science/dataset_assessment.csv")
+    guide = (config.ROOT / "reports/findings_per_dataset.md").read_text(encoding="utf-8")
+    for row in assessment.itertuples():
+        assert f"| {row.id} | {row.N} | {row.D} | {row.family} | {row.design} | {row.p_top_loop:.3f} | {row.p_top_void:.3f} |" in guide
+
+def test_explorer_glossary_buttons_point_to_published_terms():
+    glossary = (config.ROOT / "docs/glossary.md").read_text(encoding="utf-8")
+    headings = re.findall(r"^#{1,3} (.+)$", glossary, re.MULTILINE)
+    anchors = {re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-") for h in headings}
+    docs = config.ROOT / "docs"
+    for filename in ("index.html", "examples.html", "worked_example.html"):
+        content = (docs / filename).read_text(encoding="utf-8")
+        terms = set(re.findall(r"""(?:q|term)\(["']([a-z0-9_-]+)["']""", content))
+        terms.update(re.findall(r"glossary\.md#([\w-]+)", content))
+        assert terms <= anchors, (filename, terms - anchors)
+        assert 'onclick="openGloss()"' in content
+
+    # The table attaches help by row label. A label change can silently remove a working button.
+    page = (docs / "index.html").read_text(encoding="utf-8")
+    row_terms = json.loads(re.search(r"const TERMS = (\{.*?\});", page, re.DOTALL).group(1))
+    assert {slug for pairs in row_terms.values() for slug, _ in pairs} <= anchors
+    inventory = json.loads((docs / "data/manifest.json").read_bytes())
+    for group in inventory.values():
+        for item in group:
+            data = json.loads((docs / "data" / (item["id"] + ".json")).read_bytes())
+            assert {row[0] for row in data["rows"]} == set(row_terms)
