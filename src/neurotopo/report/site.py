@@ -1,7 +1,7 @@
 """`run.py site`: the GitHub Pages explorer (docs/index.html + docs/data/*.json), built from results/.
 
 Global context: an interactive page to inspect, for each of the 44 clouds, the top-3 PCA points (coloured by
-concept or by the cohomology coordinate theta_B), the fitted shape, the loop B used for steering, the alpha complex
+concept or by the cohomology coordinate theta_B), the fitted shape, the candidate loop B for the postponed steering experiment, the alpha complex
 at a radius r with a birth path for each loop and a shell of each void alive at r, the alpha persistence
 diagram with the design-matched null thresholds (H1 and H2), and the Method A / Method B invariants and
 travel-around-the-hole statistics. A second page, docs/worked_example.html, renders docs/worked_example.md (the

@@ -140,7 +140,8 @@ def dataset_measurements_table() -> str:
     """One row per observed cloud, with the audit's dimensions, fit and nominal reference tests."""
     data = pd.read_csv(res("science", "dataset_assessment.csv"))
     columns = {"id": "Dataset", "N": "Points", "D": "Input dimensions", "family": "Fitted family",
-               "design": "Null design", "p_top_loop": "3D loop p", "p_top_void": "3D void p"}
+               "design": "Null design", "p_top_loop": "3D loop p", "p_top_void": "3D void p",
+               "q_top_loop": "Loop BH q", "q_top_void": "Void BH q"}
     return tables.md_table(data[list(columns)].rename(columns=columns))
 
 

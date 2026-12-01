@@ -104,7 +104,7 @@ The enrolled catalog is a valid target for reproducing its labeling convention. 
 Including all eligible contractible catalog objects gives 350/4144 false positives among flagged clouds (0.0845, 95\% interval [0.0712, 0.0977]). The published six-family restriction gave 230/3547. The corrected estimate remains below the 10\% trigger for a distance-to-measure ablation. The flag is computed from distances to dense shape samples and has no recorded injection truth. Its association with false detections is descriptive. All four noiseless analytic controls (circle, gapped arc, sphere and cap) have the expected Betti vector at the specified radius. P and S discard the circle loop and sphere void on these designs, while Ba retains both. All three return the contractible vector on the gapped controls. \evidence{results/science/false_positives.csv}{Group and contrast intervals}. \evidence{results/science/analytic_controls.csv}{Analytic controls}.
 
 \paragraph{Which features the benchmark rewards.}
-The test catalog contains 39000 clouds from 13 families. Validation uses 1560 separate clouds and the margin admits 30114 test clouds. P uses the empirical score within each positive homological degree, with Bonferroni correction. S replaces the loop statistic by Rips H1 and retains the alpha void statistic. Ba uses validation-selected cutoffs $\pi_1>3.0$ and $\pi_2>1.4$. The component rule uses single linkage with validation-selected spacing multiplier 12.0 and minimum cluster fraction 0.02. Bb maps the predicted family to its validation-mode target. Bc always chooses the validation majority. At the exploratory margin cut $\rho_A\geq4$, Ba scores 0.923 and Bb scores 0.820. That cut leaves 0 tori. The change in family composition limits comparison with the registered cohort. \evidence{reports/exp1_synthetic.md}{Estimator definitions, controls and family results}. \evidence{results/power/val_tuning.json}{Validation tuning}.
+The test catalog contains 39000 clouds from 13 families. Validation uses 1560 separate clouds and the margin admits 30114 test clouds. P uses the empirical score within each positive homological degree, with Bonferroni correction. S replaces the loop statistic by Rips H1 and retains the alpha void statistic. Ba uses validation-selected cutoffs $\pi_1>3.0$ and $\pi_2>1.4$. The component rule uses single linkage with validation-selected spacing multiplier 12.0 and minimum cluster fraction 0.02. Bb maps the predicted family to its validation-mode target. Bc always chooses the validation majority. At the exploratory cut $\rho_A\geq4$, 18454 clouds remain, including 0 tori. Giving each represented family equal weight yields 0.751 for P, 0.923 for Ba and 0.820 for Bb. On the same predictions, equal weight per cloud gives P 0.868 and Bb 0.859. The plotted margin bins use the latter weighting. \evidence{reports/exp1_synthetic.md}{Estimator definitions, controls and family results}. \evidence{results/power/val_tuning.json}{Validation tuning}.
 
 \subsection{Reference calibration and path verification}
 
@@ -200,7 +200,7 @@ The first experiment varies the placement and spread of synthetic concept cluste
 
 \clearpage
 \subsection{Catalog estimator performance and the outlier control}
-The upper panel uses the entire eligible cohort. The lower panel conditions on a contractible catalog target and separates groups by the distance-to-shape proxy. \evidence{results/science/benchmark.csv}{Catalog accuracy}. \evidence{results/science/false_positives.csv}{Conditional numerators and denominators}.
+The upper panel uses the entire eligible cohort. The lower panel conditions on a contractible catalog target. A cloud is flagged when its greatest point-to-reference-sample distance exceeds 6 times its median distance. P's flagged false-positive fractions are 0.067, 0.084 and 0.093 at multipliers 4, 6 and 8. D7 specified the middle multiplier before computing the proxy. The outer two are post hoc. \evidence{results/exp1/outliers.json}{Proxy sensitivity}. \evidence{results/science/benchmark.csv}{Catalog accuracy}. \evidence{results/science/false_positives.csv}{Conditional numerators and denominators}.
 
 \begin{figure}[!htbp]\centering
 \includegraphics[width=.98\linewidth,height=.35\textheight,keepaspectratio]{fig_exp1_estimators.png}
@@ -208,10 +208,11 @@ The upper panel uses the entire eligible cohort. The lower panel conditions on a
 
 \begin{figure}[!htbp]\centering
 \includegraphics[width=.98\linewidth,height=.35\textheight,keepaspectratio]{fig_exp1_outliers.png}
-\caption{False-positive rate on all eligible contractible catalog objects, stratified by the measured distance-to-shape flag. The dashed line is the conditional ablation trigger.}\label{fig:exp1-outliers}\end{figure}
+\caption{False-positive rate on all eligible contractible catalog objects, stratified by the measured distance-to-shape flag. The dashed line is the conditional ablation trigger for P.}\label{fig:exp1-outliers}\end{figure}
 
 \clearpage
 \subsection{Selected loops and voids}
+Of the 6 nominal void detections across 44 datasets, 3 survive the separate BH adjustment over void tests. All are toy networks. The fractions of 80\% subsamples exceeding the original void threshold are 0.765, 0.690 and 0.000 for 20, 8 and 6 features. \evidence{reports/findings_per_dataset.md}{Adjusted tests for all datasets}. \evidence{results/exp2/invariants.csv}{Subsample frequencies}.
 \begin{figure}[!htbp]\centering
 \includegraphics[width=.98\linewidth,height=0.46\textheight,keepaspectratio]{fig_highlights.png}
 \caption{The leading loop or void passes its across-cloud correction. Top-row loops additionally have unit label winding along the illustrated path. The exploratory gallery rule differs from the H1 conjunction.}\label{fig:highlights}\end{figure}

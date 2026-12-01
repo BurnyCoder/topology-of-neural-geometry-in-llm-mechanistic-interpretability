@@ -19,55 +19,55 @@ Full and partial A/B agreement differ for four datasets when estimated component
 
 ## Measured datasets
 
-N counts points. The input dimension precedes PCA. The last two columns give nominal, design-matched Monte Carlo p-values for the largest alpha death/birth ratio in the indicated degree. The [full measurements](../results/science/dataset_assessment.csv) also report the upper reference quantiles, BH adjustments, subsample frequencies and separate ten-PC tests where available. Rows representing class means and rows representing individual prompts are different analysis units.
+N counts points. The input dimension precedes PCA. The two p columns give nominal, design-matched Monte Carlo tail probabilities for the largest alpha death/birth ratio. The last two columns give the Benjamini–Hochberg (BH) adjustment across all datasets, applied separately to loops and voids. The [full measurements](../results/science/dataset_assessment.csv) also report the upper reference quantiles, BH adjustments, subsample frequencies and separate ten-PC tests where available. Rows representing class means and rows representing individual prompts are different analysis units.
 
 <!-- BEGIN:dataset_measurements -->
-| Dataset | Points | Input dimensions | Fitted family | Null design | 3D loop p | 3D void p |
-|---|---|---|---|---|---|---|
-| C1_gp_0 | 200 | 768 | helix | gaussian | 1.000 | 1.000 |
-| C1_gp_1 | 200 | 768 | ringing | gaussian | 1.000 | 1.000 |
-| C1_gp_2 | 200 | 768 | helix | gaussian | 1.000 | 1.000 |
-| C1_gp_3 | 200 | 768 | helix | gaussian | 1.000 | 0.955 |
-| C1_gp_4 | 200 | 768 | ringing | gaussian | 1.000 | 1.000 |
-| C1_gp_5 | 200 | 768 | helix | gaussian | 1.000 | 1.000 |
-| C1_gp_6 | 200 | 768 | helix | gaussian | 1.000 | 0.996 |
-| C1_gp_7 | 200 | 768 | helix | gaussian | 1.000 | 1.000 |
-| C1_gp_8 | 200 | 768 | helix | gaussian | 1.000 | 1.000 |
-| C1_gp_9 | 200 | 768 | helix | gaussian | 1.000 | 1.000 |
-| C1_walk_0 | 200 | 768 | ringing | gaussian | 1.000 | 1.000 |
-| C1_walk_1 | 200 | 768 | ringing | gaussian | 1.000 | 1.000 |
-| C1_walk_2 | 200 | 768 | ringing | gaussian | 1.000 | 1.000 |
-| C1_walk_3 | 200 | 768 | ringing | gaussian | 1.000 | 1.000 |
-| C1_walk_4 | 200 | 768 | ringing | gaussian | 1.000 | 1.000 |
-| C1_walk_5 | 200 | 768 | ringing | gaussian | 1.000 | 1.000 |
-| C1_walk_6 | 200 | 768 | ringing | gaussian | 1.000 | 1.000 |
-| C1_walk_7 | 200 | 768 | ringing | gaussian | 1.000 | 1.000 |
-| C1_walk_8 | 200 | 768 | ringing | gaussian | 1.000 | 1.000 |
-| C1_walk_9 | 200 | 768 | ringing | gaussian | 1.000 | 1.000 |
-| C3_gpt2_wpos_init | 1023 | 768 | blob | gaussian | 0.299 | 0.020 |
-| C3_grokking_WE_init | 113 | 128 | blob | gaussian | 0.046 | 0.191 |
-| C3_grokking_WE_memorised | 113 | 128 | blob | gaussian | 0.831 | 0.612 |
-| C3_llama_counting_init | 150 | 4096 | clusters | gaussian | 0.881 | 1.000 |
-| C3_llama_months_init | 144 | 4096 | clusters | cluster | 0.074 | 0.863 |
-| C3_llama_weekdays_init | 49 | 4096 | polytope | cluster | 0.765 | 0.045 |
-| C3_tms_dense | 5 | 3 | polytope | gaussian | 0.001 | 0.019 |
-| R1_gpt2_wpos | 1023 | 768 | sphere | gaussian | 1.000 | 1.000 |
-| R2_grokking_WE | 113 | 128 | helix | gaussian | 0.001 | 0.990 |
-| R3_tms_n20 | 20 | 3 | sphere | gaussian | 0.191 | 0.001 |
-| R3_tms_n6 | 6 | 3 | polytope | gaussian | 0.087 | 0.001 |
-| R3_tms_n8 | 8 | 3 | polytope | gaussian | 0.004 | 0.001 |
-| R4_llama_counting | 150 | 4096 | ringing | gaussian | 1.000 | 1.000 |
-| R4b_pythia_counting | 150 | 1024 | ringing | gaussian | 1.000 | 1.000 |
-| R5a_llama_weekdays | 49 | 4096 | helix | cluster | 0.094 | 0.518 |
-| R5a_llama_weekdays_means | 7 | 4096 | sphere | gaussian | 0.731 | 0.072 |
-| R5b_llama_months | 144 | 4096 | helix | cluster | 0.002 | 0.743 |
-| R5b_llama_months_means | 12 | 4096 | helix | gaussian | 0.001 | 0.152 |
-| R5c_llama_days_time | 336 | 4096 | ringing | cluster | 0.013 | 0.268 |
-| R6_llama_years | 199 | 4096 | cone | gaussian | 0.775 | 0.739 |
-| R7_llama_colors | 900 | 4096 | cone | cluster | 0.001 | 0.480 |
-| R8a_llama_temperature | 150 | 4096 | ringing | gaussian | 1.000 | 1.000 |
-| R8b_llama_age | 99 | 4096 | clusters | gaussian | 0.449 | 1.000 |
-| R9_llama_truth_cities | 1496 | 4096 | ringing | gaussian | 0.861 | 0.672 |
+| Dataset | Points | Input dimensions | Fitted family | Null design | 3D loop p | 3D void p | Loop BH q | Void BH q |
+|---|---|---|---|---|---|---|---|---|
+| C1_gp_0 | 200 | 768 | helix | gaussian | 1.000 | 1.000 | 1.000 | 1.000 |
+| C1_gp_1 | 200 | 768 | ringing | gaussian | 1.000 | 1.000 | 1.000 | 1.000 |
+| C1_gp_2 | 200 | 768 | helix | gaussian | 1.000 | 1.000 | 1.000 | 1.000 |
+| C1_gp_3 | 200 | 768 | helix | gaussian | 1.000 | 0.955 | 1.000 | 1.000 |
+| C1_gp_4 | 200 | 768 | ringing | gaussian | 1.000 | 1.000 | 1.000 | 1.000 |
+| C1_gp_5 | 200 | 768 | helix | gaussian | 1.000 | 1.000 | 1.000 | 1.000 |
+| C1_gp_6 | 200 | 768 | helix | gaussian | 1.000 | 0.996 | 1.000 | 1.000 |
+| C1_gp_7 | 200 | 768 | helix | gaussian | 1.000 | 1.000 | 1.000 | 1.000 |
+| C1_gp_8 | 200 | 768 | helix | gaussian | 1.000 | 1.000 | 1.000 | 1.000 |
+| C1_gp_9 | 200 | 768 | helix | gaussian | 1.000 | 1.000 | 1.000 | 1.000 |
+| C1_walk_0 | 200 | 768 | ringing | gaussian | 1.000 | 1.000 | 1.000 | 1.000 |
+| C1_walk_1 | 200 | 768 | ringing | gaussian | 1.000 | 1.000 | 1.000 | 1.000 |
+| C1_walk_2 | 200 | 768 | ringing | gaussian | 1.000 | 1.000 | 1.000 | 1.000 |
+| C1_walk_3 | 200 | 768 | ringing | gaussian | 1.000 | 1.000 | 1.000 | 1.000 |
+| C1_walk_4 | 200 | 768 | ringing | gaussian | 1.000 | 1.000 | 1.000 | 1.000 |
+| C1_walk_5 | 200 | 768 | ringing | gaussian | 1.000 | 1.000 | 1.000 | 1.000 |
+| C1_walk_6 | 200 | 768 | ringing | gaussian | 1.000 | 1.000 | 1.000 | 1.000 |
+| C1_walk_7 | 200 | 768 | ringing | gaussian | 1.000 | 1.000 | 1.000 | 1.000 |
+| C1_walk_8 | 200 | 768 | ringing | gaussian | 1.000 | 1.000 | 1.000 | 1.000 |
+| C1_walk_9 | 200 | 768 | ringing | gaussian | 1.000 | 1.000 | 1.000 | 1.000 |
+| C3_gpt2_wpos_init | 1023 | 768 | blob | gaussian | 0.299 | 0.020 | 1.000 | 0.176 |
+| C3_grokking_WE_init | 113 | 128 | blob | gaussian | 0.046 | 0.191 | 0.253 | 0.934 |
+| C3_grokking_WE_memorised | 113 | 128 | blob | gaussian | 0.831 | 0.612 | 1.000 | 1.000 |
+| C3_llama_counting_init | 150 | 4096 | clusters | gaussian | 0.881 | 1.000 | 1.000 | 1.000 |
+| C3_llama_months_init | 144 | 4096 | clusters | cluster | 0.074 | 0.863 | 0.362 | 1.000 |
+| C3_llama_weekdays_init | 49 | 4096 | polytope | cluster | 0.765 | 0.045 | 1.000 | 0.330 |
+| C3_tms_dense | 5 | 3 | polytope | gaussian | 0.001 | 0.019 | 0.011 | 0.176 |
+| R1_gpt2_wpos | 1023 | 768 | sphere | gaussian | 1.000 | 1.000 | 1.000 | 1.000 |
+| R2_grokking_WE | 113 | 128 | helix | gaussian | 0.001 | 0.990 | 0.011 | 1.000 |
+| R3_tms_n20 | 20 | 3 | sphere | gaussian | 0.191 | 0.001 | 0.700 | 0.015 |
+| R3_tms_n6 | 6 | 3 | polytope | gaussian | 0.087 | 0.001 | 0.376 | 0.015 |
+| R3_tms_n8 | 8 | 3 | polytope | gaussian | 0.004 | 0.001 | 0.029 | 0.015 |
+| R4_llama_counting | 150 | 4096 | ringing | gaussian | 1.000 | 1.000 | 1.000 | 1.000 |
+| R4b_pythia_counting | 150 | 1024 | ringing | gaussian | 1.000 | 1.000 | 1.000 | 1.000 |
+| R5a_llama_weekdays | 49 | 4096 | helix | cluster | 0.094 | 0.518 | 0.376 | 1.000 |
+| R5a_llama_weekdays_means | 7 | 4096 | sphere | gaussian | 0.731 | 0.072 | 1.000 | 0.453 |
+| R5b_llama_months | 144 | 4096 | helix | cluster | 0.002 | 0.743 | 0.018 | 1.000 |
+| R5b_llama_months_means | 12 | 4096 | helix | gaussian | 0.001 | 0.152 | 0.011 | 0.836 |
+| R5c_llama_days_time | 336 | 4096 | ringing | cluster | 0.013 | 0.268 | 0.082 | 1.000 |
+| R6_llama_years | 199 | 4096 | cone | gaussian | 0.775 | 0.739 | 1.000 | 1.000 |
+| R7_llama_colors | 900 | 4096 | cone | cluster | 0.001 | 0.480 | 0.011 | 1.000 |
+| R8a_llama_temperature | 150 | 4096 | ringing | gaussian | 1.000 | 1.000 | 1.000 | 1.000 |
+| R8b_llama_age | 99 | 4096 | clusters | gaussian | 0.449 | 1.000 | 1.000 | 1.000 |
+| R9_llama_truth_cities | 1496 | 4096 | ringing | gaussian | 0.861 | 0.672 | 1.000 | 1.000 |
 <!-- END:dataset_measurements -->
 
 ## Interpreting individual clouds

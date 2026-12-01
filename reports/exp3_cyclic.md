@@ -19,7 +19,7 @@ Date: 2026-11-15. Code: `src/neurotopo/experiments/exp3_cyclic.py`, `exp3_postho
 - **H1-A: 0/3.** All three primary fits are helices.
 - **H1-B: 0/3.**
   - Weekdays: (a) no.
-  - Months: (a) yes, but (b)–(d) no. DREiMac built no coordinate, because the Rips class's death is less than twice its birth.
+  - Months pass the 3D alpha test. The selected 3D Rips class dies before twice its birth scale, so DREiMac returns no strict coordinate. The 3D alignment and winding are unmeasured, and the registered conjunction fails. [Gate-level evidence](../results/science/decisions.csv)
   - Residues: (a) yes, (b) yes (Holm p = 6.0e-05), (c) yes, (d) no.
 - **H2:** Method A not falsified, Method B not falsified. Ordinal sets passing: 0/6. Init controls: 0/3. Random-process controls: 0/20.
 - **H3:** Method A fail, Method B fail.
@@ -33,10 +33,10 @@ This changes no verdict.
 - **Residues:** 3D R = 0.96, winding -1; top-10 R = 0.20, winding 0.
 - **Colours:** 3D R = 0.94, winding -1; top-10 R = 0.97, winding -1.
 - **Weekdays:** 3D R = 0.06, winding 0.
-- **Days with times (day):** 3D R = 0.18, winding 0. Its Rips class [0.40, 0.43] does not overlap the significant alpha bar (overlap: no; audit D8), so this coordinate does not describe the significant loop, which lies inside one day's cluster.
+- **Days with times (day):** 3D R = 0.18, winding 0. The chosen Rips interval is [0.40, 0.43]. Its range and that of the significant alpha interval have no scale in common under the audit's radius conversion. The alpha representative lies inside one day's cluster. [Range comparison and localisation](exp7_audit.md)
 - **Overlap of the relaxed-range class with the significant alpha bar (audit D8):** months yes, residues yes, colours yes, weekdays no, days_time no.
 - **Month means (12 points):** 3D R = 0.83, winding 1; top-10 winding 1.
-- **Non-cyclic records with |winding| = 1** (ordinal sets and random-process controls, 3D and top-10): 1.
+- **Non-cyclic records with |winding| = 1** (ordinal sets and random-process controls, counting each dataset once over 3D and ten PCs): 1 (R1_gpt2_wpos). [Exploratory coordinates](../results/exp3/posthoc_relaxed_range.json)
 
 <!-- BEGIN:exp3 -->
 H1 (co-primary): Method A: 0/3 datasets pass, Method B: 0/3 datasets pass
@@ -82,6 +82,6 @@ The weekday loop fails in 3D. Months pass that gate but lack a strict Rips coord
 
 ## What the controls contribute
 
-For the primary comparison the six registered 3D alignments share a Holm adjustment. A refused coordinate receives one for this decision and has no measured angle or winding. In H2 the ordinal and initialization controls use unadjusted tests. The registered falsification rule requires at least two ordinal passes or any designated initialization pass. The random walks and Gaussian processes are an additional empirical comparison. The strict rule also misses all primary positives, which limits what its observed specificity can establish. [Registration and amendments](preregistration.md) · [Status and multiplicity for each eligible dataset](../results/science/decisions.csv)
+For the primary comparison the six registered 3D alignments share a Holm adjustment. A refused coordinate receives one for this decision and has no measured angle or winding. In H2 the ordinal and initialization controls use unadjusted tests. The registered falsification rule requires at least two ordinal passes or any designated initialization pass. The random walks and Gaussian processes are an additional empirical comparison. The strict rule also yields zero passes on the primary cyclic datasets. These observations cannot establish its sensitivity to a known semantic hole. [Registration and amendments](preregistration.md) · [Status and multiplicity for each eligible dataset](../results/science/decisions.csv)
 
 The fitted helix azimuth and a circle-valued cohomology coordinate have separate geometric meanings. Weekday azimuth winds 1 on its fit, and 8 of 8 smooth-process controls fitted as helices wind once. The residue strict coordinate instead has R = 0.973 at frequency 20. Each permutation reselects its best frequency. The 3D alpha test ranks intervals by ratio and the Rips coordinate by additive lifetime in a different coefficient field. Overlap in their filtration ranges is a diagnostic. Attributing both to a single generator would need a mathematical correspondence. [Fit coordinates](coords_check.md) · [Alignment code](../src/neurotopo/stats/circular.py) · [Landmarks, coverage and refusals](../results/science/decisions.csv)

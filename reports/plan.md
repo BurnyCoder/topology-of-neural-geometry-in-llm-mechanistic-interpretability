@@ -22,7 +22,7 @@ The following milestones record the plan as of 22 November 2026.
 | 10. Audit (independent reviewer) | done (fixes and post hoc analyses logged as deviation D6) |
 | 11. Reports, paper, site, Hugging Face results | done (paper/main.pdf; explorer on GitHub Pages; results on the HF dataset) |
 | 12. Clean-room replication test | done (fresh clone from GitHub + Hugging Face; results/replication.json) |
-| Exp6: simulated steering and LLM steering (primary H6) | **postponed by the author**; code ready, not run |
+| Exp6: simulated steering and LLM steering (primary H6) | **Postponed by the author.** Both stages await measurements. [Design and checkpoint controls](exp6_steering.md) |
 | Optional Exp0b (refit synthetic clouds with the source checkpoint) | not done (needs model inference; postponed) |
 | 13. Plan-completion check (this section) | done; gaps closed (outlier FPR and DTM decision, D7; Exp4 figure; truth-cities prediction; family × Betti table; source-parsing tests; HF dataset card; P2) |
 | 14. Second independent audit (post hoc, D8) | done: `run.py audit` (colour RGB baseline, loop localisation, preregistered closure ratio, PCA gaps, size-matched stability, power CIs); claims corrected in README, reports and paper; no verdict changed ([exp7_audit.md](exp7_audit.md)) |

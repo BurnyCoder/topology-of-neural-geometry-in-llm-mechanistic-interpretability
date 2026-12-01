@@ -45,18 +45,56 @@ def image_targets(markdown):
     return {a or b for a, b in MARKDOWN_IMAGE.findall(markdown)}
 
 
-def json_fields(value):
-    """Collect dictionary field paths, including fields in lists of records and nested lists."""
-    fields = set()
-    if isinstance(value, dict):
-        for key, child in value.items():
-            fields.add((key,))
-            fields.update((key, *path) for path in json_fields(child))
-    elif isinstance(value, list):
-        for child in value:
-            if isinstance(child, (dict, list)):
-                fields.update(json_fields(child))
-    return fields
+def check_records(before, after, path):
+    """Follow individual observations. A field in one record cannot stand in for the same field in another."""
+    if before == after or before is None:
+        return
+    if isinstance(before, dict):
+        if not isinstance(after, dict):
+            raise ValueError(f"{path} lost its record")
+        required(before, after, path)
+        for key, value in before.items():
+            check_records(value, after[key], f"{path}.{key}")
+    elif isinstance(before, list):
+        if not isinstance(after, list) or len(after) < len(before):
+            raise ValueError(f"{path} lost observations")
+        if before and all(isinstance(item, dict) and "id" in item for item in before):
+            # The same dataset can occur once per method, coordinate and semantic ordering.
+            fields = [key for key in ("id", "method", "coordinate", "variable") if all(key in item for item in before)]
+            def index(records):
+                if not all(isinstance(item, dict) and all(key in item for key in fields) for item in records):
+                    raise ValueError(f"{path} lost an observation identifier")
+                keyed = {tuple(item[key] for key in fields): item for item in records}
+                if len(keyed) != len(records):
+                    raise ValueError(f"{path} has duplicate observations on {fields}")
+                return keyed
+            previous, current = index(before), index(after)
+            required(previous, current, path)
+            for key, item in previous.items():
+                check_records(item, current[key], f"{path}[{key}]")
+        else:
+            for index, (old, new) in enumerate(zip(before, after)):
+                check_records(old, new, f"{path}[{index}]")
+    elif after is None or isinstance(after, (dict, list)) or (isinstance(after, str) and before != "" and not after.strip()):
+        raise ValueError(f"{path} lost a previously reported value")
+
+
+EXPLORER_ROW_NAMES = {
+    "Betti (b0,b1,b2)": "Scale-specific filtered counts",
+    "Euler characteristic": "Euler characteristic (A) / alternating filtered counts (B)",
+    "genus": "genus (A) / surface-conditional value (B)",
+}
+
+
+def check_explorer_table(before, after, path):
+    """Track the original scale-specific measurements separately from the subsequently added H4 row."""
+    current = {label: (a, b) for label, a, b in after}
+    if len(current) != len(after):
+        raise ValueError(f"{path} has duplicate measurement labels")
+    for label, a, b in before:
+        target = label if label in current else EXPLORER_ROW_NAMES.get(label)
+        if current.get(target) != (a, b):
+            raise ValueError(f"{path} lost the displayed measurements for {label}")
 
 
 def check(baseline):
@@ -88,12 +126,19 @@ def check(baseline):
     previous_citations, current_citations = citations(old_paper), citations(new_paper)
     required(previous_citations, current_citations, "manuscript citations")
 
-    tables, arrays, result_json, explorer_json = {}, {}, 0, 0
+    tables, arrays, shapes = {}, {}, {}
+    result_json = explorer_json = mapped_tables = mapped_rows = 0
     for name in sorted(changed):
         if not name.startswith(("results/", "docs/data/")):
             continue
         if name.endswith(".json"):
-            required(json_fields(json.loads(old(name))), json_fields(json.loads((ROOT / name).read_bytes())), name)
+            before, after = json.loads(old(name)), json.loads((ROOT / name).read_bytes())
+            if name.startswith("docs/data/") and isinstance(before, dict) and "rows" in before:
+                previous_rows = before.pop("rows")
+                check_explorer_table(previous_rows, after.pop("rows"), name)
+                mapped_tables += 1
+                mapped_rows += len(previous_rows)
+            check_records(before, after, name)
             if name.startswith("docs/data/"):
                 explorer_json += 1
             else:
@@ -106,12 +151,27 @@ def check(baseline):
             if len(before) != len(after):
                 raise ValueError(f"{name} row count changed from {len(before)} to {len(after)}")
             key = next((k for k in ("sample_id", "id", "Unnamed: 0") if k in before.columns), None)
+            old_columns = len(before.columns)
             if key:
-                pd.testing.assert_series_equal(before[key].value_counts().sort_index(), after[key].value_counts().sort_index())
-            tables[name] = {"rows": len(before), "previous_columns": len(before.columns), "identity_column": key}
+                before = before.set_index(key).sort_index()
+                after = after.set_index(key).sort_index()
+                if not before.index.is_unique or not after.index.is_unique:
+                    raise ValueError(f"{name} has duplicate values in {key}")
+                pd.testing.assert_index_equal(before.index, after.index)
+            present = before.notna()
+            if (present & after[before.columns].isna()).any().any():
+                raise ValueError(f"{name} lost a previously populated measurement")
+            tables[name] = {"rows": len(before), "previous_columns": old_columns, "identity_column": key,
+                            "previous_populated_cells_excluding_identity": int(present.sum().sum())}
         elif name.endswith(".npz"):
             with np.load(io.BytesIO(old(name)), allow_pickle=False) as before, np.load(ROOT / name, allow_pickle=False) as after:
                 required(before.files, after.files, name)
+                shapes[name] = {}
+                for key in before.files:
+                    previous, current = before[key], after[key]
+                    if previous.shape != current.shape or np.any(np.isfinite(previous) & ~np.isfinite(current)):
+                        raise ValueError(f"{name}:{key} lost coordinates")
+                    shapes[name][key] = list(previous.shape)
                 arrays[name] = len(before.files)
 
     return {"baseline": baseline, "baseline_paths_present": len(old_names), "baseline_markdown_files": len(markdown),
@@ -119,7 +179,9 @@ def check(baseline):
             "original_paper_figures_retained": len(previous_figures), "current_paper_figures": len(current_figures),
             "original_paper_citations_retained": len(previous_citations), "current_paper_citations": len(current_citations),
             "changed_existing_result_json_checked": result_json, "changed_existing_explorer_json_checked": explorer_json,
-            "changed_existing_tables": tables, "changed_existing_arrays": arrays}
+            "explorer_tables_checked_by_row_meaning": mapped_tables, "original_explorer_rows_verified": mapped_rows,
+            "json_checked_per_record": True,
+            "changed_existing_tables": tables, "changed_existing_arrays": arrays, "existing_array_shapes": shapes}
 
 
 if __name__ == "__main__":

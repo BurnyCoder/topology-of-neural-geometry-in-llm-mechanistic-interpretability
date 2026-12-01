@@ -4,8 +4,9 @@ Global context (preregistration amendment A2): the analysed clouds are hidden st
 meta-llama/Llama-3.1-8B in bf16 (source: hidden_states[layer] at the concept token; external/shape-fitting/src/
 neurogeom/realdata/common.py, load_truncated / token_acts), and the embedding matrix W_E of a 1-layer
 transformer grokked on (a + b) mod 113 with the Nanda et al. (2023, arXiv:2301.05217) recipe (source
-realdata/weights_sets.py: OneLayerTransformer, grokking). The source did not keep the grokked model, so it is
-retrained here with the identical code and seed and published on Hugging Face.
+realdata/weights_sets.py: OneLayerTransformer, grokking). The released source contains embedding snapshots.
+The postponed model phase would retrain the modular-addition model and compare its final embeddings with the export.
+The run status and checkpoint roles are recorded in results/science/h6_datasets.csv.
 Steering adds a displacement to hidden_states[layer] at one token position: hidden_states[layer] is the output
 of decoder block layer - 1 (HF convention: hidden_states[0] = embeddings), so a forward hook on
 model.model.layers[layer - 1] that edits its output implements it.

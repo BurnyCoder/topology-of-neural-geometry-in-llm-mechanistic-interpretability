@@ -105,6 +105,8 @@ An independent reviewer (a separate agent given the code and results, not the co
 
 ## D7 (2026-11-15, after the results, during the plan-completion check): the outlier false-positive rate behind the DTM conditional
 
+**1 December 2026 clarification of the historical entry below.** The generator draws a replacement probability for a selected cloud. That cloud can receive zero replacements. The exported data contain neither the point masks nor the realized injection counts. A point close to the ideal shape can still change a sampled complex, so D7's assertion about missed injections was too strong. The current report gives the corrected all-eligible denominator, rates for three cutoffs and the expected and observed proportions by sample size. [Generator](https://github.com/BurnyCoder/shape-fitting-in-neural-geometry-in-llm-mechanistic-interpretability/blob/4c5f3b665381380c81af22827bb3959032dac417/src/neurogeom/data/nuisance.py#L72-L82) · [Outlier results](exp1_synthetic.md#how-the-outlier-flag-depends-on-its-cutoff)
+
 Preregistration section 7 runs a DTM filtration ([Anai et al. 2019](https://arxiv.org/abs/1811.04757)) only "if the outlier false-positive rate in Exp1 exceeds 10%". Exp1 did not compute that rate, so the conditional was never evaluated.
 
 **Problem:** the source generator gives 30% of clouds outliers, replacing up to 10% of their points with uniform draws from the padded bounding box (`neurogeom/data/nuisance.py::add_outliers`; `outlier_prob`, `outlier_frac_max` in the source `configs/base.yaml`). It does not store *which* clouds or points were replaced, and neither does the Hugging Face export.
