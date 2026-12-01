@@ -1,4 +1,6 @@
 """Release-level regressions against a fixed, independently checked study corpus."""
+import re
+
 import pandas as pd
 import pytest
 
@@ -91,6 +93,28 @@ def test_rendered_benchmark_is_independent_of_json_key_order(monkeypatch):
         scores[name] = dict(reversed(scores[name].items()))
     monkeypatch.setattr(build, "read_json", lambda _: scores)
     assert build.exp1_table() == expected
+
+def test_worked_example_links_back_to_the_readme_walkthrough():
+    readme = (config.ROOT / "README.md").read_text(encoding="utf-8")
+    example = (config.ROOT / "docs/worked_example.md").read_text(encoding="utf-8")
+    anchors = re.findall(r"\]\(\.\./README\.md#([a-z0-9-]+)\)", example)
+    headings = re.findall(r"^#{1,6} (.+)$", readme, re.MULTILINE)
+    readme_anchors = {re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-") for h in headings}
+    assert anchors and set(anchors) <= readme_anchors
+
+
+def test_readme_renders_each_blob_calibration_stratum_as_a_table_row():
+    from neurotopo.report import build
+
+    rendered = build.exp1_table()
+    strata = build.read_json(build.res("exp1", "summary.json"))["calibration_blobs"]
+    for size, summary in strata.items():
+        for noise, cell in summary["by_noise_bin"].items():
+            low, high = cell["cluster_ci"]
+            row = (f"| {size} | {noise} | {cell['hits']} | {cell['n']} | "
+                   f"{cell['rate']:.3f} | [{low:.3f}, {high:.3f}] |")
+            assert row in rendered
+
 
 def test_mirror_preserves_historical_git_bytes_and_normalizes_new_text():
     import hashlib

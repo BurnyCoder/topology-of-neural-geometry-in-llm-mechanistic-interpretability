@@ -67,6 +67,11 @@ def collect() -> dict:
         n["exp0.gp_gap_min"] = min(r["closure_gap"] for r in gp) if gp else float("nan")
         n["exp0.gp_gap_max"] = max(r["closure_gap"] for r in gp) if gp else float("nan")
         st = pd.read_csv(_res("exp0", "synth_test_topology.csv.gz"))
+        n["exp0.test_clouds"] = len(st)
+        n["exp0.test_families"] = st["family_name"].nunique()
+        val_table = _res("exp0", "synth_val_topology.csv.gz")
+        if val_table.exists():
+            n["exp0.validation_clouds"] = len(pd.read_csv(val_table, usecols=["sample_id"]))
         n["exp0.synth_resolvable"] = float(st["resolvable"].mean())
         # Helix fits: which feature sets the margin (independent audit, 2026-11-22). The margin is min(end gap, |pitch|)
         # for turns > 1. This compares two length scales. The topology of an offset also depends on geometry and coverage.
