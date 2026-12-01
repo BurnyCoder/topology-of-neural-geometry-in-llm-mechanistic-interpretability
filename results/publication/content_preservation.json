@@ -10,29 +10,46 @@
   "current_paper_citations": 43,
   "changed_existing_result_json_checked": 13,
   "changed_existing_explorer_json_checked": 45,
+  "explorer_tables_checked_by_row_meaning": 44,
+  "original_explorer_rows_verified": 264,
+  "json_checked_per_record": true,
   "changed_existing_tables": {
     "results/exp1/per_cloud.csv.gz": {
       "rows": 39000,
       "previous_columns": 27,
-      "identity_column": "sample_id"
+      "identity_column": "sample_id",
+      "previous_populated_cells_excluding_identity": 942240
     },
     "results/exp2/invariants.csv": {
       "rows": 44,
       "previous_columns": 34,
-      "identity_column": "id"
+      "identity_column": "id",
+      "previous_populated_cells_excluding_identity": 1412
     },
     "results/exp4/bottleneck_matrix.csv": {
       "rows": 52,
       "previous_columns": 53,
-      "identity_column": "Unnamed: 0"
+      "identity_column": "Unnamed: 0",
+      "previous_populated_cells_excluding_identity": 2704
     },
     "results/exp5/projection.csv": {
       "rows": 14,
       "previous_columns": 11,
-      "identity_column": "id"
+      "identity_column": "id",
+      "previous_populated_cells_excluding_identity": 140
     }
   },
   "changed_existing_arrays": {
     "results/exp3/theta_B.npz": 2
+  },
+  "existing_array_shapes": {
+    "results/exp3/theta_B.npz": {
+      "R2_grokking_WE": [
+        113
+      ],
+      "R7_llama_colors": [
+        900
+      ]
+    }
   }
 }
