@@ -149,16 +149,21 @@ def fig_exp1_by_rho() -> None:
     """Exp1: accuracy against the margin ratio rho_A (all clouds, including unresolvable ones)."""
     s = read_json(config.path("results") / "exp1" / "summary.json")
     fig, ax = plt.subplots(figsize=(6.5, 3.6))
-    for name in ordered_estimators(s["accuracy_by_rho"]):
-        d = s["accuracy_by_rho"][name]
-        ks = list(d.keys())
-        ax.plot(range(len(ks)), [d[k] for k in ks], marker="o", label=name)
-    ax.set_xticks(range(len(ks)))
-    ax.set_xticklabels(ks, fontsize=7, rotation=20)
-    ax.axvline(2.5, color="k", ls="--", lw=0.8)
+    by_margin = s["accuracy_by_rho"]
+    # The registered cohort starts at one. Use the numeric bin edges even when JSON keys were reordered.
+    def lower_edge(label):
+        return float(label[1:].split(",", 1)[0])
+
+    bins = sorted(by_margin["P_alpha_universal"], key=lower_edge)
+    for name in ordered_estimators(by_margin):
+        ax.plot(range(len(bins)), [by_margin[name][b] for b in bins], marker="o", label=name)
+    ax.set_xticks(range(len(bins)))
+    ax.set_xticklabels(bins, fontsize=7, rotation=20)
+    first_eligible_bin = next(i for i, b in enumerate(bins) if lower_edge(b) >= 1)
+    ax.axvline(first_eligible_bin - 0.5, color="k", ls="--", lw=0.8)
     ax.set_ylim(0, 1)
-    ax.set_xlabel("margin ratio rho_A bin (right of dashed line: resolvable)")
-    ax.set_ylabel("Catalog target accuracy")
+    ax.set_xlabel("Margin-to-noise bin (registered cohort to the right of the dashed line)")
+    ax.set_ylabel("Catalog accuracy, equal weight per cloud")
     ax.legend(fontsize=7)
     save(fig, "fig_exp1_by_rho")
 
@@ -394,18 +399,19 @@ def fig_exp1_outliers() -> None:
     s = read_json(config.path("results") / "exp1" / "outliers.json")
     names = [k for k in s["fpr"] if k != "Bc_majority"]
     fig, ax = plt.subplots(figsize=(7, 3.2))
-    for j, (lab, c) in enumerate((("clean", "#bbbbbb"), ("outlier", "#d1495b"))):
+    for j, (lab, c, label) in enumerate((("clean", "#bbbbbb", "Proxy unflagged"),
+                                         ("outlier", "#d1495b", "Proxy flagged"))):
         est = np.array([s["fpr"][n][lab]["fpr"] for n in names])
         ci = np.array([s["fpr"][n][lab]["ci"] for n in names])
         ax.barh(np.arange(len(names)) + (j - 0.5) * 0.38, est, height=0.38, color=c,
-                xerr=[est - ci[:, 0], ci[:, 1] - est], capsize=2, label=f"{lab} clouds")
+                xerr=[est - ci[:, 0], ci[:, 1] - est], capsize=2, label=label)
     ax.axvline(s["threshold"], color="k", ls="--", lw=0.8)
-    ax.text(s["threshold"], -0.6, " DTM threshold (prereg.)", fontsize=7)
+    ax.text(s["threshold"], -0.6, " DTM trigger for P", fontsize=7)
     ax.set_yticks(range(len(names)))
     ax.set_yticklabels(names, fontsize=8)
     ax.invert_yaxis()
     ax.set_xlim(0, max(0.15, max(s["fpr"][n]["outlier"]["ci"][1] for n in names) * 1.1))
-    ax.set_xlabel("false-positive rate (any H1/H2 on a contractible shape), 95% CI")
+    ax.set_xlabel("False-positive fraction on eligible contractible catalog targets (95% chunk interval)")
     ax.legend(fontsize=7, loc="lower right")
     save(fig, "fig_exp1_outliers")
 

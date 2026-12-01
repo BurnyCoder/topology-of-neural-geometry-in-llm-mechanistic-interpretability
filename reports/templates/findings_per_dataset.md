@@ -11,7 +11,7 @@ Full and partial A/B agreement differ for four datasets when estimated component
 
 ## Measured datasets
 
-N counts points. The input dimension precedes PCA. The last two columns give nominal, design-matched Monte Carlo p-values for the largest alpha death/birth ratio in the indicated degree. The [full measurements](../results/science/dataset_assessment.csv) also report the upper reference quantiles, BH adjustments, subsample frequencies and separate ten-PC tests where available. Rows representing class means and rows representing individual prompts are different analysis units.
+N counts points. The input dimension precedes PCA. The two p columns give nominal, design-matched Monte Carlo tail probabilities for the largest alpha death/birth ratio. The last two columns give the Benjamini–Hochberg (BH) adjustment across all datasets, applied separately to loops and voids. The [full measurements](../results/science/dataset_assessment.csv) also report the upper reference quantiles, BH adjustments, subsample frequencies and separate ten-PC tests where available. Rows representing class means and rows representing individual prompts are different analysis units.
 
 <!-- BEGIN:dataset_measurements -->
 <!-- END:dataset_measurements -->

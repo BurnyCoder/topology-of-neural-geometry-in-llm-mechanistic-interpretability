@@ -165,7 +165,7 @@ Track the same marker as the radius changes. A feature that dies below the betwe
 
 ![Six-feature toy model progressing from edges to a closed shell to a filled interior](docs/figures/fig_void_life.png)
 
-The six-feature toy network makes the distinction visible. At radius 0.817 triangles enclose a void. At 1.000 the interior fills. Its death/birth ratio is 1.224, close to √(3/2) for the vertices of a regular octahedron. The hull-like shells in these toy networks describe arrangements of feature directions. In the hues panel, the illustrated pocket was selected for its empty radius and falls below its Gaussian reference threshold. [Void measurements and construction](reports/voids.md) · [Toy-network and control comparisons](results/exp2/invariants.csv)
+The six-feature toy network makes the distinction visible. At radius 0.817 triangles enclose a void. At 1.000 the interior fills. Its death/birth ratio is 1.224, close to √(3/2) for the vertices of a regular octahedron. Across 44 datasets the nominal void test flags 6 at p < 0.05. Only the 3 toy networks with 6, 8 and 20 features pass the separate BH adjustment for voids. The 20-feature example exceeds its full-cloud reference in 0.765 of 80% subsamples. The six-feature example does so in 0.000. These shell measurements describe arrangements of feature directions. In the hues panel, the illustrated pocket was selected for its empty radius and falls below its Gaussian reference threshold. [Void measurements and construction](reports/voids.md) · [Toy-network and control comparisons](results/exp2/invariants.csv)
 
 ![Gallery of loop paths selected by the exploratory search](docs/figures/fig_loop_gallery.png)
 
@@ -286,11 +286,11 @@ Two controls help interpret those scores. At radius 0.30 on unit shapes, the off
 
 ![Catalog accuracy across bins of the feature-margin to noise ratio](docs/figures/fig_exp1_by_rho.png)
 
-The dashed margin cutoff determines which clouds enter the registered accuracy table. The chart also shows the excluded bins. At the higher post hoc margin cutoff ρ<sub>A</sub> ≥ 4, Ba scores 0.923 and Bb scores 0.820. That subset has 0 tori, and 49% of its clouds are blobs, disks or paraboloids. The ranking applies to that mix of shapes. [Per-cloud predictions and eligibility](results/exp1/per_cloud.csv.gz) · [Margin analysis](results/exp1/summary.json) · [Paired family comparisons](results/science/benchmark.csv)
+The dashed margin cutoff determines which clouds enter the registered accuracy table. The chart also shows the excluded bins. On the same 18454 clouds with ρ<sub>A</sub> ≥ 4, equal weighting of families gives P 0.751, Ba 0.923 and Bb 0.820. Equal weighting of clouds gives P 0.868 and Bb 0.859, reversing their order. The subset contains 0 tori, and 49% of its clouds are blobs, disks or paraboloids. The registered H5 score weights families equally. This higher cutoff is exploratory. [Per-cloud predictions and eligibility](results/exp1/per_cloud.csv.gz) · [Margin analysis](results/exp1/summary.json) · [Paired family comparisons](results/science/benchmark.csv)
 
 ![False-positive rates for each estimator on eligible contractible catalog targets by outlier flag](docs/figures/fig_exp1_outliers.png)
 
-For estimator P, 350/4144 proxy-flagged clouds and 672/15086 unflagged clouds contain an estimated loop or void. The eligible cohort includes open arcs and caps. The flag uses the distance from a point to the generating shape. Which individual points the generator replaced was unavailable, so the rate difference describes an association. [Flag definition](src/neurotopo/experiments/exp1_synthetic.py) · [Counts and generator-chunk intervals](results/science/false_positives.csv)
+For estimator P, 350/4144 proxy-flagged clouds and 672/15086 unflagged clouds contain an estimated loop or void. The eligible cohort includes open arcs and caps. A cloud is flagged if its greatest point-to-shape-sample distance exceeds 6 times its median distance. P’s rate among flagged clouds ranges from 0.067 to 0.093 when the multiplier varies across 4 and 8 and the original cutoff. Which individual points the generator replaced was unavailable, so the rate difference describes an association. [Flag definition](src/neurotopo/experiments/exp1_synthetic.py) · [Counts and generator-chunk intervals](results/science/false_positives.csv)
 
 </details>
 
@@ -394,6 +394,8 @@ uv run --frozen python run.py science
 
 The [experiment-by-experiment index](reports/summary.md#experiments-overview) links the fit analysis, power simulations, benchmark, control tests, galleries and proposed intervention. The earlier [math review](reports/reviews/math-fact-check.md), [second math review](reports/reviews/math-fact-check-2.md) and [projection audit](reports/reviews/independent-audit.md) retain their dated scope.
 
+An earlier clean clone on 2026-11-15 reproduced 80/80 result files using the tolerances in its comparison record. The expanded November replay covers the later phases and the audited outputs. [Earlier replication](results/replication.json) · [Expanded numerical replication](results/science/reproduction.json)
+
 The [archived guide before the November audit](https://github.com/BurnyCoder/topology-of-neural-geometry-in-llm-mechanistic-interpretability/blob/880e7a353c2172f019ef449cc0ff3666a39955b3/README.md) preserves the earlier presentation. The [scientific audit](reports/reviews/2026-11-26-scientific-audit.md) records the changes to the findings. The [December content review](reports/reviews/2026-12-01-content-preservation.md) identifies figures, methods, controls and navigation restored from that version.
 
 - [Independent audit](reports/reviews/2026-11-26-scientific-audit.md), [machine-readable claim ledger](results/science/claims.csv), [chronology and deviations](reports/deviations.md), [summary](reports/summary.md) and [run plan](reports/plan.md).
@@ -404,6 +406,7 @@ The [archived guide before the November audit](https://github.com/BurnyCoder/top
 
 - **Test the steering prediction (H6).** The offline stage looks at a held-out decoder along candidate paths. The intervention stage changes a model activation and reads its output, with random loops and other paths as controls. Both stages are pending. [Registered steering design](reports/exp6_steering.md) · [Per-dataset requirements](results/science/h6_datasets.csv)
 - **Separate stimulus design from learned geometry.** Colour-name prompts and random-initialization controls could help distinguish the observed hue ordering from the cyclic RGB sampling design. More prompt templates per weekday could test the sensitivity of the weekday result to sampling. [Stimulus and power checks](reports/exp7_audit.md) · [Run plan](reports/plan.md)
+- **Revisit the shape and distance baselines.** The optional Exp0b would refit the synthetic clouds with the released checkpoint and score its fitted parameters. Separate proposed checks concern thin torus features and whether comparing diagrams in relative units changes the exploratory similarity result. [Exp0b plan](reports/preregistration.md) · [Family-specific recovery](reports/exp1_synthetic.md) · [Similarity analysis](reports/exp4_exp5.md)
 - **Distinguish a closed ring from a nearly closed arc.** The current reference is Gaussian. Comparing fitted smooth open curves with closed alternatives at matched sampling and noise would address the topology question more directly. [Null-specificity experiment](reports/exp8_audit3.md) · [Projection and similarity limitations](reports/exp4_exp5.md)
 
 ## License

@@ -172,6 +172,11 @@ def collect() -> dict:
                         n[f"exp1.out.{a}.{lab}"], n[f"exp1.out.{a}.{lab}.lo"], n[f"exp1.out.{a}.{lab}.hi"] = v["fpr"], *v["ci"]
                         n[f"exp1.out.{a}.{lab}.n"] = v["n"]
                     n[f"exp1.out.{a}.fisher"] = o["fpr"][k]["fisher_p_outlier_gt_clean"]
+            for factor, row in o["sensitivity"].items():
+                key = f"exp1.out.factor{float(factor):g}"
+                n[key + ".n"] = row["n_outlier_contractible"]
+                n[key + ".P"] = row["P_alpha_universal"]
+                n[key + ".S"] = row["S_rips_universal"]
             for b, v in o["proxy_by_n_bin"].items():
                 n[f"exp1.out.bin{b}.flagged"], n[f"exp1.out.bin{b}.expected"] = v["flagged"], v["expected_with_outliers"]
                 n[f"exp1.out.bin{b}.range"] = f"{v['n_min']}–{v['n_max']}"
@@ -179,9 +184,10 @@ def collect() -> dict:
             n["exp1.out.sens.factors"] = " and ".join(f"{float(f):g}" for f in fs)
             n["exp1.out.sens.P.min"] = min([o["sensitivity"][f]["P_alpha_universal"] for f in fs] + [o["P_outlier_fpr"]])
             n["exp1.out.sens.P.max"] = max([o["sensitivity"][f]["P_alpha_universal"] for f in fs] + [o["P_outlier_fpr"]])
-        last = list(s["accuracy_by_rho"]["P_alpha_universal"].keys())[-1]
-        for a in ("P_alpha_universal", "S_rips_universal", "Ba_fixed_pi", "Bb_family_implied"):
-            n[f"exp1.rho4.{ab[a]}"] = s["accuracy_by_rho"][a][last]
+        # The high-margin micro-average includes infinite-margin catalog objects in the final bin.
+        high_margin_bin = "[4.0, inf)"
+        for a in s["accuracy_by_rho"]:
+            n[f"exp1.rho4.{ab[a]}"] = s["accuracy_by_rho"][a][high_margin_bin]
     # Exp2.
     if _res("exp2", "invariants.csv").exists():
         d = pd.read_csv(_res("exp2", "invariants.csv")).set_index("id")

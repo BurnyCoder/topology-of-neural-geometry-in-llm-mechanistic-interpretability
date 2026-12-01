@@ -110,8 +110,41 @@ The family baseline has the highest registered catalog accuracy. On the smaller 
 
 ![Catalog accuracy across margin-to-noise bins](../docs/figures/fig_exp1_by_rho.png)
 
-At the post hoc cutoff ρ_A ≥ 4, 18454 examples from 12 families qualify. Ba scores 0.923 and Bb scores 0.820. There are 0 tori in that subset. An additional diagnostic counts any detected loop even if the full vector is wrong. On eligible targets with catalog b₁ ≥ 1, P detects a loop in a fraction 0.162. On catalog b₁ = 0 it flags a fraction 0.019. These rates use the catalog convention for closure. [Margin subsets](../results/exp1/summary.json) · [Detection, false loops and their intervals](exp8_audit3.md)
+At the post hoc cutoff ρ_A ≥ 4, 18454 clouds from 12 families qualify. The two columns below score exactly the same predictions on the same rows. The first gives each represented family equal weight, as in H5. The second weights each cloud equally, as in the margin plot. Blobs, disks and paraboloids together supply 49% of these clouds. The subset contains 0 tori. [Per-cloud data](../results/exp1/per_cloud.csv.gz) · [Family counts, intervals and margin bins](../results/exp1/summary.json)
+
+| Estimator | Equal-family accuracy (95% generator-chunk interval) | Equal-cloud accuracy |
+|---|---:|---:|
+| P, alpha persistence | 0.751 [0.739, 0.763] | 0.868 |
+| S, Rips loop variant | 0.852 [0.838, 0.866] | 0.901 |
+| Ba, fixed thresholds | 0.923 [0.915, 0.931] | 0.938 |
+| Bb, predicted family | 0.820 [0.812, 0.829] | 0.859 |
+| Bc, validation majority | 0.600 [0.595, 0.605] | 0.789 |
+
+Bb leads P when families count equally. The paired P minus Bb difference is -0.070 [-0.084, -0.056]. Against Ba the difference is -0.172 [-0.184, -0.160]. P's point estimate is slightly higher than Bb's when clouds count equally. [Paired comparisons on the high-margin subset](../results/exp1/summary.json)
+
+An additional diagnostic counts any detected loop even if the full vector is wrong. On eligible targets with catalog b₁ ≥ 1, P detects a loop in a fraction 0.162. On catalog b₁ = 0 it flags a fraction 0.019. These rates use the catalog convention for closure. [Margin subsets](../results/exp1/summary.json) · [Detection, false loops and their intervals](exp8_audit3.md)
 
 ![False positives among proxy-flagged and unflagged eligible contractible targets](../docs/figures/fig_exp1_outliers.png)
 
-For P the corrected flagged rate is 0.0845 (95% interval 0.0712 to 0.0977). The corresponding unflagged rate is 0.0445. The earlier cohort omitted eligible open arcs and caps. The proxy uses distances to the generating shape, and a dependence on sampling density can affect both the flag and detection. [Strata and denominators](../results/science/false_positive_strata.csv) · [All-cohort and six-family estimates](../results/science/false_positives.csv)
+For P the corrected flagged rate is 0.0845 (95% interval 0.0712 to 0.0977). The corresponding unflagged rate is 0.0445. That interval resamples eligible chunks jointly across both groups. The plotted error bars reproduce the experiment's separate resampling within each flag group. Both use the same point estimates. [Paired interval implementation](../src/neurotopo/science/cohorts.py) · [Plotted intervals](../results/exp1/outliers.json) The earlier cohort omitted eligible open arcs and caps. The proxy uses distances to the generating shape, and a dependence on sampling density can affect both the flag and detection. [Strata and denominators](../results/science/false_positive_strata.csv) · [All-cohort and six-family estimates](../results/science/false_positives.csv)
+
+## How the outlier flag depends on its cutoff
+
+For each observed point, the proxy takes its Euclidean distance to the nearest point in the dense reference sample of its generating shape. A cloud is flagged when its maximum distance exceeds a multiple of its median distance. D7 specified the factor 6 before computing these flags, after the main benchmark outcomes were available. The smaller and larger factors are post hoc sensitivity checks. In the table, a false positive means that an estimator reports a loop or a void on an eligible catalog target with vector (1, 0, 0). [Deviation D7](deviations.md) · [Implementation](../src/neurotopo/experiments/exp1_synthetic.py) · [Flag counts, rates and sensitivity](../results/exp1/outliers.json)
+
+| Distance multiplier | Flagged eligible contractible clouds | P false-positive fraction | S false-positive fraction |
+|---:|---:|---:|---:|
+| 4 | 5565 | 0.0672 | 0.0866 |
+| 6 | 4144 | 0.0845 | 0.1081 |
+| 8 | 3563 | 0.0932 | 0.1179 |
+
+Only P enters the registered 0.10 ablation trigger. S exceeds that value at the specified multiplier. In the same flagged group Ba, Bb and Bc have false-positive fractions 0.0319, 0.0154 and 0.0000, respectively. [Comparator results](../results/exp1/outliers.json) · [Registered decision](preregistration.md)
+
+The generator activates its replacement process with probability 0.3. When active, it draws a replacement probability uniformly from zero to 0.1 for that cloud. Raw replacement masks were unavailable. The table compares observed flags and the expected probability of at least one replacement, over **all** test clouds in each size bin. Neither column measures whether a particular point was injected. [Pinned nuisance generator](https://github.com/BurnyCoder/shape-fitting-in-neural-geometry-in-llm-mechanistic-interpretability/blob/4c5f3b665381380c81af22827bb3959032dac417/src/neurogeom/data/nuisance.py#L72-L82) · [Size-bin calculations](../results/exp1/outliers.json)
+
+| Points per cloud | Fraction proxy-flagged | Expected fraction with at least one replacement |
+|---|---:|---:|
+| 5–12 | 0.047 | 0.095 |
+| 13–64 | 0.147 | 0.202 |
+| 65–254 | 0.257 | 0.275 |
+| 257–1020 | 0.320 | 0.294 |

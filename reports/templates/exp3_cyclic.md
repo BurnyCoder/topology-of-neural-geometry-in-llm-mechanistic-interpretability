@@ -19,7 +19,7 @@ Date: 2026-11-15. Code: `src/neurotopo/experiments/exp3_cyclic.py`, `exp3_postho
 - **H1-A: {{exp3.H1A}}/3.** All three primary fits are helices.
 - **H1-B: {{exp3.H1B}}/3.**
   - Weekdays: (a) {{exp3.weekdays.B.a_loop}}.
-  - Months: (a) {{exp3.months.B.a_loop}}, but (b)–(d) {{exp3.months.B.b_align}}. DREiMac built no coordinate, because the Rips class's death is less than twice its birth.
+  - Months pass the 3D alpha test. The selected 3D Rips class dies before twice its birth scale, so DREiMac returns no strict coordinate. The 3D alignment and winding are unmeasured, and the registered conjunction fails. [Gate-level evidence](../results/science/decisions.csv)
   - Residues: (a) {{exp3.grok.B.a_loop}}, (b) {{exp3.grok.B.b_align}} (Holm p = {{exp3.grok.B.holm}}), (c) {{exp3.grok.B.c_wind1}}, (d) {{exp3.grok.B.d_top10}}.
 - **H2:** Method A {{exp3.H2.A.falsified}}, Method B {{exp3.H2.B.falsified}}. Ordinal sets passing: {{exp3.H2.B.ordinal}}/6. Init controls: {{exp3.H2.B.init}}/3. Random-process controls: {{exp3.H2.B.c1}}/20.
 - **H3:** Method A {{exp3.H3.A}}, Method B {{exp3.H3.B}}.
@@ -33,10 +33,10 @@ This changes no verdict.
 - **Residues:** 3D R = {{exp3ph.grok.3d.R:2}}, winding {{exp3ph.grok.3d.w}}; top-10 R = {{exp3ph.grok.top10.R:2}}, winding {{exp3ph.grok.top10.w}}.
 - **Colours:** 3D R = {{exp3ph.colors.3d.R:2}}, winding {{exp3ph.colors.3d.w}}; top-10 R = {{exp3ph.colors.top10.R:2}}, winding {{exp3ph.colors.top10.w}}.
 - **Weekdays:** 3D R = {{exp3ph.weekdays.3d.R:2}}, winding {{exp3ph.weekdays.3d.w}}.
-- **Days with times (day):** 3D R = {{exp3ph.daystime.3d.R:2}}, winding {{exp3ph.daystime.3d.w}}. Its Rips class {{audit.ph.daystime.3d.bar}} does not overlap the significant alpha bar (overlap: {{audit.ph.daystime.3d.overlap}}; audit D8), so this coordinate does not describe the significant loop, which lies inside one day's cluster.
+- **Days with times (day):** 3D R = {{exp3ph.daystime.3d.R:2}}, winding {{exp3ph.daystime.3d.w}}. The chosen Rips interval is {{audit.ph.daystime.3d.bar}}. Its range and that of the significant alpha interval have no scale in common under the audit's radius conversion. The alpha representative lies inside one day's cluster. [Range comparison and localisation](exp7_audit.md)
 - **Overlap of the relaxed-range class with the significant alpha bar (audit D8):** months {{audit.ph.months.3d.overlap}}, residues {{audit.ph.grok.3d.overlap}}, colours {{audit.ph.colors.3d.overlap}}, weekdays {{audit.ph.weekdays.3d.overlap}}, days_time {{audit.ph.daystime.3d.overlap}}.
 - **Month means (12 points):** 3D R = {{exp3ph.monthsmeans.3d.R:2}}, winding {{exp3ph.monthsmeans.3d.w}}; top-10 winding {{exp3ph.monthsmeans.top10.w}}.
-- **Non-cyclic records with |winding| = 1** (ordinal sets and random-process controls, 3D and top-10): {{exp3ph.noncyclic_wind1}}.
+- **Non-cyclic records with |winding| = 1** (ordinal sets and random-process controls, counting each dataset once over 3D and ten PCs): {{exp3ph.noncyclic_wind1}} ({{exp3ph.noncyclic_wind1_ids}}). [Exploratory coordinates](../results/exp3/posthoc_relaxed_range.json)
 
 <!-- BEGIN:exp3 -->
 <!-- END:exp3 -->
@@ -51,6 +51,6 @@ The weekday loop fails in 3D. Months pass that gate but lack a strict Rips coord
 
 ## What the controls contribute
 
-For the primary comparison the six registered 3D alignments share a Holm adjustment. A refused coordinate receives one for this decision and has no measured angle or winding. In H2 the ordinal and initialization controls use unadjusted tests. The registered falsification rule requires at least two ordinal passes or any designated initialization pass. The random walks and Gaussian processes are an additional empirical comparison. The strict rule also misses all primary positives, which limits what its observed specificity can establish. [Registration and amendments](preregistration.md) · [Status and multiplicity for each eligible dataset](../results/science/decisions.csv)
+For the primary comparison the six registered 3D alignments share a Holm adjustment. A refused coordinate receives one for this decision and has no measured angle or winding. In H2 the ordinal and initialization controls use unadjusted tests. The registered falsification rule requires at least two ordinal passes or any designated initialization pass. The random walks and Gaussian processes are an additional empirical comparison. The strict rule also yields zero passes on the primary cyclic datasets. These observations cannot establish its sensitivity to a known semantic hole. [Registration and amendments](preregistration.md) · [Status and multiplicity for each eligible dataset](../results/science/decisions.csv)
 
 The fitted helix azimuth and a circle-valued cohomology coordinate have separate geometric meanings. Weekday azimuth winds {{exp0.weekdays.azimuth.w}} on its fit, and {{exp0.gp_wind1}} of {{exp0.gp_helix_n}} smooth-process controls fitted as helices wind once. The residue strict coordinate instead has R = {{exp3.grok.thetaB.R:3}} at frequency {{exp3.grok.thetaB.k}}. Each permutation reselects its best frequency. The 3D alpha test ranks intervals by ratio and the Rips coordinate by additive lifetime in a different coefficient field. Overlap in their filtration ranges is a diagnostic. Attributing both to a single generator would need a mathematical correspondence. [Fit coordinates](coords_check.md) · [Alignment code](../src/neurotopo/stats/circular.py) · [Landmarks, coverage and refusals](../results/science/decisions.csv)

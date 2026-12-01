@@ -140,7 +140,8 @@ def test_dataset_guide_identifies_every_observation_and_its_reference_test():
     assessment = pd.read_csv(config.path("results") / "science/dataset_assessment.csv")
     guide = (config.ROOT / "reports/findings_per_dataset.md").read_text(encoding="utf-8")
     for row in assessment.itertuples():
-        assert f"| {row.id} | {row.N} | {row.D} | {row.family} | {row.design} | {row.p_top_loop:.3f} | {row.p_top_void:.3f} |" in guide
+        assert (f"| {row.id} | {row.N} | {row.D} | {row.family} | {row.design} | "
+                f"{row.p_top_loop:.3f} | {row.p_top_void:.3f} | {row.q_top_loop:.3f} | {row.q_top_void:.3f} |") in guide
 
 def test_explorer_glossary_buttons_point_to_published_terms():
     glossary = (config.ROOT / "docs/glossary.md").read_text(encoding="utf-8")
@@ -163,3 +164,136 @@ def test_explorer_glossary_buttons_point_to_published_terms():
         for item in group:
             data = json.loads((docs / "data" / (item["id"] + ".json")).read_bytes())
             assert {row[0] for row in data["rows"]} == set(row_terms)
+
+
+def test_high_margin_scores_show_both_weightings_of_the_same_clouds():
+    import numpy as np
+
+    root = config.path("results")
+    rows = pd.read_csv(root / "exp1/per_cloud.csv.gz")
+    rows = rows[rows.rho_A >= 4]
+    target = rows[["b0", "b1", "b2"]].to_numpy()
+    family_map = json.loads((root / "power/val_tuning.json").read_bytes())["family_map"]
+    estimates = {
+        "P": rows[["b0_pred", "b1_alpha_univ", "b2_alpha_univ"]].to_numpy(),
+        "Bb": np.stack(rows.family_pred.map(family_map)),
+    }
+    texts = [(config.ROOT / path).read_text(encoding="utf-8")
+             for path in ("README.md", "paper/main.tex", "reports/exp1_synthetic.md")]
+    for prediction in estimates.values():
+        hits = (prediction[:, 0] == target[:, 0]) & ((prediction[:, 1:] == target[:, 1:]).all(axis=1)
+                                                     | rows.family_name.eq("polytope").to_numpy())
+        by_family = pd.Series(hits, index=rows.index).groupby(rows.family_name)
+        for text in texts:
+            assert f"{by_family.mean().mean():.3f}" in text and f"{hits.mean():.3f}" in text
+
+
+def test_preservation_check_catches_a_loss_within_one_record():
+    from runpy import run_path
+
+    check_records = run_path(str(config.ROOT / "scripts/check_content_preservation.py"))["check_records"]
+    before = [{"id": "a", "values": [1, 2]}, {"id": "b", "values": [3]}]
+    check_records(before, list(reversed(before)), "observations")
+    repeated = [{"id": "a", "variable": ordering, "score": value} for ordering, value in (("day", 1), ("time", 2))]
+    check_records(repeated, list(reversed(repeated)), "alignments")
+    with pytest.raises(ValueError):
+        check_records(repeated, [repeated[0], repeated[0]], "alignments")
+    for damaged in ([before[0]], [before[0], {"id": "b"}],
+                    [before[0], {"id": "b", "values": [None]}],
+                    [before[0], {"id": "b", "values": []}]):
+        with pytest.raises(ValueError):
+            check_records(before, damaged, "observations")
+
+
+def test_reported_proxy_cutoffs_and_adjusted_voids_match_their_evidence():
+    from scipy.stats import false_discovery_control
+
+    root = config.path("results")
+    outliers = json.loads((root / "exp1/outliers.json").read_bytes())
+    report = (config.ROOT / "reports/exp1_synthetic.md").read_text(encoding="utf-8")
+    for factor, row in outliers["sensitivity"].items():
+        assert (f"| {float(factor):g} | {row['n_outlier_contractible']} | "
+                f"{row['P_alpha_universal']:.4f} | {row['S_rips_universal']:.4f} |") in report
+    p = outliers["fpr"]["P_alpha_universal"]["outlier"]
+    s = outliers["fpr"]["S_rips_universal"]["outlier"]
+    assert f"| {outliers['far_factor']:g} | {p['n']} | {p['fp']/p['n']:.4f} | {s['fp']/s['n']:.4f} |" in report
+
+    observed = pd.read_csv(root / "exp2/invariants.csv").set_index("id")
+    for degree in ("loop", "void"):
+        assert observed[f"q_top_{degree}"].to_numpy() == pytest.approx(false_discovery_control(observed[f"p_top_{degree}"]))
+    adjusted_voids = set(observed.index[observed.q_top_void < 0.05])
+    assert adjusted_voids == {"R3_tms_n6", "R3_tms_n8", "R3_tms_n20"}
+
+
+def test_outlier_sensitivity_reconstructs_from_the_pinned_points():
+    import numpy as np
+    from scipy.spatial import cKDTree
+    from neurotopo.data import synthetic
+
+    if not (config.path("inputs") / "synth/test_cells.npz").exists():
+        pytest.skip("fetch the pinned synthetic inputs for the raw geometry check")
+    root = config.path("results")
+    sample = synthetic.load("test")
+    data = pd.read_csv(root / "exp1/per_cloud.csv.gz").set_index("sample_id")
+    audit = pd.read_csv(root / "science/false_positive_rows.csv.gz").set_index("sample_id")
+    ids = pd.Index(sample.meta.sample_id)
+    pd.testing.assert_index_equal(ids, data.index)
+    audit = audit.loc[ids]
+
+    # Reuse distances for all multipliers. Comparing products also handles a zero median.
+    distance_summary = np.empty((len(sample), 2))
+    for i in range(len(sample)):
+        distances = cKDTree(sample.gt(i)).query(sample.cloud(i))[0]
+        distance_summary[i] = (distances.max(), np.median(distances))
+    maximum, median = distance_summary.T
+    results = json.loads((root / "exp1/outliers.json").read_bytes())
+    positive = {
+        "P_alpha_universal": (data.b1_alpha_univ > 0) | (data.b2_alpha_univ > 0),
+        "S_rips_universal": (data.b1_rips_univ > 0) | (data.b2_alpha_univ > 0),
+    }
+    eligible = data.resolvable & data.b0.eq(1) & data.b1.eq(0) & data.b2.eq(0)
+    np.testing.assert_array_equal(eligible, audit.eligible)
+    np.testing.assert_array_equal(positive["P_alpha_universal"], audit.fp)
+    for factor, row in results["sensitivity"].items():
+        selected = eligible & (maximum > float(factor) * median)
+        assert selected.sum() == row["n_outlier_contractible"]
+        for method, hits in positive.items():
+            assert hits[selected].mean() == pytest.approx(row[method])
+    flagged = maximum > results["far_factor"] * median
+    np.testing.assert_array_equal(flagged, audit.flag)
+    for method, hits in positive.items():
+        row = results["fpr"][method]["outlier"]
+        selected = eligible & flagged
+        assert (hits[selected].sum(), selected.sum()) == (row["fp"], row["n"])
+
+
+def test_plots_show_their_weighting_and_proxy_groups(monkeypatch):
+    import matplotlib.pyplot as plt
+    from neurotopo.report import figures
+
+    # A JSON object's insertion order is unrelated to the numeric order of the margins.
+    root = config.path("results") / "exp1"
+    scores = json.loads((root / "summary.json").read_bytes())
+    for method, bins in scores["accuracy_by_rho"].items():
+        scores["accuracy_by_rho"][method] = dict(reversed(bins.items()))
+    flags = json.loads((root / "outliers.json").read_bytes())
+    monkeypatch.setattr(figures, "read_json", lambda path: scores if path.name == "summary.json" else flags)
+    rendered = {}
+    monkeypatch.setattr(figures, "save", lambda fig, name: rendered.update({name: fig}))
+    try:
+        figures.fig_exp1_by_rho()
+        figures.fig_exp1_outliers()
+        margin = rendered["fig_exp1_by_rho"].axes[0]
+        bins = [b.get_text() for b in margin.get_xticklabels()]
+        assert bins[0] == "[0.0, 0.25)" and bins[-1] == "[4.0, inf)"
+        assert "equal weight per cloud" in margin.get_ylabel()
+        for line in margin.get_lines():
+            method = line.get_label()
+            if method in scores["accuracy_by_rho"]:
+                assert list(line.get_ydata()) == [scores["accuracy_by_rho"][method][b] for b in bins]
+        outlier = rendered["fig_exp1_outliers"].axes[0]
+        assert set(outlier.get_legend_handles_labels()[1]) == {"Proxy unflagged", "Proxy flagged"}
+        assert any("trigger for P" in note.get_text() for note in outlier.texts)
+    finally:
+        for fig in rendered.values():
+            plt.close(fig)
