@@ -110,16 +110,28 @@ def exp1_table() -> str:
     fpr = pd.DataFrame(s["fpr_contractible"]).T.rename(columns=lambda c: f"N-bin {c}")
     fpr = fpr.loc[ordered_estimators(fpr.index)]
     fpr.insert(0, "estimator", fpr.index)
-    cal = pd.DataFrame(s["calibration_blobs"]).T
-    cal.insert(0, "N-bin", cal.index)
+    calibration = s["calibration_blobs"]
+    size_rows, noise_rows = [], []
+    for size, summary in sorted(calibration.items(), key=lambda item: int(item[0])):
+        size_rows.append({"N-bin": size, "FWER": summary["fwer_alpha_universal"],
+                          "pooled KS D": summary["ks_uniform_D"], "bars": summary["n_pvalues"],
+                          "clouds": summary["n_clouds"]})
+        # Older summaries have only the pooled values. Keep missing strata visibly absent.
+        for noise, cell in sorted(summary.get("by_noise_bin", {}).items(), key=lambda item: int(item[0])):
+            low, high = cell["cluster_ci"]
+            noise_rows.append({"N-bin": size, "noise bin": noise, "flagged": cell["hits"],
+                               "clouds": cell["n"], "rate": cell["rate"], "95% CI": f"[{low:.3f}, {high:.3f}]"})
+    noise_table = ["Blob false positives by sample size and noise, with generator-chunk intervals.",
+                   tables.md_table(pd.DataFrame(noise_rows))] if noise_rows else []
     pf = pd.DataFrame({k: s["table"][k]["per_family"] for k in methods if "per_family" in s["table"][k]})
     pf.insert(0, "family", pf.index)
     return "\n\n".join([tables.md_table(pd.DataFrame(rows)), "Paired differences (primary minus comparator):",
                         tables.md_table(pd.DataFrame(diffs)),
                         "False-positive rate (b1 >= 1 or b2 >= 1) on resolvable contractible clouds, by N-bin:",
                         tables.md_table(fpr.reset_index(drop=True)),
-                        "Universal-null calibration on blobs (FWER = fraction with any significant alpha H1 bar):",
-                        tables.md_table(cal.reset_index(drop=True)),
+                        "Empirical-score calibration on blobs. FWER is the fraction with any flagged alpha H1 bar. "
+                        "The pooled Kolmogorov–Smirnov distance describes the bar scores within each size bin.",
+                        tables.md_table(pd.DataFrame(size_rows)), *noise_table,
                         "Per-family exact accuracy (resolvable clouds):", tables.md_table(pf.reset_index(drop=True)),
                         f"Resolvable fraction of test clouds: {tables.fmt(s['resolvable_fraction'])}."])
 

@@ -28,14 +28,31 @@ False-positive rate (b1 >= 1 or b2 >= 1) on resolvable contractible clouds, by N
 | Bb_family_implied | 0.108 | 0.024 | 0.005 | 0.003 |
 | Bc_majority | 0.000 | 0.000 | 0.000 | 0.000 |
 
-Universal-null calibration on blobs (FWER = fraction with any significant alpha H1 bar):
+Empirical-score calibration on blobs. FWER is the fraction with any flagged alpha H1 bar. The pooled Kolmogorov–Smirnov distance describes the bar scores within each size bin.
 
-| N-bin | fwer_alpha_universal | ks_uniform_D | n_pvalues | n_clouds | by_noise_bin |
+| N-bin | FWER | pooled KS D | bars | clouds |
+|---|---|---|---|---|
+| 0 | 0.009 | 0.117 | 3011 | 750 |
+| 1 | 0.004 | 0.066 | 34043 | 750 |
+| 2 | 0.000 | 0.048 | 185130 | 750 |
+| 3 | 0.000 | 0.035 | 1003790 | 750 |
+
+Blob false positives by sample size and noise, with generator-chunk intervals.
+
+| N-bin | noise bin | flagged | clouds | rate | 95% CI |
 |---|---|---|---|---|---|
-| 0 | 0.009 | 0.117 | 3011 | 750 | {'0': {'n': 250, 'hits': 1, 'rate': 0.004, 'cluster_ci': [0.0, 0.012]}, '1': {'n': 250, 'hits': 2, 'rate': 0.008, 'cluster_ci': [0.0, 0.02]}, '2': {'n': 250, 'hits': 4, 'rate': 0.016, 'cluster_ci': [0.0, 0.036]}} |
-| 1 | 0.004 | 0.066 | 34043 | 750 | {'0': {'n': 250, 'hits': 1, 'rate': 0.004, 'cluster_ci': [0.0, 0.012]}, '1': {'n': 250, 'hits': 1, 'rate': 0.004, 'cluster_ci': [0.0, 0.012]}, '2': {'n': 250, 'hits': 1, 'rate': 0.004, 'cluster_ci': [0.0, 0.012]}} |
-| 2 | 0.000 | 0.048 | 185130 | 750 | {'0': {'n': 250, 'hits': 0, 'rate': 0.0, 'cluster_ci': [0.0, 0.0]}, '1': {'n': 250, 'hits': 0, 'rate': 0.0, 'cluster_ci': [0.0, 0.0]}, '2': {'n': 250, 'hits': 0, 'rate': 0.0, 'cluster_ci': [0.0, 0.0]}} |
-| 3 | 0.000 | 0.035 | 1003790 | 750 | {'0': {'n': 250, 'hits': 0, 'rate': 0.0, 'cluster_ci': [0.0, 0.0]}, '1': {'n': 250, 'hits': 0, 'rate': 0.0, 'cluster_ci': [0.0, 0.0]}, '2': {'n': 250, 'hits': 0, 'rate': 0.0, 'cluster_ci': [0.0, 0.0]}} |
+| 0 | 0 | 1 | 250 | 0.004 | [0.000, 0.012] |
+| 0 | 1 | 2 | 250 | 0.008 | [0.000, 0.020] |
+| 0 | 2 | 4 | 250 | 0.016 | [0.000, 0.036] |
+| 1 | 0 | 1 | 250 | 0.004 | [0.000, 0.012] |
+| 1 | 1 | 1 | 250 | 0.004 | [0.000, 0.012] |
+| 1 | 2 | 1 | 250 | 0.004 | [0.000, 0.012] |
+| 2 | 0 | 0 | 250 | 0.000 | [0.000, 0.000] |
+| 2 | 1 | 0 | 250 | 0.000 | [0.000, 0.000] |
+| 2 | 2 | 0 | 250 | 0.000 | [0.000, 0.000] |
+| 3 | 0 | 0 | 250 | 0.000 | [0.000, 0.000] |
+| 3 | 1 | 0 | 250 | 0.000 | [0.000, 0.000] |
+| 3 | 2 | 0 | 250 | 0.000 | [0.000, 0.000] |
 
 Per-family exact accuracy (resolvable clouds):
 
