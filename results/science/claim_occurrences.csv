@@ -146,7 +146,7 @@ H4 full-vector vs loop/void agreement,docs/scientific-audit.html,"63,133"
 H4 classifier comparison,docs/scientific-audit.html,133
 H5 catalog scores,docs/scientific-audit.html,"19,26"
 H5 arc and cap recovery,docs/scientific-audit.html,"5,6,62"
-H5 false-positive and DTM rule,docs/scientific-audit.html,"63,79,88,97,106,115,124"
+H5 false-positive and DTM rule,docs/scientific-audit.html,"63,79,88,97,106,115,124,133"
 Clustered uncertainty,docs/scientific-audit.html,"62,63"
 H6 simulated and causal steering,docs/scientific-audit.html,5
 Months and weekdays,docs/scientific-audit.html,5
@@ -719,39 +719,43 @@ Modular residues,reports/reviews/2026-11-26-protocol.md,7
 Ordinal PC results and negative controls,reports/reviews/2026-11-26-protocol.md,6
 Representative cycles and shells,reports/reviews/2026-11-26-protocol.md,8
 Exact duplicate leakage and comparators,reports/reviews/2026-11-26-protocol.md,6
-Registration dates and amendment,reports/reviews/2026-11-26-scientific-audit.md,"11,12,35,53"
-Identity of inputs and source,reports/reviews/2026-11-26-scientific-audit.md,"16,93"
-H1 fitted-shape test,reports/reviews/2026-11-26-scientific-audit.md,"33,59"
-H1 persistent-homology test,reports/reviews/2026-11-26-scientific-audit.md,59
-H2 specificity,reports/reviews/2026-11-26-scientific-audit.md,"25,33"
-H3 days with times,reports/reviews/2026-11-26-scientific-audit.md,"26,33"
-H4 full-vector vs loop/void agreement,reports/reviews/2026-11-26-scientific-audit.md,"27,93"
-H4 classifier comparison,reports/reviews/2026-11-26-scientific-audit.md,"5,14,27,33"
-H5 catalog scores,reports/reviews/2026-11-26-scientific-audit.md,"28,45,47"
-H5 arc and cap recovery,reports/reviews/2026-11-26-scientific-audit.md,39
-Sphere-family topology,reports/reviews/2026-11-26-scientific-audit.md,39
-Point-set and mixture targets,reports/reviews/2026-11-26-scientific-audit.md,39
-Resolvability and generalization,reports/reviews/2026-11-26-scientific-audit.md,25
-Known clean domains,reports/reviews/2026-11-26-scientific-audit.md,"14,65"
-H5 false-positive and DTM rule,reports/reviews/2026-11-26-scientific-audit.md,"5,47,51,53,55,57"
-Clustered uncertainty,reports/reviews/2026-11-26-scientific-audit.md,"45,47,53,59"
-Universal-null calibration,reports/reviews/2026-11-26-scientific-audit.md,"14,59,71,73,93"
-Scope of universality,reports/reviews/2026-11-26-scientific-audit.md,59
-Strong universality,reports/reviews/2026-11-26-scientific-audit.md,59
-Finite-sample fitted-null calibration,reports/reviews/2026-11-26-scientific-audit.md,"14,71"
-Alpha and Rips units,reports/reviews/2026-11-26-scientific-audit.md,"59,75"
-"Landmarks, fields and interval overlap",reports/reviews/2026-11-26-scientific-audit.md,"13,24,33,65,69,75,93"
-"Restricted permutations, alignment and order",reports/reviews/2026-11-26-scientific-audit.md,"29,45,77"
-H6 simulated and causal steering,reports/reviews/2026-11-26-scientific-audit.md,"5,12,18,29,33,35,77,93"
-Projection sensitivity and seed sensitivity,reports/reviews/2026-11-26-scientific-audit.md,"16,24"
-Modular residues,reports/reviews/2026-11-26-scientific-audit.md,"24,35,75,77"
-Colour stimuli and representations,reports/reviews/2026-11-26-scientific-audit.md,75
-Ordinal PC results and negative controls,reports/reviews/2026-11-26-scientific-audit.md,"25,33,77"
-Representative cycles and shells,reports/reviews/2026-11-26-scientific-audit.md,"81,93"
-"Voids, triangulations and scale invariants",reports/reviews/2026-11-26-scientific-audit.md,"16,27,47,53,65"
-"Exploratory similarity, power and selection",reports/reviews/2026-11-26-scientific-audit.md,"81,93"
-Exact duplicate leakage and comparators,reports/reviews/2026-11-26-scientific-audit.md,"39,45,65"
-Resolved bibliography and estimator displays,reports/reviews/2026-11-26-scientific-audit.md,"87,95"
+Registration dates and amendment,reports/reviews/2026-11-26-scientific-audit.md,"11,12,44,69,137,141,143,145,147,149,151,153,165,183,199"
+Identity of inputs and source,reports/reviews/2026-11-26-scientific-audit.md,"16,139,213"
+H1 fitted-shape test,reports/reviews/2026-11-26-scientific-audit.md,"42,82,141"
+H1 persistent-homology test,reports/reviews/2026-11-26-scientific-audit.md,82
+H2 specificity,reports/reviews/2026-11-26-scientific-audit.md,"25,42,145"
+H3 days with times,reports/reviews/2026-11-26-scientific-audit.md,"26,39,40,42,147"
+H4 full-vector vs loop/void agreement,reports/reviews/2026-11-26-scientific-audit.md,"27,149,213"
+H4 classifier comparison,reports/reviews/2026-11-26-scientific-audit.md,"5,14,27,42,149,151"
+H5 catalog scores,reports/reviews/2026-11-26-scientific-audit.md,"28,52,53,61,63,103"
+H5 arc and cap recovery,reports/reviews/2026-11-26-scientific-audit.md,"48,155"
+Sphere-family topology,reports/reviews/2026-11-26-scientific-audit.md,"48,157"
+Point-set and mixture targets,reports/reviews/2026-11-26-scientific-audit.md,"48,153,159"
+Resolvability and generalization,reports/reviews/2026-11-26-scientific-audit.md,"25,161"
+Known clean domains,reports/reviews/2026-11-26-scientific-audit.md,"14,101,106,163"
+H5 false-positive and DTM rule,reports/reviews/2026-11-26-scientific-audit.md,"5,63,67,69,73,74,75,76,77,78,80,165,167"
+Clustered uncertainty,reports/reviews/2026-11-26-scientific-audit.md,"61,63,69,82,167"
+Universal-null calibration,reports/reviews/2026-11-26-scientific-audit.md,"14,82,112,169,175,213"
+Scope of universality,reports/reviews/2026-11-26-scientific-audit.md,"82,171"
+Strong universality,reports/reviews/2026-11-26-scientific-audit.md,"82,169,171,207"
+Design-matched Gaussian reference,reports/reviews/2026-11-26-scientific-audit.md,173
+Finite-sample fitted-null calibration,reports/reviews/2026-11-26-scientific-audit.md,"14,112,173"
+Alpha and Rips units,reports/reviews/2026-11-26-scientific-audit.md,"82,123,177,207"
+"Landmarks, fields and interval overlap",reports/reviews/2026-11-26-scientific-audit.md,"13,24,31,42,101,110,123,141,143,179,189,191,213"
+"Restricted permutations, alignment and order",reports/reviews/2026-11-26-scientific-audit.md,"29,31,61,125,143,181,183"
+H6 simulated and causal steering,reports/reviews/2026-11-26-scientific-audit.md,"5,12,18,29,42,44,125,183,205,213"
+Projection sensitivity and seed sensitivity,reports/reviews/2026-11-26-scientific-audit.md,"16,24,185,189"
+Months and weekdays,reports/reviews/2026-11-26-scientific-audit.md,"33,34,35,36,116,117,118,119,187"
+Modular residues,reports/reviews/2026-11-26-scientific-audit.md,"24,37,38,44,120,121,123,125,181,183,189"
+Colour stimuli and representations,reports/reviews/2026-11-26-scientific-audit.md,"123,191"
+Ordinal PC results and negative controls,reports/reviews/2026-11-26-scientific-audit.md,"25,42,125,193"
+Representative cycles and shells,reports/reviews/2026-11-26-scientific-audit.md,"129,147,195,197,213"
+"Voids, triangulations and scale invariants",reports/reviews/2026-11-26-scientific-audit.md,"16,27,63,69,101,149,163,197"
+"Exploratory similarity, power and selection",reports/reviews/2026-11-26-scientific-audit.md,"129,195,199,213"
+Exact duplicate leakage and comparators,reports/reviews/2026-11-26-scientific-audit.md,"48,61,101,163,201"
+Resolved bibliography and estimator displays,reports/reviews/2026-11-26-scientific-audit.md,"135,209,215"
+Clock and Pizza attribution,reports/reviews/2026-11-26-scientific-audit.md,203
+Steering and novelty in prior work,reports/reviews/2026-11-26-scientific-audit.md,205
 H4 classifier comparison,reports/reviews/2026-12-01-content-preservation.md,"18,40"
 H5 catalog scores,reports/reviews/2026-12-01-content-preservation.md,35
 H5 arc and cap recovery,reports/reviews/2026-12-01-content-preservation.md,19
@@ -1476,23 +1480,23 @@ Representative cycles and shells,src/neurotopo/report/numbers.py,220
 Exact duplicate leakage and comparators,src/neurotopo/report/numbers.py,74
 Resolved bibliography and estimator displays,src/neurotopo/report/pdf.py,"1,15,24,27"
 Identity of inputs and source,src/neurotopo/report/publish.py,81
-H3 days with times,src/neurotopo/report/science.py,119
-H4 full-vector vs loop/void agreement,src/neurotopo/report/science.py,"147,149"
-H4 classifier comparison,src/neurotopo/report/science.py,"33,147,149"
+H3 days with times,src/neurotopo/report/science.py,117
+H4 full-vector vs loop/void agreement,src/neurotopo/report/science.py,"145,147"
+H4 classifier comparison,src/neurotopo/report/science.py,"33,145,147"
 H5 catalog scores,src/neurotopo/report/science.py,"16,42,46,60,64,74,75"
-H5 arc and cap recovery,src/neurotopo/report/science.py,"82,143,144,146"
+H5 arc and cap recovery,src/neurotopo/report/science.py,"82,141,142,144"
 Sphere-family topology,src/neurotopo/report/science.py,75
-Known clean domains,src/neurotopo/report/science.py,"33,116"
-H5 false-positive and DTM rule,src/neurotopo/report/science.py,"49,50,126,131,147,149"
-Clustered uncertainty,src/neurotopo/report/science.py,"146,147"
-Universal-null calibration,src/neurotopo/report/science.py,"115,117,130"
-"Landmarks, fields and interval overlap",src/neurotopo/report/science.py,"120,121,129"
-"Restricted permutations, alignment and order",src/neurotopo/report/science.py,129
-H6 simulated and causal steering,src/neurotopo/report/science.py,143
-Months and weekdays,src/neurotopo/report/science.py,143
-Modular residues,src/neurotopo/report/science.py,143
-Representative cycles and shells,src/neurotopo/report/science.py,"35,149"
-"Voids, triangulations and scale invariants",src/neurotopo/report/science.py,147
+Known clean domains,src/neurotopo/report/science.py,"33,114"
+H5 false-positive and DTM rule,src/neurotopo/report/science.py,"49,50,124,129,145,147"
+Clustered uncertainty,src/neurotopo/report/science.py,"144,145"
+Universal-null calibration,src/neurotopo/report/science.py,"113,115,128"
+"Landmarks, fields and interval overlap",src/neurotopo/report/science.py,"118,119,127"
+"Restricted permutations, alignment and order",src/neurotopo/report/science.py,127
+H6 simulated and causal steering,src/neurotopo/report/science.py,141
+Months and weekdays,src/neurotopo/report/science.py,141
+Modular residues,src/neurotopo/report/science.py,141
+Representative cycles and shells,src/neurotopo/report/science.py,"35,147"
+"Voids, triangulations and scale invariants",src/neurotopo/report/science.py,145
 Resolved bibliography and estimator displays,src/neurotopo/report/science.py,19
 Registration dates and amendment,src/neurotopo/report/site.py,476
 H1 fitted-shape test,src/neurotopo/report/site.py,6

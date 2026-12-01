@@ -297,3 +297,18 @@ def test_plots_show_their_weighting_and_proxy_groups(monkeypatch):
     finally:
         for fig in rendered.values():
             plt.close(fig)
+
+
+def test_claim_index_points_to_the_final_rendered_audit_pages():
+    from neurotopo.report.occurrences import TERMS
+    from neurotopo.report.science import REVIEW
+
+    entries = pd.read_csv(config.path("results") / "science/claim_occurrences.csv", dtype=str)
+    for path in ("docs/scientific-audit.html", f"reports/reviews/{REVIEW}.md"):
+        lines = (config.ROOT / path).read_text(encoding="utf-8").splitlines()
+        expected = {}
+        for claim, pattern in TERMS.items():
+            matches = [str(i) for i, line in enumerate(lines, 1) if re.search(pattern, line, re.I)]
+            if matches:
+                expected[claim] = ",".join(matches)
+        assert entries[entries.path == path].set_index("claim").line_numbers.to_dict() == expected

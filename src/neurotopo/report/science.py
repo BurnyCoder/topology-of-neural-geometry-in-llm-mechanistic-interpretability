@@ -109,8 +109,6 @@ def dossier():
     pd.DataFrame([(p,next((label for prefix,label in groups.items() if p.startswith(prefix)),
                           "Study documentation, configuration or release artifact")) for p in paths],
                  columns=["path","role"]).to_csv(path/"inventory.csv",index=False)
-    from neurotopo.report.occurrences import write_index
-    write_index(root, paths, ledger)
     frame = comparison()
     cal = pd.read_csv(path/"calibration.csv")
     controls = pd.read_csv(path/"analytic_controls.csv")
@@ -148,3 +146,6 @@ img{{width:100%;height:auto}}table{{border-collapse:collapse;font-variant-numeri
 <section>{fpr.to_html(index=False,float_format=lambda x:f'{x:.3f}',na_rep='—',border=0).replace('&lt;NA&gt;','—')}</section>
 <p>{link('reports/findings_per_dataset.md','Nominal and BH-adjusted tests by dataset')} · {link('reports/exp1_synthetic.md#how-the-outlier-flag-depends-on-its-cutoff','Outlier cutoff sensitivity')} · {link('results/science/h4_datasets.csv','Full-vector agreement by dataset')} · {link('results/science/decisions.csv','Every registered condition')} · {link('results/science/representatives.csv.gz','Cycle certificates')} · {link('results/science/claims.csv','Claim ledger')}</p></html>"""
     (root/"docs/scientific-audit.html").write_text(text,encoding="utf-8",newline="\n")
+    # Index the final report and HTML, including any claim references introduced in this build.
+    from neurotopo.report.occurrences import write_index
+    write_index(root, paths, ledger)
