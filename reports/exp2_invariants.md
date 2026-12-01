@@ -70,3 +70,15 @@ The full estimated vector agrees with the fitted catalog vector on 27/44 clouds.
 <!-- END:exp2 -->
 
 The fitted Gaussian or cluster-centre reference preserves specified covariance or residual structure. It can reject open curves or caps. All projection and seed results concern this fixed corpus. Conditional Monte Carlo intervals and nested design-specific calibration are recorded in the audit. [Dataset evidence](../results/science/dataset_assessment.csv) · [Calibration](../results/science/calibration.csv) · [Independent scientific audit](reviews/2026-11-26-scientific-audit.md)
+
+## Where the features occur
+
+![Observed projections and their alpha persistence diagrams](../docs/figures/fig_real_gallery.png)
+
+![Leading loop statistics against fitted null draws](../docs/figures/fig_null_tests.png)
+
+The upper-tail result depends on the sampling design. For weekdays the leading loop dies at 0.032, before any two weekday groups touch at 0.192. For days with times the corresponding radii are 0.045 and 0.160. A loop inside one group can exceed a null threshold while carrying no ordering of the groups. After the post hoc adjustment over the 44 loop tests, 6 leading loops have BH q < 0.05. [Observed ratios and adjusted ranks](../results/exp2/invariants.csv) · [Localisation](exp7_audit.md)
+
+In the GPT-2 position cloud, a sphere fit assigns a catalog void. The leading observed void has ratio 1.02 against reference quantile 1.39. In the city-statement cloud, the tuned component estimate is 1, while the prediction specified two. Among the superposition models, the six-feature toy network has an octahedron-like shell with void ratio 1.224. These comparisons show why the target of an inference matters: a fitted surface, the offset of sampled points and a mechanism require different evidence. [Fitted catalog](exp0_analytic.md) · [City and control rows](findings_per_dataset.md) · [Measured shells](voids.md)
+
+The size-matched subsampling check retains the leading-loop threshold in fractions 1.00 for colours, 0.93 for months and 0.33 for residues. These are frequencies under resampling the observed points. Gaussian reference tests can reject smooth caps or sheets, and recomputing the PCA basis can change the selected class. [Stability and eigenvalue gaps](exp7_audit.md) · [Null specificity simulations](exp8_audit3.md)

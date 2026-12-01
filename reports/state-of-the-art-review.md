@@ -1,6 +1,6 @@
 # State of the art and scope of the comparison
 
-Libor “Burny” Burian · 26 November 2026
+Libor “Burny” Burian · scientific review of 26 November 2026, expanded 1 December 2026
 
 | Research question | Prior approach | Contribution and limit here |
 |---|---|---|
@@ -11,3 +11,18 @@ Libor “Burny” Burian · 26 November 2026
 | Is the null specific to a hole? | Empirical distribution of persistence ratios, subsequent restricted universality theorem and counterexamples to a strong Gumbel law. [Bobrowski and Skraba](https://doi.org/10.1038/s41598-023-37842-2) · [Weak universality](https://arxiv.org/html/2406.05553v1) · [Heo](https://arxiv.org/html/2610.08257v1) | Report finite size-by-noise calibration and the limits of Gaussian comparisons. [Blob strata](../results/science/blobs.csv) · [Fitted-null simulation](../results/science/calibration.csv) |
 
 The novelty claimed here is the particular registered comparison, paired benchmark sensitivity and public reconstruction on these exported clouds. The literature supports the component methods and motivates the comparisons. It cannot provide empirical certification of the local results. [Literature review](literature-review.md) · [Independent audit](reviews/2026-11-26-scientific-audit.md)
+
+## Closest comparisons and the scope of the contribution
+
+| Comparison | What it can distinguish | What the present design contributes |
+|---|---|---|
+| Calendar manifolds and discrete weekdays | Engels et al. intervene in a learned calendar subspace. Wurgaft et al. compare interpolated paths during inference. Gupta et al. show the behavioural trajectory can be step-like at an early layer. [Engels et al.](https://arxiv.org/html/2405.14860) · [Wurgaft et al.](https://arxiv.org/html/2605.05115v1) · [Gupta et al.](https://arxiv.org/html/2610.37796v1) | Repeated prompts allow a test of whether a measured loop belongs to one label or spans labels. The once-around requirement is an observational screen. H6 would test a displacement in the model. [Localisation](exp7_audit.md) · [H6 protocol](exp6_steering.md) |
+| Cross-layer, cross-checkpoint and context comparisons | Gardinazzi et al. track month-token barcodes across layers. Tang et al. follow embeddings through grokking. David and Fomin compare a prescribed cycle with a prescribed tree in context. A public calendar-feature reimplementation measures ordering with a matched reference. [Layer study](https://arxiv.org/html/2410.11042) · [Training study](https://arxiv.org/html/2605.06352v1) · [Context study](https://arxiv.org/html/2607.24425v1) · [Calendar reimplementation](https://github.com/shouvik-majumder/circular-features) | The same points enter a fitted-shape rule and a persistence rule. Their disagreement, the registered projection check and the controls are available per dataset. [Decision matrix](../results/science/matrix.csv) |
+| Decoding neural population activity | A head-direction ring, circular coordinates and a grid-cell torus connect topology to measured animal behaviour. [Chaudhuri et al.](https://doi.org/10.1038/s41593-019-0460-x) · [Rybakken et al.](https://arxiv.org/abs/1711.07205) · [Gardner et al.](https://doi.org/10.1038/s41586-021-04268-7) | The comparison variable here is a designated semantic phase. Prompt-template residuals, available dimensions and sampling density enter the reference calculation. [Methodology](../docs/methodology.md) |
+| Recovery of known shapes | Alpha and Rips filtrations describe features of finite samples across scales. Recovery guarantees connect samples to an underlying space under additional assumptions. [GUDHI](https://gudhi.inria.fr/python/latest/delaunay_complex_ref.html) · [Niyogi, Smale and Weinberger](https://doi.org/10.1007/s00454-008-9053-2) | The annotated benchmark distinguishes catalog closure, raw angular domain and a finite offset. Keeping predictions fixed isolates the effect of the label definition. [Paired scores](../results/science/benchmark.csv) · [Analytic controls](../results/science/analytic_controls.csv) |
+
+An underlying curve with a small unsampled gap can resemble a closed ring in the observed PCs. A trained representation can also inherit periodic order from the stimuli. Matched open-curve simulations, new stimulus controls and interventions would distinguish these explanations. The model layer, semantic unit and control comparison are essential when relating any published example to this study. [Literature and implementation details](literature-review.md) · [Preregistered steering requirements](../results/science/h6_datasets.csv)
+
+## Limits of the comparison
+
+David and Fomin's Appendix I compares the longest loop in their centroid data with random clouds of matched size and dimension. It leaves the filtration and software unspecified in that appendix. Moisescu-Pareja et al. name Ripser, a 250-neighbour setting and 3,481 input-pair representations. Their unit of observation differs from the individual residue embeddings used here. Ratios and Betti estimates from these designs do not have a common calibration. [David and Fomin, Appendix I](https://arxiv.org/html/2607.24425v1#A9) · [Moisescu-Pareja et al., Appendix A.3](https://arxiv.org/html/2512.25060#A1.SS3) · [Local residue measurements and reference tests](../results/exp2/invariants.csv)

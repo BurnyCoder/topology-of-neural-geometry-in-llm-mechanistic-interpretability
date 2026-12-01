@@ -1,71 +1,71 @@
 claim,path,line_numbers
-Registration dates and amendment,README.md,"11,276"
-Identity of inputs and source,README.md,273
-H1 fitted-shape test,README.md,"7,32,287"
-H1 persistent-homology test,README.md,"46,203"
-H2 specificity,README.md,"37,362"
-H3 days with times,README.md,"35,49,60,89,106"
-H4 full-vector vs loop/void agreement,README.md,15
-H4 classifier comparison,README.md,56
-H5 catalog scores,README.md,"156,173,178,190,200,231"
-H5 arc and cap recovery,README.md,"15,160,165,167,234,237,239,241"
-Sphere-family topology,README.md,"15,167"
-Point-set and mixture targets,README.md,"154,156,242"
-Resolvability and generalization,README.md,"46,193,229,247"
-Known clean domains,README.md,"252,356"
-H5 false-positive and DTM rule,README.md,"15,165,193,203,212,214,255,263,265,335,340"
-Clustered uncertainty,README.md,257
-Universal-null calibration,README.md,"203,205,275,339"
-Strong universality,README.md,156
-Design-matched Gaussian reference,README.md,339
-Finite-sample fitted-null calibration,README.md,275
-Alpha and Rips units,README.md,275
-"Landmarks, fields and interval overlap",README.md,"13,33,34,36,39,43,77,88,89,90,91,92,94,271,276,287,303,304,334,336,346"
-"Restricted permutations, alignment and order",README.md,"33,39,82,84,94,276,285,305"
-H6 simulated and causal steering,README.md,"9,11,43,56,69,278,311,348,360"
-Projection sensitivity and seed sensitivity,README.md,"13,34,37,43,46,75,77,84,106,107,110,276,307,337"
-Months and weekdays,README.md,"3,13,24,32,33,48,52,65,88,90,103,104,106"
-Modular residues,README.md,"3,8,13,24,34,48,52,65,87,105,106,276"
-Colour stimuli and representations,README.md,"8,24,36,39,65,69,86,103,106,138,142,337,361"
-Ordinal PC results and negative controls,README.md,"37,51,52,53,56,107,361"
-Representative cycles and shells,README.md,"24,116,125,134,138,140,142,146,339"
-"Voids, triangulations and scale invariants",README.md,"26,56,71,114,116,123,134,138,140,142,146,148,156,252,261,265,274,275,338"
-"Exploratory similarity, power and selection",README.md,"71,116,144,146,148,281,291,293,295,346"
-Exact duplicate leakage and comparators,README.md,"154,156,158,308,335"
-Resolved bibliography and estimator displays,README.md,318
-Registration dates and amendment,README.template.md,"11,193"
-Identity of inputs and source,README.template.md,190
-H1 fitted-shape test,README.template.md,"7,32,204"
-H2 specificity,README.template.md,"37,279"
-H3 days with times,README.template.md,"35,52,81,98"
-H4 full-vector vs loop/void agreement,README.template.md,15
-H4 classifier comparison,README.template.md,"15,48"
-H5 catalog scores,README.template.md,148
-H5 arc and cap recovery,README.template.md,"15,152,157,159"
-Sphere-family topology,README.template.md,"15,159"
-Point-set and mixture targets,README.template.md,"146,148"
-Resolvability and generalization,README.template.md,100
-Known clean domains,README.template.md,"169,273"
-H5 false-positive and DTM rule,README.template.md,"15,157,172,180,182,252,257"
-Clustered uncertainty,README.template.md,174
-Universal-null calibration,README.template.md,"192,256"
-Strong universality,README.template.md,148
-Design-matched Gaussian reference,README.template.md,256
-Finite-sample fitted-null calibration,README.template.md,192
-Alpha and Rips units,README.template.md,192
-"Landmarks, fields and interval overlap",README.template.md,"13,33,34,36,39,43,69,80,81,82,83,84,86,188,193,204,220,221,251,253,263"
-"Restricted permutations, alignment and order",README.template.md,"33,39,74,76,86,193,202,222"
-H6 simulated and causal steering,README.template.md,"9,11,43,48,61,195,228,265,277"
-Projection sensitivity and seed sensitivity,README.template.md,"13,34,37,43,67,69,76,98,99,102,193,224,254"
-Months and weekdays,README.template.md,"3,13,24,32,33,57,80,82,95,96,98"
-Modular residues,README.template.md,"3,8,13,24,34,57,79,97,98,193"
-Colour stimuli and representations,README.template.md,"8,24,36,39,57,61,78,95,98,130,134,254,278"
-Ordinal PC results and negative controls,README.template.md,"37,48,99,278"
-Representative cycles and shells,README.template.md,"24,108,117,126,130,132,134,138,256"
-"Voids, triangulations and scale invariants",README.template.md,"26,48,63,106,108,115,126,130,132,134,138,140,148,169,178,182,191,192,255"
-"Exploratory similarity, power and selection",README.template.md,"63,108,136,138,140,198,208,210,212,263"
-Exact duplicate leakage and comparators,README.template.md,"146,148,150,225,252"
-Resolved bibliography and estimator displays,README.template.md,235
+Registration dates and amendment,README.md,"13,58,306"
+Identity of inputs and source,README.md,303
+H1 fitted-shape test,README.md,"9,38,52,320"
+H1 persistent-homology test,README.md,"65,231"
+H2 specificity,README.md,"43,407"
+H3 days with times,README.md,"41,50,68,79,110,129"
+H4 full-vector vs loop/void agreement,README.md,17
+H4 classifier comparison,README.md,75
+H5 catalog scores,README.md,"184,201,206,218,228,259"
+H5 arc and cap recovery,README.md,"17,188,193,195,262,265,267,269"
+Sphere-family topology,README.md,"17,195"
+Point-set and mixture targets,README.md,"182,184,270"
+Resolvability and generalization,README.md,"52,65,221,257,275"
+Known clean domains,README.md,"280,401"
+H5 false-positive and DTM rule,README.md,"17,193,221,231,240,242,283,291,293,372,377"
+Clustered uncertainty,README.md,285
+Universal-null calibration,README.md,"231,233,305,376"
+Strong universality,README.md,184
+Design-matched Gaussian reference,README.md,376
+Finite-sample fitted-null calibration,README.md,305
+Alpha and Rips units,README.md,305
+"Landmarks, fields and interval overlap",README.md,"15,39,40,42,45,48,52,62,96,109,110,111,112,113,115,301,306,320,338,339,371,373,387"
+"Restricted permutations, alignment and order",README.md,"39,45,103,105,115,306,318,340"
+H6 simulated and causal steering,README.md,"11,13,62,75,88,308,346,389,393,405"
+Projection sensitivity and seed sensitivity,README.md,"15,40,43,62,65,94,96,105,129,130,133,306,342,374"
+Months and weekdays,README.md,"5,15,28,38,39,52,67,71,84,109,111,126,127,129"
+Modular residues,README.md,"5,10,15,28,40,50,52,67,71,84,108,128,129,306"
+Colour stimuli and representations,README.md,"10,28,42,45,50,84,88,107,126,129,164,168,374,406"
+Ordinal PC results and negative controls,README.md,"43,70,71,72,75,130,406"
+Representative cycles and shells,README.md,"28,139,148,160,164,166,168,172,376"
+"Voids, triangulations and scale invariants",README.md,"30,54,75,90,137,139,146,157,160,164,166,168,172,174,184,280,289,293,304,305,375"
+"Exploratory similarity, power and selection",README.md,"90,139,170,172,174,314,324,326,328,387,395"
+Exact duplicate leakage and comparators,README.md,"178,182,184,186,343,372"
+Resolved bibliography and estimator displays,README.md,355
+Registration dates and amendment,README.template.md,"13,58,223"
+Identity of inputs and source,README.template.md,220
+H1 fitted-shape test,README.template.md,"9,38,52,237"
+H2 specificity,README.template.md,"43,324"
+H3 days with times,README.template.md,"41,50,71,102,121"
+H4 full-vector vs loop/void agreement,README.template.md,17
+H4 classifier comparison,README.template.md,"17,67"
+H5 catalog scores,README.template.md,176
+H5 arc and cap recovery,README.template.md,"17,180,185,187"
+Sphere-family topology,README.template.md,"17,187"
+Point-set and mixture targets,README.template.md,"174,176"
+Resolvability and generalization,README.template.md,"52,123"
+Known clean domains,README.template.md,"197,318"
+H5 false-positive and DTM rule,README.template.md,"17,185,200,208,210,289,294"
+Clustered uncertainty,README.template.md,202
+Universal-null calibration,README.template.md,"222,293"
+Strong universality,README.template.md,176
+Design-matched Gaussian reference,README.template.md,293
+Finite-sample fitted-null calibration,README.template.md,222
+Alpha and Rips units,README.template.md,222
+"Landmarks, fields and interval overlap",README.template.md,"15,39,40,42,45,48,52,62,88,101,102,103,104,105,107,218,223,237,255,256,288,290,304"
+"Restricted permutations, alignment and order",README.template.md,"39,45,95,97,107,223,235,257"
+H6 simulated and causal steering,README.template.md,"11,13,62,67,80,225,263,306,310,322"
+Projection sensitivity and seed sensitivity,README.template.md,"15,40,43,62,86,88,97,121,122,125,223,259,291"
+Months and weekdays,README.template.md,"5,15,28,38,39,52,76,101,103,118,119,121"
+Modular residues,README.template.md,"5,10,15,28,40,50,52,76,100,120,121,223"
+Colour stimuli and representations,README.template.md,"10,28,42,45,50,76,80,99,118,121,156,160,291,323"
+Ordinal PC results and negative controls,README.template.md,"43,67,122,323"
+Representative cycles and shells,README.template.md,"28,131,140,152,156,158,160,164,293"
+"Voids, triangulations and scale invariants",README.template.md,"30,54,67,82,129,131,138,149,152,156,158,160,164,166,176,197,206,210,221,222,292"
+"Exploratory similarity, power and selection",README.template.md,"82,131,162,164,166,231,241,243,245,304,312"
+Exact duplicate leakage and comparators,README.template.md,"170,174,176,178,260,289"
+Resolved bibliography and estimator displays,README.template.md,272
 Registration dates and amendment,docs/analytic_topology.md,19
 H5 arc and cap recovery,docs/analytic_topology.md,"27,28,33,40"
 Sphere-family topology,docs/analytic_topology.md,"33,40"
@@ -74,7 +74,7 @@ Resolvability and generalization,docs/analytic_topology.md,"19,30"
 "Landmarks, fields and interval overlap",docs/analytic_topology.md,"15,44"
 "Voids, triangulations and scale invariants",docs/analytic_topology.md,"14,21,33,49"
 Registration dates and amendment,docs/examples.html,206
-H3 days with times,docs/examples.html,"10,11,12,82"
+H3 days with times,docs/examples.html,"10,12,82"
 H5 arc and cap recovery,docs/examples.html,170
 Resolvability and generalization,docs/examples.html,"74,82,107,113,127,146,150,173"
 "Landmarks, fields and interval overlap",docs/examples.html,"48,65,197"
@@ -82,39 +82,40 @@ Resolvability and generalization,docs/examples.html,"74,82,107,113,127,146,150,1
 Colour stimuli and representations,docs/examples.html,"8,49,50,52,91,92,104,109,112,114,132,135,146,147,151,165,167"
 Representative cycles and shells,docs/examples.html,"51,91,92,111,114,116,134"
 "Voids, triangulations and scale invariants",docs/examples.html,"92,96,111,114,116"
-Registration dates and amendment,docs/glossary.md,"6,156,159,173,174"
-H1 persistent-homology test,docs/glossary.md,"96,154"
-H4 full-vector vs loop/void agreement,docs/glossary.md,140
-H4 classifier comparison,docs/glossary.md,"49,140"
-H5 arc and cap recovery,docs/glossary.md,59
-Point-set and mixture targets,docs/glossary.md,43
-Resolvability and generalization,docs/glossary.md,"11,62,63,64,67,68,111"
-H5 false-positive and DTM rule,docs/glossary.md,193
-Universal-null calibration,docs/glossary.md,"128,136,137"
-Scope of universality,docs/glossary.md,137
-Strong universality,docs/glossary.md,137
-Design-matched Gaussian reference,docs/glossary.md,"38,126,131,179"
-Finite-sample fitted-null calibration,docs/glossary.md,"93,128"
-Alpha and Rips units,docs/glossary.md,"72,84,90,92,96,137,140"
-"Landmarks, fields and interval overlap",docs/glossary.md,"23,30,90,150,153,154,156"
-"Restricted permutations, alignment and order",docs/glossary.md,"35,167,168,170,185"
-H6 simulated and causal steering,docs/glossary.md,159
-Projection sensitivity and seed sensitivity,docs/glossary.md,"30,90,142,143"
-Months and weekdays,docs/glossary.md,188
-Modular residues,docs/glossary.md,"33,35,168"
-Colour stimuli and representations,docs/glossary.md,"33,108"
+Registration dates and amendment,docs/glossary.md,"6,158,161,175,176"
+H1 persistent-homology test,docs/glossary.md,"98,156"
+H4 full-vector vs loop/void agreement,docs/glossary.md,142
+H4 classifier comparison,docs/glossary.md,"51,142"
+H5 arc and cap recovery,docs/glossary.md,61
+Point-set and mixture targets,docs/glossary.md,45
+Resolvability and generalization,docs/glossary.md,"11,64,65,66,69,70,113"
+H5 false-positive and DTM rule,docs/glossary.md,195
+Universal-null calibration,docs/glossary.md,"130,138,139"
+Scope of universality,docs/glossary.md,139
+Strong universality,docs/glossary.md,139
+Design-matched Gaussian reference,docs/glossary.md,"38,128,133,181"
+Finite-sample fitted-null calibration,docs/glossary.md,"95,130"
+Alpha and Rips units,docs/glossary.md,"74,86,92,94,98,139,142"
+"Landmarks, fields and interval overlap",docs/glossary.md,"23,30,92,152,155,156,158"
+"Restricted permutations, alignment and order",docs/glossary.md,"35,169,170,172,187"
+H6 simulated and causal steering,docs/glossary.md,161
+Projection sensitivity and seed sensitivity,docs/glossary.md,"30,92,144,145"
+Months and weekdays,docs/glossary.md,190
+Modular residues,docs/glossary.md,"33,35,170"
+Colour stimuli and representations,docs/glossary.md,"33,110"
 Ordinal PC results and negative controls,docs/glossary.md,"21,33"
-Representative cycles and shells,docs/glossary.md,"14,84,104,105,107,108,109,110,112"
-"Voids, triangulations and scale invariants",docs/glossary.md,"46,49,51,52,54,96,102,107,108,109,110,111,112,139,140"
-Exact duplicate leakage and comparators,docs/glossary.md,49
-H3 days with times,docs/index.html,"10,11,12,20,70,139"
-H5 arc and cap recovery,docs/index.html,189
-Resolvability and generalization,docs/index.html,"62,70,95,101,115,129,130,142,146,197"
+Representative cycles and shells,docs/glossary.md,"14,86,106,107,109,110,111,112,114"
+"Voids, triangulations and scale invariants",docs/glossary.md,"48,51,53,54,56,98,104,109,110,111,112,113,114,141,142"
+Exact duplicate leakage and comparators,docs/glossary.md,51
+H3 days with times,docs/index.html,"10,12,20,70,141"
+H4 classifier comparison,docs/index.html,126
+H5 arc and cap recovery,docs/index.html,191
+Resolvability and generalization,docs/index.html,"62,70,95,101,115,131,132,144,148,199"
 "Landmarks, fields and interval overlap",docs/index.html,"31,39,40"
-"Restricted permutations, alignment and order",docs/index.html,"209,210"
-Colour stimuli and representations,docs/index.html,"8,38,79,80,92,97,100,102,120,123,132,146,160,163,181,183,185,186,197"
+"Restricted permutations, alignment and order",docs/index.html,"211,212"
+Colour stimuli and representations,docs/index.html,"8,38,79,80,92,97,100,102,120,123,134,148,162,165,183,185,187,188,199"
 Representative cycles and shells,docs/index.html,"50,51,52,79,80,99,102,104,122"
-"Voids, triangulations and scale invariants",docs/index.html,"49,51,52,54,80,84,99,102,104,126,127,132,133,134,135,144,150,155,156,161,162,171,184,185,186,193,195,196,204"
+"Voids, triangulations and scale invariants",docs/index.html,"49,51,52,54,80,84,99,102,104,126,127,128,129,134,135,136,137,146,152,157,158,163,164,173,186,187,188,195,197,198,206"
 Registration dates and amendment,docs/methodology.md,"3,45"
 H1 persistent-homology test,docs/methodology.md,11
 H5 arc and cap recovery,docs/methodology.md,"15,56"
@@ -163,7 +164,7 @@ Months and weekdays,docs/templates/worked_example.md,"151,162,166"
 Modular residues,docs/templates/worked_example.md,"110,145"
 Colour stimuli and representations,docs/templates/worked_example.md,93
 "Voids, triangulations and scale invariants",docs/templates/worked_example.md,"56,70,116,117,118,119,120,124,180"
-H3 days with times,docs/worked_example.html,"10,11,12,49"
+H3 days with times,docs/worked_example.html,"10,12,49"
 Resolvability and generalization,docs/worked_example.html,"41,49,102"
 Design-matched Gaussian reference,docs/worked_example.html,69
 "Landmarks, fields and interval overlap",docs/worked_example.html,70
@@ -196,86 +197,86 @@ Representative cycles and shells,paper/generated/numbers.tex,"805,1999,2002"
 "Voids, triangulations and scale invariants",paper/generated/numbers.tex,"2,484,486,496,498,508,510,520,522,532,534,544,546,556,558,568,570,580,582,592,594,604,606,616,618,628,630,640,642,652,654,664,666,676,678,688,690,700,702,712,714,724,726,736,738,746,750,752,754,756,758,760,762,764,766,768,770,772,774,776,778,780,782,784,786,788,790,792,793,796,797,798,799,800,801,802,803,804,805,806,834,835,836,837,838,839,1818,1820,1822,1824,1826,1828,1830,1832,1834,1836,1838,1840,1842,1844,1846,1848,1850,1852,1854,1856,1858,1860"
 "Exploratory similarity, power and selection",paper/generated/numbers.tex,1103
 Exact duplicate leakage and comparators,paper/generated/numbers.tex,81
-Registration dates and amendment,paper/main.template.tex,"44,103"
-H1 fitted-shape test,paper/main.template.tex,"22,38,44"
-H1 persistent-homology test,paper/main.template.tex,44
-H2 specificity,paper/main.template.tex,60
-H3 days with times,paper/main.template.tex,"29,44,56,60"
-H4 full-vector vs loop/void agreement,paper/main.template.tex,99
-H4 classifier comparison,paper/main.template.tex,"17,44,60"
-H5 catalog scores,paper/main.template.tex,"17,67"
-H5 arc and cap recovery,paper/main.template.tex,"17,79"
-Sphere-family topology,paper/main.template.tex,79
-Point-set and mixture targets,paper/main.template.tex,"35,67"
-Resolvability and generalization,paper/main.template.tex,"35,60"
-Known clean domains,paper/main.template.tex,84
-H5 false-positive and DTM rule,paper/main.template.tex,"84,99"
-Clustered uncertainty,paper/main.template.tex,"29,67,82,96"
-Universal-null calibration,paper/main.template.tex,"44,86,88,90,96"
-Scope of universality,paper/main.template.tex,88
-Strong universality,paper/main.template.tex,"72,88"
-Finite-sample fitted-null calibration,paper/main.template.tex,"38,44,90"
-Alpha and Rips units,paper/main.template.tex,38
-"Landmarks, fields and interval overlap",paper/main.template.tex,"17,24,32,40,41,44,53,54,55,57,63,96"
-"Restricted permutations, alignment and order",paper/main.template.tex,"41,44,55"
-H6 simulated and causal steering,paper/main.template.tex,"17,32,44,99,103"
-Projection sensitivity and seed sensitivity,paper/main.template.tex,"44,55"
-Months and weekdays,paper/main.template.tex,"17,53,54"
-Modular residues,paper/main.template.tex,"17,29,41,55,96,103"
-Colour stimuli and representations,paper/main.template.tex,"29,57,96"
-Ordinal PC results and negative controls,paper/main.template.tex,"24,29,44,60,63"
-Representative cycles and shells,paper/main.template.tex,92
-"Voids, triangulations and scale invariants",paper/main.template.tex,"17,35,60,84,103"
-"Exploratory similarity, power and selection",paper/main.template.tex,92
-Exact duplicate leakage and comparators,paper/main.template.tex,67
-Resolved bibliography and estimator displays,paper/main.template.tex,"105,106"
+Registration dates and amendment,paper/main.template.tex,"53,135"
+H1 fitted-shape test,paper/main.template.tex,"22,47,53,107"
+H1 persistent-homology test,paper/main.template.tex,53
+H2 specificity,paper/main.template.tex,"75,117,119"
+H3 days with times,paper/main.template.tex,"35,41,53,71,75,83,121,147"
+H4 full-vector vs loop/void agreement,paper/main.template.tex,131
+H4 classifier comparison,paper/main.template.tex,"17,53,75"
+H5 catalog scores,paper/main.template.tex,"17,87,207"
+H5 arc and cap recovery,paper/main.template.tex,"17,99"
+Sphere-family topology,paper/main.template.tex,99
+Point-set and mixture targets,paper/main.template.tex,"44,87,207"
+Resolvability and generalization,paper/main.template.tex,"44,75,107"
+Known clean domains,paper/main.template.tex,104
+H5 false-positive and DTM rule,paper/main.template.tex,"104,131,202,203,210,211"
+Clustered uncertainty,paper/main.template.tex,"35,87,102,128"
+Universal-null calibration,paper/main.template.tex,"53,107,109,111,113,128"
+Scope of universality,paper/main.template.tex,111
+Strong universality,paper/main.template.tex,"92,111"
+Finite-sample fitted-null calibration,paper/main.template.tex,"47,53,113"
+Alpha and Rips units,paper/main.template.tex,"47,137,138,141"
+"Landmarks, fields and interval overlap",paper/main.template.tex,"17,24,27,38,49,50,53,68,69,70,72,78,80,81,83,128,141,187"
+"Restricted permutations, alignment and order",paper/main.template.tex,"50,53,70,83,175,217"
+H6 simulated and causal steering,paper/main.template.tex,"17,38,53,131,135"
+Projection sensitivity and seed sensitivity,paper/main.template.tex,"53,70,121,141,179,187"
+Months and weekdays,paper/main.template.tex,"17,41,68,69,81,83,121,144,145"
+Modular residues,paper/main.template.tex,"17,30,35,41,50,70,81,83,121,128,135,146"
+Colour stimuli and representations,paper/main.template.tex,"35,41,72,83,121,124,128,148,237"
+Ordinal PC results and negative controls,paper/main.template.tex,"24,35,53,75,78,121,138"
+Representative cycles and shells,paper/main.template.tex,"115,124,221,230,233,237,243"
+"Voids, triangulations and scale invariants",paper/main.template.tex,"17,44,75,104,107,123,124,135,214,217,220,221,227,236,237,240,242,243"
+"Exploratory similarity, power and selection",paper/main.template.tex,"115,119,121,124,166,167,217,230,232,233,240,242,243,247"
+Exact duplicate leakage and comparators,paper/main.template.tex,"87,107"
+Resolved bibliography and estimator displays,paper/main.template.tex,"250,251"
 Clock and Pizza attribution,paper/main.template.tex,22
-Registration dates and amendment,paper/main.tex,"44,103"
-H1 fitted-shape test,paper/main.tex,"22,38,44"
-H1 persistent-homology test,paper/main.tex,44
-H2 specificity,paper/main.tex,60
-H3 days with times,paper/main.tex,"29,44,56,60"
-H4 full-vector vs loop/void agreement,paper/main.tex,99
-H4 classifier comparison,paper/main.tex,"44,60"
-H5 catalog scores,paper/main.tex,"17,67"
-H5 arc and cap recovery,paper/main.tex,"17,79"
-Sphere-family topology,paper/main.tex,79
-Point-set and mixture targets,paper/main.tex,"35,67"
-Resolvability and generalization,paper/main.tex,"35,60"
-Known clean domains,paper/main.tex,84
-H5 false-positive and DTM rule,paper/main.tex,"84,99"
-Clustered uncertainty,paper/main.tex,"29,67,82,96"
-Universal-null calibration,paper/main.tex,"44,86,88,90,96"
-Scope of universality,paper/main.tex,88
-Strong universality,paper/main.tex,"72,88"
-Finite-sample fitted-null calibration,paper/main.tex,"38,44,90"
-Alpha and Rips units,paper/main.tex,38
-"Landmarks, fields and interval overlap",paper/main.tex,"17,24,32,40,41,44,53,54,55,57,63,96"
-"Restricted permutations, alignment and order",paper/main.tex,"41,44,55"
-H6 simulated and causal steering,paper/main.tex,"17,32,44,99,103"
-Projection sensitivity and seed sensitivity,paper/main.tex,"44,55"
-Months and weekdays,paper/main.tex,"17,53,54"
-Modular residues,paper/main.tex,"17,29,41,55,96,103"
-Colour stimuli and representations,paper/main.tex,"29,57,96"
-Ordinal PC results and negative controls,paper/main.tex,"24,29,44,60,63"
-Representative cycles and shells,paper/main.tex,92
-"Voids, triangulations and scale invariants",paper/main.tex,"17,35,60,84,103"
-"Exploratory similarity, power and selection",paper/main.tex,92
-Exact duplicate leakage and comparators,paper/main.tex,67
-Resolved bibliography and estimator displays,paper/main.tex,"105,106"
+Registration dates and amendment,paper/main.tex,"53,135"
+H1 fitted-shape test,paper/main.tex,"22,47,53,107"
+H1 persistent-homology test,paper/main.tex,53
+H2 specificity,paper/main.tex,"75,117,119"
+H3 days with times,paper/main.tex,"35,41,53,71,75,83,121,147"
+H4 full-vector vs loop/void agreement,paper/main.tex,131
+H4 classifier comparison,paper/main.tex,"53,75"
+H5 catalog scores,paper/main.tex,"17,87,207"
+H5 arc and cap recovery,paper/main.tex,"17,99"
+Sphere-family topology,paper/main.tex,99
+Point-set and mixture targets,paper/main.tex,"44,87,207"
+Resolvability and generalization,paper/main.tex,"44,75,107"
+Known clean domains,paper/main.tex,104
+H5 false-positive and DTM rule,paper/main.tex,"104,131,202,203,210,211"
+Clustered uncertainty,paper/main.tex,"35,87,102,128"
+Universal-null calibration,paper/main.tex,"53,107,109,111,113,128"
+Scope of universality,paper/main.tex,111
+Strong universality,paper/main.tex,"92,111"
+Finite-sample fitted-null calibration,paper/main.tex,"47,53,113"
+Alpha and Rips units,paper/main.tex,"47,137,138,141"
+"Landmarks, fields and interval overlap",paper/main.tex,"17,24,27,38,49,50,53,68,69,70,72,78,80,81,83,128,141,187"
+"Restricted permutations, alignment and order",paper/main.tex,"50,53,70,83,175,217"
+H6 simulated and causal steering,paper/main.tex,"17,38,53,131,135"
+Projection sensitivity and seed sensitivity,paper/main.tex,"53,70,121,141,179,187"
+Months and weekdays,paper/main.tex,"17,41,68,69,81,121,144,145"
+Modular residues,paper/main.tex,"17,30,35,41,50,70,81,83,121,128,135,146"
+Colour stimuli and representations,paper/main.tex,"35,41,72,83,121,124,128,148,237"
+Ordinal PC results and negative controls,paper/main.tex,"24,35,53,75,78,121,138"
+Representative cycles and shells,paper/main.tex,"115,124,221,230,233,237,243"
+"Voids, triangulations and scale invariants",paper/main.tex,"17,44,75,104,107,123,124,135,214,217,220,221,227,236,237,240,242,243"
+"Exploratory similarity, power and selection",paper/main.tex,"115,119,121,124,166,167,217,230,232,233,240,242,243,247"
+Exact duplicate leakage and comparators,paper/main.tex,"87,107"
+Resolved bibliography and estimator displays,paper/main.tex,"250,251"
 Clock and Pizza attribution,paper/main.tex,22
-Clustered uncertainty,paper/references.bib,16
-Universal-null calibration,paper/references.bib,94
-Scope of universality,paper/references.bib,19
-Strong universality,paper/references.bib,23
-Finite-sample fitted-null calibration,paper/references.bib,11
-"Landmarks, fields and interval overlap",paper/references.bib,"121,129,130"
-"Restricted permutations, alignment and order",paper/references.bib,"305,306"
-H6 simulated and causal steering,paper/references.bib,"31,67"
-Modular residues,paper/references.bib,"51,164,165"
-Ordinal PC results and negative controls,paper/references.bib,181
-Clock and Pizza attribution,paper/references.bib,28
-Steering and novelty in prior work,paper/references.bib,31
+Clustered uncertainty,paper/references.bib,22
+Universal-null calibration,paper/references.bib,100
+Scope of universality,paper/references.bib,25
+Strong universality,paper/references.bib,29
+Finite-sample fitted-null calibration,paper/references.bib,17
+"Landmarks, fields and interval overlap",paper/references.bib,"127,135,136"
+"Restricted permutations, alignment and order",paper/references.bib,"311,312"
+H6 simulated and causal steering,paper/references.bib,"37,73"
+Modular residues,paper/references.bib,"57,170,171"
+Ordinal PC results and negative controls,paper/references.bib,187
+Clock and Pizza attribution,paper/references.bib,34
+Steering and novelty in prior work,paper/references.bib,37
 H1 fitted-shape test,reports/coords_check.md,35
 H3 days with times,reports/coords_check.md,"36,119,120,143"
 H5 arc and cap recovery,reports/coords_check.md,"37,126"
@@ -329,46 +330,54 @@ Modular residues,reports/exp0_analytic.md,"24,28,58,59,65,102"
 Colour stimuli and representations,reports/exp0_analytic.md,"21,30,77,110"
 "Voids, triangulations and scale invariants",reports/exp0_analytic.md,"13,21,31,35"
 Registration dates and amendment,reports/exp1_synthetic.md,3
-H1 persistent-homology test,reports/exp1_synthetic.md,36
-H5 catalog scores,reports/exp1_synthetic.md,"6,11,23,33,64"
-H5 arc and cap recovery,reports/exp1_synthetic.md,"67,70,72,74,85"
-Sphere-family topology,reports/exp1_synthetic.md,85
-Point-set and mixture targets,reports/exp1_synthetic.md,"3,75"
-Resolvability and generalization,reports/exp1_synthetic.md,"3,26,62,80"
-Known clean domains,reports/exp1_synthetic.md,85
-H5 false-positive and DTM rule,reports/exp1_synthetic.md,"26,36,45,47,85"
-Clustered uncertainty,reports/exp1_synthetic.md,3
-Universal-null calibration,reports/exp1_synthetic.md,"36,38,85"
-Exact duplicate leakage and comparators,reports/exp1_synthetic.md,"3,83"
+H1 fitted-shape test,reports/exp1_synthetic.md,11
+H1 persistent-homology test,reports/exp1_synthetic.md,"13,52"
+H4 full-vector vs loop/void agreement,reports/exp1_synthetic.md,113
+H5 catalog scores,reports/exp1_synthetic.md,"22,27,39,49,80"
+H5 arc and cap recovery,reports/exp1_synthetic.md,"17,83,86,88,90,101"
+Sphere-family topology,reports/exp1_synthetic.md,101
+Point-set and mixture targets,reports/exp1_synthetic.md,"3,91"
+Resolvability and generalization,reports/exp1_synthetic.md,"3,42,78,96,113"
+Known clean domains,reports/exp1_synthetic.md,"17,101"
+H5 false-positive and DTM rule,reports/exp1_synthetic.md,"42,52,61,63,101,115,117"
+Clustered uncertainty,reports/exp1_synthetic.md,"3,107"
+Universal-null calibration,reports/exp1_synthetic.md,"17,19,52,54,101"
+Strong universality,reports/exp1_synthetic.md,11
+Alpha and Rips units,reports/exp1_synthetic.md,"11,12"
+Exact duplicate leakage and comparators,reports/exp1_synthetic.md,"3,7,13,14,99"
 H1 fitted-shape test,reports/exp2_invariants.md,21
-H3 days with times,reports/exp2_invariants.md,"9,64"
+H2 specificity,reports/exp2_invariants.md,84
+H3 days with times,reports/exp2_invariants.md,"9,64,80"
 H4 classifier comparison,reports/exp2_invariants.md,21
 Point-set and mixture targets,reports/exp2_invariants.md,"51,52,56,57"
 Universal-null calibration,reports/exp2_invariants.md,"13,72"
-Design-matched Gaussian reference,reports/exp2_invariants.md,"8,9,11"
+Design-matched Gaussian reference,reports/exp2_invariants.md,"8,9,11,78"
 Finite-sample fitted-null calibration,reports/exp2_invariants.md,72
-Projection sensitivity and seed sensitivity,reports/exp2_invariants.md,"17,21"
-Months and weekdays,reports/exp2_invariants.md,"9,50,51,60,61,62,63"
-Modular residues,reports/exp2_invariants.md,"47,48,54"
-Colour stimuli and representations,reports/exp2_invariants.md,"9,66"
+Projection sensitivity and seed sensitivity,reports/exp2_invariants.md,"17,21,84"
+Months and weekdays,reports/exp2_invariants.md,"9,50,51,60,61,62,63,80,84"
+Modular residues,reports/exp2_invariants.md,"47,48,54,84"
+Colour stimuli and representations,reports/exp2_invariants.md,"9,66,84"
 Ordinal PC results and negative controls,reports/exp2_invariants.md,9
-"Voids, triangulations and scale invariants",reports/exp2_invariants.md,"15,16,21,24"
-Registration dates and amendment,reports/exp3_cyclic.md,5
+Representative cycles and shells,reports/exp2_invariants.md,82
+"Voids, triangulations and scale invariants",reports/exp2_invariants.md,"15,16,21,24,82"
+"Exploratory similarity, power and selection",reports/exp2_invariants.md,76
+Registration dates and amendment,reports/exp3_cyclic.md,"5,85"
 H1 fitted-shape test,reports/exp3_cyclic.md,"7,19"
 H1 persistent-homology test,reports/exp3_cyclic.md,"8,20,26"
-H2 specificity,reports/exp3_cyclic.md,53
+H2 specificity,reports/exp3_cyclic.md,"53,85"
 H3 days with times,reports/exp3_cyclic.md,"14,25,36,37,60,81"
 H4 classifier comparison,reports/exp3_cyclic.md,"1,15,26,62"
 H5 arc and cap recovery,reports/exp3_cyclic.md,69
 Resolvability and generalization,reports/exp3_cyclic.md,"7,44"
-"Landmarks, fields and interval overlap",reports/exp3_cyclic.md,"10,22,29,36,81"
-"Restricted permutations, alignment and order",reports/exp3_cyclic.md,"7,11,27,32,33,34,35,36,38,39,66,70,77,81"
+Alpha and Rips units,reports/exp3_cyclic.md,87
+"Landmarks, fields and interval overlap",reports/exp3_cyclic.md,"10,22,29,36,81,85,87"
+"Restricted permutations, alignment and order",reports/exp3_cyclic.md,"7,11,27,32,33,34,35,36,38,39,66,70,77,81,85,87"
 H6 simulated and causal steering,reports/exp3_cyclic.md,3
 Projection sensitivity and seed sensitivity,reports/exp3_cyclic.md,"12,32,33,34,38,39,81"
 Months and weekdays,reports/exp3_cyclic.md,"21,22,32,35,37,46,47,48,49,70,81"
-Modular residues,reports/exp3_cyclic.md,"23,33,37,50,51,81"
+Modular residues,reports/exp3_cyclic.md,"23,33,37,50,51,81,87"
 Colour stimuli and representations,reports/exp3_cyclic.md,"27,34,37,68,69,77,81"
-Ordinal PC results and negative controls,reports/exp3_cyclic.md,"13,15,24,39,55,62"
+Ordinal PC results and negative controls,reports/exp3_cyclic.md,"13,15,24,39,55,62,85"
 Steering and novelty in prior work,reports/exp3_cyclic.md,3
 Registration dates and amendment,reports/exp4_exp5.md,43
 H1 fitted-shape test,reports/exp4_exp5.md,7
@@ -461,18 +470,23 @@ H5 false-positive and DTM rule,reports/experiments/learnings.md,3
 H1 fitted-shape test,reports/findings_per_dataset.md,16
 H1 persistent-homology test,reports/findings_per_dataset.md,"6,16"
 H2 specificity,reports/findings_per_dataset.md,16
-H3 days with times,reports/findings_per_dataset.md,"9,16"
+H3 days with times,reports/findings_per_dataset.md,"9,16,65,79"
 H4 classifier comparison,reports/findings_per_dataset.md,18
+Point-set and mixture targets,reports/findings_per_dataset.md,"52,53,57,58"
 Resolvability and generalization,reports/findings_per_dataset.md,6
 H5 false-positive and DTM rule,reports/findings_per_dataset.md,16
-"Landmarks, fields and interval overlap",reports/findings_per_dataset.md,16
+Design-matched Gaussian reference,reports/findings_per_dataset.md,22
+"Landmarks, fields and interval overlap",reports/findings_per_dataset.md,"16,77,78,79,80,82"
+"Restricted permutations, alignment and order",reports/findings_per_dataset.md,"78,79,80,81"
 H6 simulated and causal steering,reports/findings_per_dataset.md,18
-Projection sensitivity and seed sensitivity,reports/findings_per_dataset.md,"3,6"
-Months and weekdays,reports/findings_per_dataset.md,"8,12"
-Modular residues,reports/findings_per_dataset.md,"8,12,16"
-Colour stimuli and representations,reports/findings_per_dataset.md,16
+Projection sensitivity and seed sensitivity,reports/findings_per_dataset.md,"3,6,22,78,80,81,84"
+Months and weekdays,reports/findings_per_dataset.md,"8,12,51,52,61,62,63,64,77,78"
+Modular residues,reports/findings_per_dataset.md,"8,12,16,48,49,55,80"
+Colour stimuli and representations,reports/findings_per_dataset.md,"16,67,81"
 Ordinal PC results and negative controls,reports/findings_per_dataset.md,"11,12,13"
-"Voids, triangulations and scale invariants",reports/findings_per_dataset.md,3
+Representative cycles and shells,reports/findings_per_dataset.md,84
+"Voids, triangulations and scale invariants",reports/findings_per_dataset.md,"3,25,81,82,84"
+"Exploratory similarity, power and selection",reports/findings_per_dataset.md,84
 Registration dates and amendment,reports/generated/audit.md,32
 H3 days with times,reports/generated/audit.md,"7,19,39"
 Projection sensitivity and seed sensitivity,reports/generated/audit.md,12
@@ -497,6 +511,12 @@ Point-set and mixture targets,reports/generated/coords.md,50
 Months and weekdays,reports/generated/coords.md,"49,50,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73"
 Modular residues,reports/generated/coords.md,"54,55,56"
 Colour stimuli and representations,reports/generated/coords.md,"81,82,83,84"
+H3 days with times,reports/generated/dataset_measurements.md,41
+Point-set and mixture targets,reports/generated/dataset_measurements.md,"28,29,33,34"
+Months and weekdays,reports/generated/dataset_measurements.md,"27,28,37,38,39,40"
+Modular residues,reports/generated/dataset_measurements.md,"24,25,31"
+Colour stimuli and representations,reports/generated/dataset_measurements.md,43
+"Voids, triangulations and scale invariants",reports/generated/dataset_measurements.md,1
 H5 arc and cap recovery,reports/generated/exp0_alignment.md,"18,27"
 "Landmarks, fields and interval overlap",reports/generated/exp0_alignment.md,1
 "Restricted permutations, alignment and order",reports/generated/exp0_alignment.md,"1,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22"
@@ -566,19 +586,23 @@ Representative cycles and shells,reports/generated/voids.md,1
 Registration dates and amendment,reports/literature-review.md,7
 H5 arc and cap recovery,reports/literature-review.md,19
 Resolvability and generalization,reports/literature-review.md,19
+H5 false-positive and DTM rule,reports/literature-review.md,51
 Clustered uncertainty,reports/literature-review.md,25
-Universal-null calibration,reports/literature-review.md,23
+Universal-null calibration,reports/literature-review.md,"23,51"
 Scope of universality,reports/literature-review.md,23
-Strong universality,reports/literature-review.md,23
+Strong universality,reports/literature-review.md,"23,51"
+Design-matched Gaussian reference,reports/literature-review.md,53
 Finite-sample fitted-null calibration,reports/literature-review.md,25
-Alpha and Rips units,reports/literature-review.md,"15,23"
-"Landmarks, fields and interval overlap",reports/literature-review.md,"7,17"
+Alpha and Rips units,reports/literature-review.md,"15,23,47,51"
+"Landmarks, fields and interval overlap",reports/literature-review.md,"7,17,45,50,55,57"
 "Restricted permutations, alignment and order",reports/literature-review.md,9
-H6 simulated and causal steering,reports/literature-review.md,7
-Modular residues,reports/literature-review.md,11
-Colour stimuli and representations,reports/literature-review.md,11
-Ordinal PC results and negative controls,reports/literature-review.md,25
+H6 simulated and causal steering,reports/literature-review.md,"7,33,43"
+Modular residues,reports/literature-review.md,"11,42"
+Colour stimuli and representations,reports/literature-review.md,"11,35"
+Ordinal PC results and negative controls,reports/literature-review.md,"25,31,53"
 Representative cycles and shells,reports/literature-review.md,17
+"Voids, triangulations and scale invariants",reports/literature-review.md,50
+"Exploratory similarity, power and selection",reports/literature-review.md,"52,55"
 Exact duplicate leakage and comparators,reports/literature-review.md,23
 Clock and Pizza attribution,reports/literature-review.md,9
 Registration dates and amendment,reports/loops.md,"18,48,52"
@@ -656,19 +680,19 @@ Ordinal PC results and negative controls,reports/preregistration.md,"39,43,44,45
 "Exploratory similarity, power and selection",reports/preregistration.md,"10,180,183,193,213,218"
 Exact duplicate leakage and comparators,reports/preregistration.md,"11,47,104,158,159,213,215,250"
 Steering and novelty in prior work,reports/preregistration.md,"25,238,242"
-Registration dates and amendment,reports/progress.md,"12,15,25,31"
-H4 classifier comparison,reports/progress.md,3
-Resolvability and generalization,reports/progress.md,20
-Universal-null calibration,reports/progress.md,"3,24"
-"Landmarks, fields and interval overlap",reports/progress.md,24
-H6 simulated and causal steering,reports/progress.md,"3,31,36"
-Projection sensitivity and seed sensitivity,reports/progress.md,17
-Months and weekdays,reports/progress.md,20
-Colour stimuli and representations,reports/progress.md,"32,36"
-Ordinal PC results and negative controls,reports/progress.md,17
-Representative cycles and shells,reports/progress.md,3
-"Voids, triangulations and scale invariants",reports/progress.md,12
-"Exploratory similarity, power and selection",reports/progress.md,24
+Registration dates and amendment,reports/progress.md,"14,17,27,33"
+H4 classifier comparison,reports/progress.md,5
+Resolvability and generalization,reports/progress.md,22
+Universal-null calibration,reports/progress.md,"5,26"
+"Landmarks, fields and interval overlap",reports/progress.md,26
+H6 simulated and causal steering,reports/progress.md,"5,33,38"
+Projection sensitivity and seed sensitivity,reports/progress.md,19
+Months and weekdays,reports/progress.md,22
+Colour stimuli and representations,reports/progress.md,"34,38"
+Ordinal PC results and negative controls,reports/progress.md,19
+Representative cycles and shells,reports/progress.md,5
+"Voids, triangulations and scale invariants",reports/progress.md,14
+"Exploratory similarity, power and selection",reports/progress.md,26
 Registration dates and amendment,reports/reviews/2026-11-26-protocol.md,"3,11"
 Identity of inputs and source,reports/reviews/2026-11-26-protocol.md,5
 H1 fitted-shape test,reports/reviews/2026-11-26-protocol.md,7
@@ -720,6 +744,13 @@ Representative cycles and shells,reports/reviews/2026-11-26-scientific-audit.md,
 "Exploratory similarity, power and selection",reports/reviews/2026-11-26-scientific-audit.md,"81,93"
 Exact duplicate leakage and comparators,reports/reviews/2026-11-26-scientific-audit.md,"39,45,65"
 Resolved bibliography and estimator displays,reports/reviews/2026-11-26-scientific-audit.md,"87,95"
+H4 classifier comparison,reports/reviews/2026-12-01-content-preservation.md,18
+H5 arc and cap recovery,reports/reviews/2026-12-01-content-preservation.md,19
+H5 false-positive and DTM rule,reports/reviews/2026-12-01-content-preservation.md,"11,19"
+"Landmarks, fields and interval overlap",reports/reviews/2026-12-01-content-preservation.md,"14,20,25"
+H6 simulated and causal steering,reports/reviews/2026-12-01-content-preservation.md,"10,21"
+Representative cycles and shells,reports/reviews/2026-12-01-content-preservation.md,20
+"Voids, triangulations and scale invariants",reports/reviews/2026-12-01-content-preservation.md,"11,13,18"
 Registration dates and amendment,reports/reviews/independent-audit.md,"8,12,16,30,52,82,87,93"
 H1 fitted-shape test,reports/reviews/independent-audit.md,16
 H1 persistent-homology test,reports/reviews/independent-audit.md,"16,59"
@@ -786,33 +817,44 @@ Representative cycles and shells,reports/reviews/math-fact-check.md,"3,76,77,78"
 "Voids, triangulations and scale invariants",reports/reviews/math-fact-check.md,"16,47,50,58,59,62,63,73,74,77,78,87,96,141,144,148"
 "Exploratory similarity, power and selection",reports/reviews/math-fact-check.md,"72,104"
 Resolved bibliography and estimator displays,reports/reviews/math-fact-check.md,"135,143"
-Known clean domains,reports/state-of-the-art-review.md,10
-Universal-null calibration,reports/state-of-the-art-review.md,11
+Registration dates and amendment,reports/state-of-the-art-review.md,24
+H5 arc and cap recovery,reports/state-of-the-art-review.md,22
+Known clean domains,reports/state-of-the-art-review.md,"10,22"
+Universal-null calibration,reports/state-of-the-art-review.md,"11,28"
 Scope of universality,reports/state-of-the-art-review.md,11
 Strong universality,reports/state-of-the-art-review.md,11
-"Landmarks, fields and interval overlap",reports/state-of-the-art-review.md,9
+Alpha and Rips units,reports/state-of-the-art-review.md,"22,28"
+"Landmarks, fields and interval overlap",reports/state-of-the-art-review.md,"9,21"
 "Restricted permutations, alignment and order",reports/state-of-the-art-review.md,9
-H6 simulated and causal steering,reports/state-of-the-art-review.md,8
+H6 simulated and causal steering,reports/state-of-the-art-review.md,"8,19,24"
 Projection sensitivity and seed sensitivity,reports/state-of-the-art-review.md,9
+Months and weekdays,reports/state-of-the-art-review.md,19
+Modular residues,reports/state-of-the-art-review.md,"20,28"
 Representative cycles and shells,reports/state-of-the-art-review.md,13
 Clock and Pizza attribution,reports/state-of-the-art-review.md,9
 Steering and novelty in prior work,reports/state-of-the-art-review.md,13
-H2 specificity,reports/summary.md,7
-H3 days with times,reports/summary.md,7
+H1 fitted-shape test,reports/summary.md,17
+H2 specificity,reports/summary.md,"7,23"
+H3 days with times,reports/summary.md,"7,31"
 H4 full-vector vs loop/void agreement,reports/summary.md,7
 H4 classifier comparison,reports/summary.md,7
 H5 catalog scores,reports/summary.md,9
 H5 arc and cap recovery,reports/summary.md,9
-H5 false-positive and DTM rule,reports/summary.md,9
-"Landmarks, fields and interval overlap",reports/summary.md,5
-H6 simulated and causal steering,reports/summary.md,5
-Projection sensitivity and seed sensitivity,reports/summary.md,5
-Months and weekdays,reports/summary.md,5
-Modular residues,reports/summary.md,5
-Colour stimuli and representations,reports/summary.md,5
-Representative cycles and shells,reports/summary.md,11
-"Voids, triangulations and scale invariants",reports/summary.md,7
-"Exploratory similarity, power and selection",reports/summary.md,11
+H5 false-positive and DTM rule,reports/summary.md,"9,19"
+Universal-null calibration,reports/summary.md,19
+Design-matched Gaussian reference,reports/summary.md,20
+"Landmarks, fields and interval overlap",reports/summary.md,"5,17,20"
+"Restricted permutations, alignment and order",reports/summary.md,"20,38"
+H6 simulated and causal steering,reports/summary.md,"5,22"
+Projection sensitivity and seed sensitivity,reports/summary.md,"5,21,23"
+Months and weekdays,reports/summary.md,"5,30"
+Modular residues,reports/summary.md,"5,20,34"
+Colour stimuli and representations,reports/summary.md,"5,23,31"
+Ordinal PC results and negative controls,reports/summary.md,"23,36"
+Representative cycles and shells,reports/summary.md,"11,24"
+"Voids, triangulations and scale invariants",reports/summary.md,"7,24,38"
+"Exploratory similarity, power and selection",reports/summary.md,"11,21"
+Exact duplicate leakage and comparators,reports/summary.md,18
 H1 fitted-shape test,reports/templates/coords_check.md,35
 H3 days with times,reports/templates/coords_check.md,"34,36,56"
 Point-set and mixture targets,reports/templates/coords_check.md,16
@@ -835,40 +877,51 @@ Modular residues,reports/templates/exp0_analytic.md,"24,28"
 Colour stimuli and representations,reports/templates/exp0_analytic.md,"21,30"
 "Voids, triangulations and scale invariants",reports/templates/exp0_analytic.md,"13,21,31"
 Registration dates and amendment,reports/templates/exp1_synthetic.md,3
-H5 arc and cap recovery,reports/templates/exp1_synthetic.md,10
-Sphere-family topology,reports/templates/exp1_synthetic.md,10
+H1 fitted-shape test,reports/templates/exp1_synthetic.md,11
+H1 persistent-homology test,reports/templates/exp1_synthetic.md,13
+H4 full-vector vs loop/void agreement,reports/templates/exp1_synthetic.md,38
+H5 arc and cap recovery,reports/templates/exp1_synthetic.md,"17,26"
+Sphere-family topology,reports/templates/exp1_synthetic.md,26
 Point-set and mixture targets,reports/templates/exp1_synthetic.md,3
-Resolvability and generalization,reports/templates/exp1_synthetic.md,3
-Known clean domains,reports/templates/exp1_synthetic.md,10
-H5 false-positive and DTM rule,reports/templates/exp1_synthetic.md,10
-Clustered uncertainty,reports/templates/exp1_synthetic.md,3
-Universal-null calibration,reports/templates/exp1_synthetic.md,10
-Exact duplicate leakage and comparators,reports/templates/exp1_synthetic.md,"3,8"
+Resolvability and generalization,reports/templates/exp1_synthetic.md,"3,38"
+Known clean domains,reports/templates/exp1_synthetic.md,"17,26"
+H5 false-positive and DTM rule,reports/templates/exp1_synthetic.md,"26,40,42"
+Clustered uncertainty,reports/templates/exp1_synthetic.md,"3,32"
+Universal-null calibration,reports/templates/exp1_synthetic.md,"17,19,26"
+Strong universality,reports/templates/exp1_synthetic.md,11
+Alpha and Rips units,reports/templates/exp1_synthetic.md,"11,12"
+Exact duplicate leakage and comparators,reports/templates/exp1_synthetic.md,"3,7,13,14,24"
 H1 fitted-shape test,reports/templates/exp2_invariants.md,21
-H3 days with times,reports/templates/exp2_invariants.md,9
+H2 specificity,reports/templates/exp2_invariants.md,38
+H3 days with times,reports/templates/exp2_invariants.md,"9,34"
 H4 classifier comparison,reports/templates/exp2_invariants.md,21
 Universal-null calibration,reports/templates/exp2_invariants.md,"13,26"
-Design-matched Gaussian reference,reports/templates/exp2_invariants.md,"8,9,11"
+Design-matched Gaussian reference,reports/templates/exp2_invariants.md,"8,9,11,32"
 Finite-sample fitted-null calibration,reports/templates/exp2_invariants.md,26
-Projection sensitivity and seed sensitivity,reports/templates/exp2_invariants.md,"17,21"
-Months and weekdays,reports/templates/exp2_invariants.md,9
-Colour stimuli and representations,reports/templates/exp2_invariants.md,9
+Projection sensitivity and seed sensitivity,reports/templates/exp2_invariants.md,"17,21,38"
+Months and weekdays,reports/templates/exp2_invariants.md,"9,34,38"
+Modular residues,reports/templates/exp2_invariants.md,38
+Colour stimuli and representations,reports/templates/exp2_invariants.md,"9,38"
 Ordinal PC results and negative controls,reports/templates/exp2_invariants.md,9
-"Voids, triangulations and scale invariants",reports/templates/exp2_invariants.md,"15,16,21"
-Registration dates and amendment,reports/templates/exp3_cyclic.md,5
+Representative cycles and shells,reports/templates/exp2_invariants.md,36
+"Voids, triangulations and scale invariants",reports/templates/exp2_invariants.md,"15,16,21,36"
+"Exploratory similarity, power and selection",reports/templates/exp2_invariants.md,30
+Registration dates and amendment,reports/templates/exp3_cyclic.md,"5,54"
 H1 fitted-shape test,reports/templates/exp3_cyclic.md,"7,19"
 H1 persistent-homology test,reports/templates/exp3_cyclic.md,"8,20,26"
+H2 specificity,reports/templates/exp3_cyclic.md,54
 H3 days with times,reports/templates/exp3_cyclic.md,"14,25,36,37,50"
 H4 classifier comparison,reports/templates/exp3_cyclic.md,"1,15,26"
 Resolvability and generalization,reports/templates/exp3_cyclic.md,7
-"Landmarks, fields and interval overlap",reports/templates/exp3_cyclic.md,"10,22,29,36,50"
-"Restricted permutations, alignment and order",reports/templates/exp3_cyclic.md,"7,11,27,32,33,34,35,36,38,39,46,50"
+Alpha and Rips units,reports/templates/exp3_cyclic.md,56
+"Landmarks, fields and interval overlap",reports/templates/exp3_cyclic.md,"10,22,29,36,50,54,56"
+"Restricted permutations, alignment and order",reports/templates/exp3_cyclic.md,"7,11,27,32,33,34,35,36,38,39,46,50,54,56"
 H6 simulated and causal steering,reports/templates/exp3_cyclic.md,3
 Projection sensitivity and seed sensitivity,reports/templates/exp3_cyclic.md,"12,32,33,34,38,39,50"
-Months and weekdays,reports/templates/exp3_cyclic.md,"21,22,32,35,37,38,50"
-Modular residues,reports/templates/exp3_cyclic.md,"23,33,37,50"
+Months and weekdays,reports/templates/exp3_cyclic.md,"21,22,32,35,37,38,50,56"
+Modular residues,reports/templates/exp3_cyclic.md,"23,33,37,50,56"
 Colour stimuli and representations,reports/templates/exp3_cyclic.md,"27,34,37,46,50"
-Ordinal PC results and negative controls,reports/templates/exp3_cyclic.md,"13,15,24,39"
+Ordinal PC results and negative controls,reports/templates/exp3_cyclic.md,"13,15,24,39,54"
 Steering and novelty in prior work,reports/templates/exp3_cyclic.md,3
 Registration dates and amendment,reports/templates/exp4_exp5.md,43
 H1 fitted-shape test,reports/templates/exp4_exp5.md,7
@@ -947,16 +1000,20 @@ Exact duplicate leakage and comparators,reports/templates/exp8_audit3.md,52
 H1 fitted-shape test,reports/templates/findings_per_dataset.md,8
 H1 persistent-homology test,reports/templates/findings_per_dataset.md,8
 H2 specificity,reports/templates/findings_per_dataset.md,8
-H3 days with times,reports/templates/findings_per_dataset.md,8
+H3 days with times,reports/templates/findings_per_dataset.md,"8,25"
 H4 classifier comparison,reports/templates/findings_per_dataset.md,10
 H5 false-positive and DTM rule,reports/templates/findings_per_dataset.md,8
-"Landmarks, fields and interval overlap",reports/templates/findings_per_dataset.md,8
+Design-matched Gaussian reference,reports/templates/findings_per_dataset.md,14
+"Landmarks, fields and interval overlap",reports/templates/findings_per_dataset.md,"8,23,24,25,26,28"
+"Restricted permutations, alignment and order",reports/templates/findings_per_dataset.md,"24,25,26,27"
 H6 simulated and causal steering,reports/templates/findings_per_dataset.md,10
-Projection sensitivity and seed sensitivity,reports/templates/findings_per_dataset.md,3
-Months and weekdays,reports/templates/findings_per_dataset.md,8
-Modular residues,reports/templates/findings_per_dataset.md,8
-Colour stimuli and representations,reports/templates/findings_per_dataset.md,8
-"Voids, triangulations and scale invariants",reports/templates/findings_per_dataset.md,3
+Projection sensitivity and seed sensitivity,reports/templates/findings_per_dataset.md,"3,14,24,26,27,30"
+Months and weekdays,reports/templates/findings_per_dataset.md,"8,23,24"
+Modular residues,reports/templates/findings_per_dataset.md,"8,26"
+Colour stimuli and representations,reports/templates/findings_per_dataset.md,"8,27"
+Representative cycles and shells,reports/templates/findings_per_dataset.md,30
+"Voids, triangulations and scale invariants",reports/templates/findings_per_dataset.md,"3,27,28,30"
+"Exploratory similarity, power and selection",reports/templates/findings_per_dataset.md,30
 Registration dates and amendment,reports/templates/loops.md,"18,37,41"
 H3 days with times,reports/templates/loops.md,45
 Point-set and mixture targets,reports/templates/loops.md,44
@@ -1029,22 +1086,28 @@ Representative cycles and shells,reports/templates/reviews/independent-audit.md,
 "Exploratory similarity, power and selection",reports/templates/reviews/independent-audit.md,"64,79"
 Resolved bibliography and estimator displays,reports/templates/reviews/independent-audit.md,63
 Steering and novelty in prior work,reports/templates/reviews/independent-audit.md,74
-H2 specificity,reports/templates/summary.md,7
-H3 days with times,reports/templates/summary.md,7
+H1 fitted-shape test,reports/templates/summary.md,17
+H2 specificity,reports/templates/summary.md,"7,23"
+H3 days with times,reports/templates/summary.md,"7,31"
 H4 full-vector vs loop/void agreement,reports/templates/summary.md,7
 H4 classifier comparison,reports/templates/summary.md,7
 H5 catalog scores,reports/templates/summary.md,9
 H5 arc and cap recovery,reports/templates/summary.md,9
-H5 false-positive and DTM rule,reports/templates/summary.md,9
-"Landmarks, fields and interval overlap",reports/templates/summary.md,5
-H6 simulated and causal steering,reports/templates/summary.md,5
-Projection sensitivity and seed sensitivity,reports/templates/summary.md,5
-Months and weekdays,reports/templates/summary.md,5
-Modular residues,reports/templates/summary.md,5
-Colour stimuli and representations,reports/templates/summary.md,5
-Representative cycles and shells,reports/templates/summary.md,11
-"Voids, triangulations and scale invariants",reports/templates/summary.md,7
-"Exploratory similarity, power and selection",reports/templates/summary.md,11
+H5 false-positive and DTM rule,reports/templates/summary.md,"9,19"
+Universal-null calibration,reports/templates/summary.md,19
+Design-matched Gaussian reference,reports/templates/summary.md,20
+"Landmarks, fields and interval overlap",reports/templates/summary.md,"5,17,20"
+"Restricted permutations, alignment and order",reports/templates/summary.md,"20,38"
+H6 simulated and causal steering,reports/templates/summary.md,"5,22"
+Projection sensitivity and seed sensitivity,reports/templates/summary.md,"5,21,23"
+Months and weekdays,reports/templates/summary.md,"5,30"
+Modular residues,reports/templates/summary.md,"5,20,34"
+Colour stimuli and representations,reports/templates/summary.md,"5,23,31"
+Ordinal PC results and negative controls,reports/templates/summary.md,"23,36"
+Representative cycles and shells,reports/templates/summary.md,"11,24"
+"Voids, triangulations and scale invariants",reports/templates/summary.md,"7,24,38"
+"Exploratory similarity, power and selection",reports/templates/summary.md,"11,21"
+Exact duplicate leakage and comparators,reports/templates/summary.md,18
 Point-set and mixture targets,reports/templates/voids.md,39
 Resolvability and generalization,reports/templates/voids.md,57
 Design-matched Gaussian reference,reports/templates/voids.md,17
@@ -1073,6 +1136,8 @@ Universal-null calibration,run.py,"44,55"
 H6 simulated and causal steering,run.py,"6,49"
 Projection sensitivity and seed sensitivity,run.py,34
 "Voids, triangulations and scale invariants",run.py,"5,26,46,59,64"
+Finite-sample fitted-null calibration,scripts/check_content_preservation.py,49
+"Voids, triangulations and scale invariants",scripts/check_content_preservation.py,120
 Identity of inputs and source,scripts/export_source_artifacts.py,"9,15,32,33,34,162,164"
 Point-set and mixture targets,scripts/export_source_artifacts.py,110
 Universal-null calibration,scripts/export_source_artifacts.py,150
@@ -1096,12 +1161,12 @@ Design-matched Gaussian reference,src/neurotopo/analytic/topology.py,55
 "Voids, triangulations and scale invariants",src/neurotopo/analytic/topology.py,"20,22,49,91,92,96,97,102,108,110,115,117,126"
 Registration dates and amendment,src/neurotopo/config.py,4
 Identity of inputs and source,src/neurotopo/data/hub.py,"1,7,26,27,35,38,40,82"
-H4 full-vector vs loop/void agreement,src/neurotopo/data/hub.py,135
-H4 classifier comparison,src/neurotopo/data/hub.py,135
-H5 false-positive and DTM rule,src/neurotopo/data/hub.py,"99,104,135,136"
+H4 full-vector vs loop/void agreement,src/neurotopo/data/hub.py,136
+H4 classifier comparison,src/neurotopo/data/hub.py,136
+H5 false-positive and DTM rule,src/neurotopo/data/hub.py,"99,104,136,137"
 Universal-null calibration,src/neurotopo/data/hub.py,99
 Design-matched Gaussian reference,src/neurotopo/data/hub.py,112
-H6 simulated and causal steering,src/neurotopo/data/hub.py,134
+H6 simulated and causal steering,src/neurotopo/data/hub.py,135
 Months and weekdays,src/neurotopo/data/hub.py,76
 Modular residues,src/neurotopo/data/hub.py,"76,85"
 Colour stimuli and representations,src/neurotopo/data/hub.py,109
@@ -1301,28 +1366,28 @@ Design-matched Gaussian reference,src/neurotopo/geometry/pca.py,60
 Alpha and Rips units,src/neurotopo/geometry/pca.py,7
 "Landmarks, fields and interval overlap",src/neurotopo/geometry/pca.py,21
 "Landmarks, fields and interval overlap",src/neurotopo/log.py,27
-Registration dates and amendment,src/neurotopo/report/build.py,"77,193,213"
-H1 persistent-homology test,src/neurotopo/report/build.py,"77,95,132,244,246"
-H2 specificity,src/neurotopo/report/build.py,164
-H3 days with times,src/neurotopo/report/build.py,"83,165"
-H4 classifier comparison,src/neurotopo/report/build.py,"159,166,167"
-H5 catalog scores,src/neurotopo/report/build.py,"5,106,306,320"
-Resolvability and generalization,src/neurotopo/report/build.py,"49,61,63,67,69,76,93,130,135,136,244,246"
-H5 false-positive and DTM rule,src/neurotopo/report/build.py,"122,124,130,132,350,351"
-Clustered uncertainty,src/neurotopo/report/build.py,245
+Registration dates and amendment,src/neurotopo/report/build.py,"77,201,221"
+H1 persistent-homology test,src/neurotopo/report/build.py,"77,95,132,252,254"
+H2 specificity,src/neurotopo/report/build.py,172
+H3 days with times,src/neurotopo/report/build.py,"83,173"
+H4 classifier comparison,src/neurotopo/report/build.py,"167,174,175"
+H5 catalog scores,src/neurotopo/report/build.py,"5,106,315,329"
+Resolvability and generalization,src/neurotopo/report/build.py,"49,61,63,67,69,76,93,130,135,136,252,254"
+H5 false-positive and DTM rule,src/neurotopo/report/build.py,"122,124,130,132,359,360"
+Clustered uncertainty,src/neurotopo/report/build.py,253
 Universal-null calibration,src/neurotopo/report/build.py,"113,115,117,132"
-Design-matched Gaussian reference,src/neurotopo/report/build.py,"75,219,248"
-"Landmarks, fields and interval overlap",src/neurotopo/report/build.py,"55,78,259,260,296"
-"Restricted permutations, alignment and order",src/neurotopo/report/build.py,"56,161,260,281,285"
-H6 simulated and causal steering,src/neurotopo/report/build.py,"172,180,183,380"
-Projection sensitivity and seed sensitivity,src/neurotopo/report/build.py,"77,95,194,210"
-Months and weekdays,src/neurotopo/report/build.py,"361,362"
-Modular residues,src/neurotopo/report/build.py,361
-Colour stimuli and representations,src/neurotopo/report/build.py,"84,361"
-Ordinal PC results and negative controls,src/neurotopo/report/build.py,"74,85,86,87,156,166"
-Representative cycles and shells,src/neurotopo/report/build.py,"268,269,273,274"
-"Voids, triangulations and scale invariants",src/neurotopo/report/build.py,"49,110,121,141,142,157,236,251,265,266,267,270,272,299,365,366,373,374,375"
-"Exploratory similarity, power and selection",src/neurotopo/report/build.py,"211,266,278,361,362,372,374"
+Design-matched Gaussian reference,src/neurotopo/report/build.py,"75,227,256"
+"Landmarks, fields and interval overlap",src/neurotopo/report/build.py,"55,78,267,268,305"
+"Restricted permutations, alignment and order",src/neurotopo/report/build.py,"56,169,268,289,293"
+H6 simulated and causal steering,src/neurotopo/report/build.py,"180,188,191,389"
+Projection sensitivity and seed sensitivity,src/neurotopo/report/build.py,"77,95,202,218"
+Months and weekdays,src/neurotopo/report/build.py,"370,371"
+Modular residues,src/neurotopo/report/build.py,370
+Colour stimuli and representations,src/neurotopo/report/build.py,"84,370"
+Ordinal PC results and negative controls,src/neurotopo/report/build.py,"74,85,86,87,164,174"
+Representative cycles and shells,src/neurotopo/report/build.py,"276,277,281,282"
+"Voids, triangulations and scale invariants",src/neurotopo/report/build.py,"49,110,121,143,149,150,165,244,259,273,274,275,278,280,308,374,375,382,383,384"
+"Exploratory similarity, power and selection",src/neurotopo/report/build.py,"219,274,286,370,371,381,383"
 Resolved bibliography and estimator displays,src/neurotopo/report/build.py,"20,103,111"
 Identity of inputs and source,src/neurotopo/report/check_publication.py,"111,130,137,138,144,185"
 H4 classifier comparison,src/neurotopo/report/check_publication.py,"48,84,152"
@@ -1391,7 +1456,7 @@ Representative cycles and shells,src/neurotopo/report/numbers.py,214
 "Exploratory similarity, power and selection",src/neurotopo/report/numbers.py,313
 Exact duplicate leakage and comparators,src/neurotopo/report/numbers.py,74
 Resolved bibliography and estimator displays,src/neurotopo/report/pdf.py,"1,15,24,27"
-Identity of inputs and source,src/neurotopo/report/publish.py,80
+Identity of inputs and source,src/neurotopo/report/publish.py,81
 H3 days with times,src/neurotopo/report/science.py,119
 H4 full-vector vs loop/void agreement,src/neurotopo/report/science.py,"147,149"
 H4 classifier comparison,src/neurotopo/report/science.py,"33,147,149"
@@ -1410,21 +1475,21 @@ Modular residues,src/neurotopo/report/science.py,143
 Representative cycles and shells,src/neurotopo/report/science.py,"35,149"
 "Voids, triangulations and scale invariants",src/neurotopo/report/science.py,147
 Resolved bibliography and estimator displays,src/neurotopo/report/science.py,19
-Registration dates and amendment,src/neurotopo/report/site.py,474
+Registration dates and amendment,src/neurotopo/report/site.py,476
 H1 fitted-shape test,src/neurotopo/report/site.py,6
-H3 days with times,src/neurotopo/report/site.py,"37,38,39,58,124,176"
-H4 classifier comparison,src/neurotopo/report/site.py,537
-H5 arc and cap recovery,src/neurotopo/report/site.py,"226,438"
-Resolvability and generalization,src/neurotopo/report/site.py,"50,58,85,91,105,166,167,179,183,234,322,414,418,441,544,545"
-Design-matched Gaussian reference,src/neurotopo/report/site.py,"6,289"
-"Landmarks, fields and interval overlap",src/neurotopo/report/site.py,"4,135,143,144,290,383,400,465,532"
-"Restricted permutations, alignment and order",src/neurotopo/report/site.py,"246,247,338,339,402,475,547"
+H3 days with times,src/neurotopo/report/site.py,"37,39,58,124,178"
+H4 classifier comparison,src/neurotopo/report/site.py,"163,539"
+H5 arc and cap recovery,src/neurotopo/report/site.py,"228,440"
+Resolvability and generalization,src/neurotopo/report/site.py,"50,58,85,91,105,168,169,181,185,236,324,416,420,443,546,547"
+Design-matched Gaussian reference,src/neurotopo/report/site.py,"6,291"
+"Landmarks, fields and interval overlap",src/neurotopo/report/site.py,"4,135,143,144,292,385,402,467,534"
+"Restricted permutations, alignment and order",src/neurotopo/report/site.py,"248,249,340,341,404,477,549"
 H6 simulated and causal steering,src/neurotopo/report/site.py,"4,28"
-Colour stimuli and representations,src/neurotopo/report/site.py,"3,35,69,70,82,87,90,92,110,113,142,169,183,197,200,218,220,222,223,234,384,385,387,414,415,419,433,435,488,517,518,526,528,534,549,552"
-Ordinal PC results and negative controls,src/neurotopo/report/site.py,"517,518"
-Representative cycles and shells,src/neurotopo/report/site.py,"5,26,69,70,89,92,94,112,154,155,156,386,488,534,551,552"
-"Voids, triangulations and scale invariants",src/neurotopo/report/site.py,"5,70,74,89,92,94,153,155,156,158,163,164,169,170,171,172,181,187,192,193,198,199,208,221,222,223,230,232,233,241,488,534,537,540,541,542,552"
-Exact duplicate leakage and comparators,src/neurotopo/report/site.py,496
+Colour stimuli and representations,src/neurotopo/report/site.py,"3,35,69,70,82,87,90,92,110,113,142,171,185,199,202,220,222,224,225,236,386,387,389,416,417,421,435,437,490,519,520,528,530,536,551,554"
+Ordinal PC results and negative controls,src/neurotopo/report/site.py,"519,520"
+Representative cycles and shells,src/neurotopo/report/site.py,"5,26,69,70,89,92,94,112,154,155,156,388,490,536,553,554"
+"Voids, triangulations and scale invariants",src/neurotopo/report/site.py,"5,70,74,89,92,94,153,155,156,158,163,164,165,166,171,172,173,174,183,189,194,195,200,201,210,223,224,225,232,234,235,243,490,536,539,542,543,544,554"
+Exact duplicate leakage and comparators,src/neurotopo/report/site.py,498
 Registration dates and amendment,src/neurotopo/report/tables.py,53
 H1 persistent-homology test,src/neurotopo/report/tables.py,75
 H5 catalog scores,src/neurotopo/report/tables.py,"67,68"
@@ -1602,16 +1667,16 @@ Design-matched Gaussian reference,tests/test_pca.py,5
 Months and weekdays,tests/test_pca.py,48
 Modular residues,tests/test_pca.py,48
 Colour stimuli and representations,tests/test_pca.py,48
-H4 full-vector vs loop/void agreement,tests/test_publication_evidence.py,16
-H4 classifier comparison,tests/test_publication_evidence.py,"14,16"
-H5 catalog scores,tests/test_publication_evidence.py,"27,28,34,66,78"
-Known clean domains,tests/test_publication_evidence.py,29
-H5 false-positive and DTM rule,tests/test_publication_evidence.py,"10,12,15,17,18,51"
-Universal-null calibration,tests/test_publication_evidence.py,"49,57,106,110"
-H6 simulated and causal steering,tests/test_publication_evidence.py,"38,39,42,43,45,46,47"
-Modular residues,tests/test_publication_evidence.py,44
-"Voids, triangulations and scale invariants",tests/test_publication_evidence.py,"92,113"
-Resolved bibliography and estimator displays,tests/test_publication_evidence.py,"72,79"
+H4 full-vector vs loop/void agreement,tests/test_publication_evidence.py,17
+H4 classifier comparison,tests/test_publication_evidence.py,"15,17"
+H5 catalog scores,tests/test_publication_evidence.py,"28,29,35,67,79"
+Known clean domains,tests/test_publication_evidence.py,30
+H5 false-positive and DTM rule,tests/test_publication_evidence.py,"11,13,16,18,19,52,135"
+Universal-null calibration,tests/test_publication_evidence.py,"50,58,107,111"
+H6 simulated and causal steering,tests/test_publication_evidence.py,"39,40,43,44,46,47,48"
+Modular residues,tests/test_publication_evidence.py,45
+"Voids, triangulations and scale invariants",tests/test_publication_evidence.py,"93,114,135,143"
+Resolved bibliography and estimator displays,tests/test_publication_evidence.py,"73,80"
 H4 full-vector vs loop/void agreement,tests/test_scientific_audit.py,37
 H5 arc and cap recovery,tests/test_scientific_audit.py,21
 Sphere-family topology,tests/test_scientific_audit.py,21

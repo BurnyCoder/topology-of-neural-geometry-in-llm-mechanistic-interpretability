@@ -35,7 +35,7 @@ SHARED_CSS = r"""<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.
  box-shadow:-4px 0 12px rgba(0,0,0,.08);padding:0 16px 40px;font-size:14px;line-height:1.5;z-index:10;color:#222}
 #gloss .gl-head{position:sticky;top:0;background:#fff;padding:10px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
 #gloss h1{font-size:18px}#gloss h2{font-size:16px;margin-top:22px}#gloss h3{font-size:14px;margin:16px 0 4px}
-#gloss h3.flash{background:#fff3b0}#gloss a{color:#30638e}
+#gloss .flash{background:#fff3b0}#gloss a{color:#30638e}
 #gloss h1,#gloss h2,#gloss h3{scroll-margin-top:52px}
 a.q{display:inline-block;font-size:11px;line-height:14px;width:14px;height:14px;text-align:center;border-radius:7px;background:#e0ecf4;
  color:#30638e !important;text-decoration:none;margin-left:3px;cursor:pointer;padding:0 !important}
@@ -160,8 +160,10 @@ onclick="term('representative-void'); return false">?</a> <span id="rstat" style
 <div id="plots"><div id="cloud"></div><div id="pd"></div></div><div id="info"></div></div>
 """ + DRAWER + SHARED_JS + REPLAY_JS + r"""
 <script>
-const TERMS = {"Betti (b0,b1,b2)": [["betti-numbers", "Betti numbers"], ["characteristic-scale-r_c", "Characteristic scale r_c"]],
-  "Euler characteristic": [["euler-characteristic", "Euler characteristic"]], "genus": [["genus", "Genus"]],
+const TERMS = {"H4 vector (components, loops, voids)": [["betti-numbers", "Betti numbers"]],
+  "Scale-specific filtered counts": [["betti-numbers", "Betti numbers"], ["characteristic-scale-r_c", "Characteristic scale r_c"]],
+  "Euler characteristic (A) / alternating filtered counts (B)": [["euler-characteristic", "Euler characteristic"]],
+  "genus (A) / surface-conditional value (B)": [["genus", "Genus"]],
   "homotopy type (A) / Betti label (B)": [["homotopy-type-and-betti-label", "Homotopy type and Betti label"]],
   "margin ratio rho_A / top H1 pi": [["margin-ratio-rho_a", "Margin ratio rho_A"], ["top-h1-pi", "Top H1 pi"]],
   "resolvable / loop p (MC)": [["resolvable", "Resolvable"], ["monte-carlo-p-value", "Monte Carlo p-value"]]};
@@ -240,7 +242,7 @@ function draw() { const d = cur, P = d.points, byTheta = document.getElementById
   document.getElementById("rv").textContent = "r = " + r.toFixed(4);
   document.getElementById("rstat").textContent = count(pieces, "piece") + ", " + count(loops, "loop") + " and " + count(voids, "void") +
     " alive, " + ne + " edges" + (top ? "; most persistent loop " + (r < top[0] ? "not born yet" : r < top[1] ? "alive" : "filled in") : "");
-  let h = "<table><tr><th></th><th>Method A (fitted " + d.family + ")" + q("method-a-exact-topology-of-the-fitted-shape", "Method A") +
+  let h = "<table><tr><th></th><th>Method A (fitted " + d.family + ")" + q("method-a-and-the-catalog-object", "Method A") +
     "</th><th>Method B (persistent homology)" + q("method-b-persistent-homology-of-the-cloud", "Method B") + "</th></tr>";
   for (const [k, a, b] of d.rows) h += "<tr><td>" + k + (TERMS[k] || []).map(t => q(t[0], t[1])).join("") + "</td><td>" + fmt(a) + "</td><td>" + fmt(b) + "</td></tr>";
   h += "</table><p>" + (d.notes ? d.notes + q("alignment-r", "Alignment R") + q("permutation-p-value", "Permutation p-value") +

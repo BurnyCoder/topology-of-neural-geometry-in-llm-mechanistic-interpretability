@@ -9,7 +9,7 @@
 \newcommand{\evidence}[2]{\href{https://github.com/BurnyCoder/topology-of-neural-geometry-in-llm-mechanistic-interpretability/blob/main/#1}{#2}}
 \title{Testing semantic cycles in projected neural representations\\with fitted shapes and persistent homology}
 \author{Libor \textquotedblleft Burny\textquotedblright{} Burian}
-\date{26 November 2026}
+\date{1 December 2026}
 \begin{document}
 \maketitle
 
@@ -23,6 +23,12 @@ In a projection, a small gap in an open curve can be hard to distinguish from a 
 
 Persistent cohomology supplies circular coordinates used in experimental neuroscience~\citep{desilva2011circular,rybakken2019decoding,gardner2022toroidal}. Shapes in embeddings and topology across model layers have also been studied directly~\citep{modell2025origins,gardinazzi2025persistent,moisescu2025modular}. Smooth processes and random walks can produce apparent circular organization after PCA~\citep{antognini2018pca,shinn2023phantom}. Those observations motivate explicit projection checks and comparisons with smooth-process controls.
 
+\paragraph{What a similar picture can mean.}
+Yedidia visualized an open helix in GPT-2 positional embeddings~\citep{yedidia2023helix}. Numeric representations can have a linear trend and multiple periodic components~\citep{kantamneni2025trig}. A circle in two PCs can therefore be compatible with different orderings in the original coordinates. In a complementary example, a study of weekday representations found discrete weekday spokes and step-like responses in its tested models~\citep{gupta2026spokes}. A projection alone cannot distinguish these behavioural alternatives. Wurgaft et al.'s interventions and their accompanying Neural Geometry materials illustrate the separate experimental step required to test the effect of movement along a fitted path~\citep{wurgaft2026manifold,goodfire2026geometry}.
+
+\paragraph{Connections to previous topology measurements.}
+Gardinazzi et al.\ track features across layers with zigzag persistence, including a calendar-month example. Tang et al.\ track embedding persistence across modular-arithmetic training. David and Fomin compare representations of the same tokens under imposed cycle and tree structures. An independent public reimplementation of calendar-feature experiments compares ordered loops with a covariance-matched Gaussian reference~\citep{gardinazzi2025persistent,tang2026grokking,david2026context,majumder2026circular}. These are distinct units of analysis. Our tests condition on one saved representation per dataset. Earlier neural-network work measured how topology changes across layers~\citep{naitzat2020topology}. In rodent population activity, a head-direction ring and a grid-cell torus connect geometry to independently measured behaviour~\citep{chaudhuri2019intrinsic,rybakken2019decoding,gardner2022toroidal}. Here the comparison is with prescribed semantic labels. The \evidence{reports/literature-review.md}{literature review} identifies the data, comparison and evidential scope of these precedents.
+
 \section{Data and methods}
 
 \paragraph{Data and analysis units.}
@@ -30,6 +36,9 @@ The pinned corpus contains activations, weights, toy networks and control proces
 
 \begin{figure}[htbp]\centering\includegraphics[width=.94\linewidth]{fig_pipeline.png}
 \caption{Analysis of the same observations by parametric fitting and persistence. Coordinates are available only for eligible fits or a sufficiently persistent Rips class. Steering is a planned intervention.}\end{figure}
+
+\paragraph{What each point represents.}
+For weekdays and months the source recorded the Llama-3.1-8B hidden state at the named concept token (hidden-state index 5). Changing the prompt offset produces another observation of the same concept. Days with times, colours, years, temperature and age use the last prompt token at index 19. The city-statement comparison uses index 12 and true/false labels from the Geometry of Truth dataset~\citep{marks2024geometry}. Character-count clouds average states by count since the previous newline (Llama index 5 or Pythia-410m index 6), a task studied separately with line-break interventions~\citep{gurnee2025manifolds}. GPT-2 positions and modular residues index rows of weight matrices. In toy networks of superposition each point is a feature direction~\citep{elhage2022toy}. Class means, initialization checkpoints and smooth random curves provide additional comparisons. \evidence{reports/summary.md}{Cloud provenance and experiment index}. \evidence{reports/findings_per_dataset.md}{Point counts, dimensions, fits and reference measurements}.
 
 \paragraph{Fitted shapes (A).}
 We centre each cloud, use its top three PC scores, orient signs as in the source and normalize RMS radius to one. The fit supplies a parametrized shape with a catalog topology. Betti numbers count components, independent loops and independent two-dimensional cycles over the chosen field~\citep{hatcher2002algebraic}. An embedded nonzero-pitch helix over a finite interval is contractible. For nonsingular closed orientable connected surfaces, genus is the number of handles. Assigning genus to an arbitrary filtered Betti vector requires additional surface assumptions. Cluster and polytope targets describe centres or vertices. For a fitted-shape feature size $m$ and empirical bidirectional noise-and-coverage scale $\nu$, $\rho_A=m/(2\nu)\geq1$ defines catalog eligibility. The selected minimum of gaps or diameters is heuristic. The margin alone cannot identify the topology of a noisy offset or establish the reach conditions of a recovery theorem~\citep{niyogi2008finding}. \evidence{docs/analytic_topology.md}{Catalog and margin definitions}.
@@ -42,6 +51,12 @@ DREiMac selects the longest additive-lifetime landmark Rips H$^1$ class over $\m
 
 \paragraph{Design and chronology.}
 H1-A requires a fitted hole, sufficient margin and aligned unit winding. H1-B requires a significant 3D alpha loop, aligned unit winding in 3D, and aligned unit winding with strict coordinates in ten PCs. Holm adjusts the six primary 3D alignment tests. Unavailable coordinates receive one for this decision and retain a missing measurement in the audit. H2 tests the two methods on ordinal and initialization controls. H3 uses day phase for days with times. H4 compares three classifiers and their fitted/persistence vector agreement. H5 compares synthetic instruments. Amendment A2, after the fitted-shape results were known and before the recorded real Method B analysis, makes H6 steering the primary hypothesis. The angular-target sensitivity, nested null calibration and chain verification are post hoc to the study. \evidence{reports/preregistration.md}{Registered design and amendments}. \evidence{reports/reviews/2026-11-26-protocol.md}{Audit protocol}.
+
+\paragraph{A worked example and a scale-specific summary.}
+In the synthetic week each concept has several observations. Increasing the radius first connects nearby observations within a concept and later connects different concepts. The diagram records a separate interval for each independent cycle. At a single radius one counts intervals alive there; counting all bars that pass a reference across radii gives another summary. In the fitted analysis a complete ellipse has Betti vector $(1,1,0)$ and an open helix $(1,0,0)$ even when its azimuth advances through several turns. \evidence{docs/worked_example.md}{Worked distances, reference calculation and semantic angles}. \evidence{docs/analytic_topology.md}{Catalog objects and margins}.
+
+\begin{figure}[htbp]\centering\includegraphics[width=.83\linewidth]{fig_toy.png}
+\caption{A synthetic week used to illustrate the algorithm. Three radii show within-concept and between-concept connections. The diagram, null maxima and concept angles below correspond to these same points.}\label{fig:toy}\end{figure}
 
 \section{Results}
 
@@ -61,6 +76,11 @@ H1 passes on {{exp3.H1A}} primary datasets by A and {{exp3.H1B}} by B. Neither m
 
 \begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{fig_examples.png}
 \caption{Three-dimensional examples and an ordinal control. The plotted paths describe finite offsets of projected samples. Strict and relaxed coordinate results are distinguished in the labels.}\end{figure}
+
+\paragraph{What the fitted and observed coordinates tell us.}
+The primary helix fits have margin-to-noise ratios {{exp0.weekdays.rho:2}}, {{exp0.months.rho:2}} and {{exp0.grok.rho:2}} for weekdays, months and residues. Using the azimuth as a descriptive angle, {{exp0.gp_wind1}} of {{exp0.gp_helix_n}} smooth-process controls fitted as helices also wind once. The months' axial closure gap is {{exp0.months.azimuth.gap:2}} fitted radii. Its calendar endpoint step in the 3D cloud is {{audit.loc.months.lastfirst:2}} times the median step. A harmonic fitted to the monthly heights is periodic by construction. The endpoint distance supplies a separate measurement of the gap. \evidence{results/exp0/real_alignment.json}{Fit parameters and axial traversal}. \evidence{reports/coords_check.md}{Point coordinates and exploratory harmonic fits}.
+
+In the 3D month data, relaxed settings give $R={{exp3ph.months.3d.R:2}}$ and winding {{exp3ph.months.3d.w}}. In residues, the strict coordinate aligns in the order \({{exp3.grok.thetaB.k}}a\bmod 113\) ($R={{exp3.grok.thetaB.R:3}}$). The days-with-times leading loop dies at radius {{audit.loc.daystime.death:3}}, below the first contact between different day clusters ({{audit.loc.daystime.connect:3}}). For exploratory hues, a separate analysis of the prompt RGB triples gives loop $p={{audit.rgb.p}}$. These checks distinguish ordered angles, where a feature lives, and the influence of stimulus design. \evidence{results/exp3/method_b.json}{Registered angles}. \evidence{results/exp7_audit/summary.json}{Localisation, RGB and frequency diagnostics}.
 
 \subsection{Synthetic instrument and the definition of closure}
 
@@ -83,6 +103,9 @@ The enrolled catalog is a valid target for reproducing its labeling convention. 
 
 Including all eligible contractible catalog objects gives {{sci.fpr.all.flag.hits}}/{{sci.fpr.all.flag.n}} false positives among flagged clouds ({{sci.fpr.all.flag.rate:4}}, 95\% interval [{{sci.fpr.all.flag.low:4}}, {{sci.fpr.all.flag.high:4}}]). The published six-family restriction gave {{sci.fpr.old.flag.hits}}/{{sci.fpr.old.flag.n}}. The corrected estimate remains below the 10\% trigger for a distance-to-measure ablation. The flag is computed from distances to dense shape samples and has no recorded injection truth. Its association with false detections is descriptive. All four noiseless analytic controls (circle, gapped arc, sphere and cap) have the expected Betti vector at the specified radius. P and S discard the circle loop and sphere void on these designs, while Ba retains both. All three return the contractible vector on the gapped controls. \evidence{results/science/false_positives.csv}{Group and contrast intervals}. \evidence{results/science/analytic_controls.csv}{Analytic controls}.
 
+\paragraph{Which features the benchmark rewards.}
+The test catalog contains {{exp0.test_clouds}} clouds from {{exp0.test_families}} families. Validation uses {{exp0.validation_clouds}} separate clouds and the margin admits {{exp1.n}} test clouds. P uses the empirical score within each positive homological degree, with Bonferroni correction. S replaces the loop statistic by Rips H1 and retains the alpha void statistic. Ba uses validation-selected cutoffs $\pi_1>{{power.pi0_1:1}}$ and $\pi_2>{{power.pi0_2:1}}$. The component rule uses single linkage with validation-selected spacing multiplier {{power.b0_tau:1}} and minimum cluster fraction {{power.b0_minfrac:2}}. Bb maps the predicted family to its validation-mode target. Bc always chooses the validation majority. At the exploratory margin cut $\rho_A\geq4$, Ba scores {{exp1.well.Ba.acc:3}} and Bb scores {{exp1.well.Bb.acc:3}}. That cut leaves {{exp1.well.n_torus}} tori. The change in family composition limits comparison with the registered cohort. \evidence{reports/exp1_synthetic.md}{Estimator definitions, controls and family results}. \evidence{results/power/val_tuning.json}{Validation tuning}.
+
 \subsection{Reference calibration and path verification}
 
 The synthetic alpha estimator uses the left-Gumbel approximation proposed by Bobrowski and Skraba~\citep{bobrowski2023universal}. Weak universality fixes dimension, degree and construction. A later preprint derives distinct degree-one \v{C}ech limits in two and three dimensions and excludes a left-Gumbel form in its models~\citep{weak2024,strong2026}. We therefore interpret P as an empirical score. All blob size-by-noise cells are reported. Pooled within-cloud KS distances describe departures from uniformity and do not provide calibrated iid tests. \evidence{results/science/blobs.csv}{Calibration counts, denominators and intervals}.
@@ -90,6 +113,15 @@ The synthetic alpha estimator uses the left-Gumbel approximation proposed by Bob
 For the real-data Gaussian comparisons, a nested simulation used the sample sizes of the primary sets, 128 independent outer datasets and 99 freshly fitted inner draws per dataset. The six-dimensional spectrum and the within-group residual templates are specified in the audit protocol. Every marginal 95\% binomial interval includes the exchangeable strict-rank reference of 0.04. Sampling uncertainty and the restricted simulation designs preclude a general finite-sample calibration guarantee. The fresh replay reproduced the ranks in all {{sci.null_arrays}} archived alpha-null arrays. \evidence{results/science/calibration.csv}{Rejection rates and exact intervals}. \evidence{results/science/null_replay.csv}{Seed-level replay}.
 
 For each displayed alpha cycle we checked the boundary over $\mathbb F_2$ and membership in the boundary span immediately before and at its paired death simplex~\citep{edelsbrunner2010computational}. All {{sci.rep2.total}} shells pass. Of {{sci.rep1.total}} shortest birth paths, {{sci.rep1.failed}} carry an older class through death. The explorer flags those paths. All selected loop-gallery examples pass. A valid representative remains nonunique, and an offset cavity or projected loop alone says little about a model's use of the feature. \evidence{results/science/representatives.csv.gz}{Every chain certificate}.
+
+\subsection{Power, specificity and sensitivity to projection}
+
+The post hoc power simulation varies the fraction of variance in the leading PCs for groups arranged as rings, open arcs and random placements. In the simulated ring cell closest to the weekday variance share, the loop-test pass rate is {{audit.power.k7.ring.nearest_loop:2}} (exact 95\% interval {{audit.power.k7.ring.ci_lo:2}}--{{audit.power.k7.ring.ci_hi:2}}). The real and simulated cluster spreads differ. On the synthetic catalog, the matched 3D Gaussian reference also detects loops on some objects with zero target $b_1$. This demonstrates that the null answers a question about unusual persistence relative to its specified sampling law. \evidence{results/power/power_v2_summary.csv}{Simulation cells}. \evidence{reports/exp8_audit3.md}{Specificity on arcs, caps, sheets and other designs}.
+
+When subsampling points with a reference matched to the smaller sample size, the fractions retaining a 3D loop are {{audit.stab.colors.matched:2}} (hues), {{audit.stab.months.matched:2}} (months), {{audit.stab.grok.matched:2}} (residues) and {{audit.stab.daystime.matched:2}} (days with times). Some ordinal clouds exceed a matched ten-PC loop reference. Among the smooth random-curve controls, {{audit4.n_sig}} of {{audit4.n}} exceed theirs. The exploratory cyclic-group cohesion test on thresholded persistence diagrams gives $p={{exp4.cohesion_p:3}}$. It measures distances in absolute radius units. Figures in the appendix show the scale dependence and the controls for these comparisons. \evidence{reports/exp4_exp5.md}{Similarity, prompt offsets, seeds and projection checks}. \evidence{results/exp9_audit4/c1_top10.csv}{Smooth controls}.
+
+\paragraph{Exploratory voids.}
+In the superposition models, directions of individual features form the corners of enclosing shells. In the six-feature example the void fills at {{life.tmsn6.death:3}} and the ratio is {{exp2.tmsn6.top_pi2:3}}, close to $\sqrt{3/2}$ for vertices of a regular octahedron. The illustrated colour pocket was chosen for size and gives $p={{voids.colors.p}}$ against the void reference. A toy-network cavity and a hue-aligned loop address different questions about different samples. \evidence{reports/voids.md}{Shells, selection rules and control examples}. \evidence{reports/loops.md}{Loop-gallery selection and label coverage}.
 
 \section{Discussion and limitations}
 
@@ -102,6 +134,119 @@ The observed data reproduce the negative registered H1 decision. The full-vector
 \section{Reproducibility and supplementary results}
 A recursive checkout and the locked environment support \texttt{uv run --frozen python run.py science}. The command fetches verified inputs, rebuilds the study and audit estimators, and regenerates tables, plots, explorer and manuscript. The \evidence{reports/reviews/2026-11-26-claims.tsv}{claim ledger} traces interpretations to local outputs and primary sources. The \evidence{reports/exp4_exp5.md}{exploratory similarity and projection report} and the \evidence{reports/loops.md}{loop} and \evidence{reports/voids.md}{void} galleries detail supplementary analyses. All code, configuration and dated amendments are public. The residue simulation's registered within-centroid distance threshold is zero with one point per training class. Neither simulated nor model steering has an outcome. \evidence{reports/exp6_steering.md}{Steering implementation review}.
 
+\paragraph{Filtration choices.}
+Alpha filtrations in three dimensions track the union of balls at radius $r$. Rips uses edge distances and includes a simplex when its edges qualify~\citep{desilva2007coverage,tralie2018ripser}. Even for points on a circle the Rips complex can show higher-dimensional topology at other scales~\citep{adamaszek2017rips}. Random geometric complexes can have highly persistent features~\citep{bobrowski2017maximally}. Smooth ordinal data can yield curved projections, including horseshoes in distance embeddings~\citep{diaconis2008horseshoes}. These results motivate matching sampling designs, reporting the filtration and scale, and testing label order separately.
+
+\begin{table}[htbp]\centering\small
+\caption{Projection-specific loop measurements. The ratio and its reference use the alpha radius filtration. BH adjusts across the real-data loop tests. Unavailable indicates refusal of the registered Rips coordinate.}\label{tab:loopmeasure}
+\begin{tabular}{lrrrrl}\toprule
+Dataset & Ratio & Null 95th & Loop $p$ & BH $q$ & Strict 3D traversal\\\midrule
+Weekdays & {{exp2.weekdays.top_pi1:2}} & {{exp2.weekdays.null_q95_pi1:2}} & {{exp2.weekdays.p_top_loop}} & {{exp2.weekdays.q_loop:3}} & Unavailable\\
+Months & {{exp2.months.top_pi1:2}} & {{exp2.months.null_q95_pi1:2}} & {{exp2.months.p_top_loop}} & {{exp2.months.q_loop:3}} & Unavailable\\
+Residues & {{exp2.grok.top_pi1:2}} & {{exp2.grok.null_q95_pi1:2}} & {{exp2.grok.p_top_loop}} & {{exp2.grok.q_loop:3}} & $R={{exp3.grok.thetaB.R:3}}$, $w={{exp3.grok.thetaB.w}}$\\
+Days with times & {{exp2.daystime.top_pi1:2}} & {{exp2.daystime.null_q95_pi1:2}} & {{exp2.daystime.p_top_loop}} & {{exp2.daystime.q_loop:3}} & Unavailable\\
+Hue & {{exp2.colors.top_pi1:2}} & {{exp2.colors.null_q95_pi1:2}} & {{exp2.colors.p_top_loop}} & {{exp2.colors.q_loop:3}} & $R={{exp3.colors.thetaB.R:3}}$, $w={{exp3.colors.thetaB.w}}$\\
+Years & {{exp2.years.top_pi1:2}} & {{exp2.years.null_q95_pi1:2}} & {{exp2.years.p_top_loop}} & {{exp2.years.q_loop:3}} & Unavailable\\
+GPT-2 positions & {{exp2.wpos.top_pi1:2}} & {{exp2.wpos.null_q95_pi1:2}} & {{exp2.wpos.p_top_loop}} & {{exp2.wpos.q_loop:3}} & Unavailable\\
+\bottomrule\end{tabular}\end{table}
+
+\clearpage
+\subsection{Fitted geometry and scale}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.98\linewidth,height=0.32\textheight,keepaspectratio]{fig_exp0_helix.png}
+\caption{Azimuthal alignment versus the axial closure gap. Compare the labelled datasets with the smooth-process controls at the same statistic.}\label{fig:exp0-helix}\end{figure}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.98\linewidth,height=0.45\textheight,keepaspectratio]{fig_exp0_margin.png}
+\caption{Family-specific margins divided by twice the empirical noise-and-spacing estimate. The vertical line gives the eligibility cutoff.}\label{fig:exp0-margin}\end{figure}
+
+\clearpage
+\subsection{Projected clouds and label traversal}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.98\linewidth,height=0.26\textheight,keepaspectratio]{fig_real_gallery.png}
+\caption{Each dataset's upper panel displays two PCs. The persistence diagrams below use the three-dimensional cloud. The reference line comes from that dataset's simulated maxima.}\label{fig:real-gallery}\end{figure}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.98\linewidth,height=0.31\textheight,keepaspectratio]{fig_detected_loops.png}
+\caption{A candidate path and its selected persistence interval. The dotted contact radius identifies within-concept paths in the clustered designs. The chain audit records which paths bound at their assigned death.}\label{fig:detected-loops}\end{figure}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.98\linewidth,height=0.18\textheight,keepaspectratio]{fig_traversal.png}
+\caption{Dots mark concept mean angles and chords join consecutive labels. Winding sums signed wrapped steps. The fitted-helix panels include a smooth-process control, and the month cohomology panel uses the relaxed setting.}\label{fig:traversal}\end{figure}
+
+\clearpage
+\subsection{Reference tests in three and ten principal components}
+Both panels compare a leading loop with a reference fitted to that dataset. The 3D statistic uses an alpha complex. The ten-PC statistic uses a Rips complex and an independently matched reference. \evidence{reports/exp4_exp5.md}{Per-dataset projection comparisons}.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.98\linewidth,height=.32\textheight,keepaspectratio]{fig_null_tests.png}
+\caption{The observed leading 3D loop against the fitted reference distribution of maxima for the corresponding cloud. A rank in its upper tail can arise under several generative shapes.}\label{fig:null-tests}\end{figure}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.98\linewidth,height=.40\textheight,keepaspectratio]{fig_top10.png}
+\caption{Leading Rips ratios at ten PCs compared with their matched upper reference quantiles. The registered traversal also requires that a circle coordinate exists and follows the semantic order.}\label{fig:top10}\end{figure}
+
+\clearpage
+\subsection{Sensitivity to sampling and feature size}
+The first experiment varies the placement and spread of synthetic concept clusters. The second compares detectors on the shape generator across ranges of the margin-to-noise ratio. Each panel conditions on a different sampling design. \evidence{reports/exp7_audit.md}{Power and cluster spread}. \evidence{reports/exp1_synthetic.md}{Marginal and paired catalog scores}.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.98\linewidth,height=.36\textheight,keepaspectratio]{fig_power.png}
+\caption{Simulated ring, open-arc and random-centre designs. Solid lines give loop-test frequency. The dashed line for a ring also requires semantic traversal. Dotted lines mark the observed three-PC variance share.}\label{fig:power}\end{figure}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.98\linewidth,height=.36\textheight,keepaspectratio]{fig_exp1_by_rho.png}
+\caption{Catalog accuracy across margin bins, including clouds outside the registered cohort. Family composition changes with the margin.}\label{fig:exp1-by-rho}\end{figure}
+
+\clearpage
+\subsection{Catalog estimator performance and the outlier control}
+The upper panel uses the entire eligible cohort. The lower panel conditions on a contractible catalog target and separates groups by the distance-to-shape proxy. \evidence{results/science/benchmark.csv}{Catalog accuracy}. \evidence{results/science/false_positives.csv}{Conditional numerators and denominators}.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.98\linewidth,height=.35\textheight,keepaspectratio]{fig_exp1_estimators.png}
+\caption{Macro accuracy and generator-chunk intervals for the catalog target on eligible test clouds. Polytopes contribute component accuracy.}\label{fig:exp1-estimators}\end{figure}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.98\linewidth,height=.35\textheight,keepaspectratio]{fig_exp1_outliers.png}
+\caption{False-positive rate on all eligible contractible catalog objects, stratified by the measured distance-to-shape flag. The dashed line is the conditional ablation trigger.}\label{fig:exp1-outliers}\end{figure}
+
+\clearpage
+\subsection{Selected loops and voids}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.98\linewidth,height=0.46\textheight,keepaspectratio]{fig_highlights.png}
+\caption{The leading loop or void passes its across-cloud correction. Top-row loops additionally have unit label winding along the illustrated path. The exploratory gallery rule differs from the H1 conjunction.}\label{fig:highlights}\end{figure}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.98\linewidth,height=0.25\textheight,keepaspectratio]{fig_void_life.png}
+\caption{The six-feature toy network. Edges connect the vertices, triangles enclose the empty region and tetrahedra fill it. The diagram identifies the interval of the shell.}\label{fig:void-life}\end{figure}
+
+\clearpage
+\subsection{Cross-sections of the growing balls}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.98\linewidth,height=0.82\textheight,keepaspectratio]{fig_growing_balls.png}
+\caption{Each slice shows a disk of radius $\sqrt{r^2-h^2}$ when the centre lies at distance $h\le r$ from the plane. The diagram determines the 3D interval. Blue marks an empty region around the chosen void centre. A cross-section can have different topology from the full offset.}\label{fig:growing-balls}\end{figure}
+
+\clearpage
+\subsection{Gallery of representative loops}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.98\linewidth,height=0.52\textheight,keepaspectratio]{fig_loop_gallery.png}
+\caption{The exploratory search selects by reference exceedance, size or semantic coverage. All {{sci.selected_paths}} selected paths pass the boundary-at-death check. A homology class admits multiple representative paths.}\label{fig:loop-gallery}\end{figure}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.98\linewidth,height=0.24\textheight,keepaspectratio]{fig_detected_voids.png}
+\caption{Example triangle shells and their paired persistence intervals. The colour pocket was chosen by size. The toy-network examples, trained GPT-2 and its initialization control provide comparisons.}\label{fig:detected-voids}\end{figure}
+
+\clearpage
+\subsection{Void gallery and between-cloud comparison}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.98\linewidth,height=0.43\textheight,keepaspectratio]{fig_void_gallery.png}
+\caption{Exploratory candidates selected by significance, size or coverage. The shells describe cavities of a sampled offset. The independent chain check is reported for every candidate.}\label{fig:void-gallery}\end{figure}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.98\linewidth,height=0.33\textheight,keepaspectratio]{fig_exp4.png}
+\caption{Multidimensional scaling and average linkage applied to absolute bottleneck distances between retained diagrams. Empty diagrams coincide, and absolute bar lengths affect distances.}\label{fig:exp4}\end{figure}
+
+\clearpage
 \bibliographystyle{plainnat}
 \bibliography{references}
 

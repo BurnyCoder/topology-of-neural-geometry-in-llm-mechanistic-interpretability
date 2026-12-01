@@ -338,6 +338,7 @@ reports/findings_per_dataset.md,"Study documentation, configuration or release a
 reports/generated/audit.md,Report table from results
 reports/generated/audit3.md,Report table from results
 reports/generated/coords.md,Report table from results
+reports/generated/dataset_measurements.md,Report table from results
 reports/generated/exp0_alignment.md,Report table from results
 reports/generated/exp0_family_homotopy.md,Report table from results
 reports/generated/exp0_topology.md,Report table from results
@@ -357,6 +358,7 @@ reports/progress.md,"Study documentation, configuration or release artifact"
 reports/reviews/2026-11-26-claims.tsv,Dated scientific review or erratum
 reports/reviews/2026-11-26-protocol.md,Dated scientific review or erratum
 reports/reviews/2026-11-26-scientific-audit.md,Dated scientific review or erratum
+reports/reviews/2026-12-01-content-preservation.md,Dated scientific review or erratum
 reports/reviews/independent-audit.md,Dated scientific review or erratum
 reports/reviews/math-fact-check-2.md,Dated scientific review or erratum
 reports/reviews/math-fact-check.md,Dated scientific review or erratum
@@ -481,6 +483,7 @@ results/power/power_v2_summary.csv,Measured or computed artifact
 results/power/real_second_order.json,Measured or computed artifact
 results/power/val_summaries.json.gz,Measured or computed artifact
 results/power/val_tuning.json,Measured or computed artifact
+results/publication/content_preservation.json,Measured or computed artifact
 results/replication.json,Measured or computed artifact
 results/science/analytic_controls.csv,Measured or computed artifact
 results/science/angular_domains.csv,Measured or computed artifact
@@ -519,6 +522,7 @@ results/voids/all_voids.csv,Measured or computed artifact
 results/voids/env.json,Measured or computed artifact
 results/voids/summary.json,Measured or computed artifact
 run.py,"Study documentation, configuration or release artifact"
+scripts/check_content_preservation.py,"Study documentation, configuration or release artifact"
 scripts/compare_results.py,"Study documentation, configuration or release artifact"
 scripts/export_source_artifacts.py,"Study documentation, configuration or release artifact"
 scripts/verify_scientific_sources.py,"Study documentation, configuration or release artifact"

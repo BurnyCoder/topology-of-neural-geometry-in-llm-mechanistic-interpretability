@@ -1,5 +1,7 @@
 # Topology of neural geometry
 
+<a id="at-a-glance"></a>
+
 **What it is.** A topological analysis of point clouds from the sibling **shape-fitting** project, whose fitter chooses among {{exp0.test_families}} geometric shape families. Its main view of each cloud is the **top three principal components (PCs)**, the directions that capture the most variation in the points. For weekdays, one point is Llama-3.1-8B’s residual stream at the weekday token in one prompt. “Two days from Monday” and “five days from Monday” give separate points with the same Monday label. Other clouds contain weights, such as one embedding per residue in a modular-addition network. The {{sci.n_real}} datasets include model observations, toy networks and controls. [Sibling shape-fitting project](https://github.com/BurnyCoder/shape-fitting-in-neural-geometry-in-llm-mechanistic-interpretability) · [Pinned calendar extraction](https://github.com/BurnyCoder/shape-fitting-in-neural-geometry-in-llm-mechanistic-interpretability/blob/4c5f3b665381380c81af22827bb3959032dac417/src/neurogeom/realdata/llm_sets.py#L110-L132) · [Dataset inventory](results/science/dataset_assessment.csv)
 
 **Motivation.** Interpretability researchers have found shapes in several kinds of neural representation.
@@ -17,6 +19,8 @@
 
 [Interactive cloud explorer](https://burnycoder.github.io/topology-of-neural-geometry-in-llm-mechanistic-interpretability/) · [Interactive examples](https://burnycoder.github.io/topology-of-neural-geometry-in-llm-mechanistic-interpretability/examples.html) · [Public audit tables](https://burnycoder.github.io/topology-of-neural-geometry-in-llm-mechanistic-interpretability/scientific-audit.html) · [Inputs and results on Hugging Face](https://huggingface.co/datasets/BurnyCoder/topology-of-neural-geometry)
 
+<a id="results"></a>
+
 ## What we found, in plain words
 
 Imagine placing a small ball around every activation and slowly increasing the radius. A loop can appear when neighbouring balls meet and disappear when they fill its centre. We first ask how long that loop lasts relative to loops in simulated clouds with a similar spread and sampling design. We then ask whether the *labels* travel around it. Following Monday → Tuesday → … → Sunday → Monday should make one complete turn. A loop confined to different prompts for Monday would answer a different question. [Worked example with a toy week](docs/worked_example.md) · [Interactive walkthrough](https://burnycoder.github.io/topology-of-neural-geometry-in-llm-mechanistic-interpretability/worked_example.html)
@@ -24,6 +28,8 @@ Imagine placing a small ball around every activation and slowly increasing the r
 ![Selected projected loops in residues, months and hues, and enclosing shells in toy networks](docs/figures/fig_highlights.png)
 
 The top row shows each selected cloud’s most persistent loop. It had to pass a Benjamini–Hochberg correction across clouds, and the labels had to wind once along the drawn path. Both were post hoc display criteria. The bottom row shows the toy networks whose most persistent void passed the corresponding correction. Each point in those panels represents a feature direction in a small model of superposition. [Selection rules](src/neurotopo/report/examples.py) · [Loop measurements](reports/loops.md) · [Void measurements](reports/voids.md) · [Elhage et al. on toy models](https://transformer-circuits.pub/2022/toy_model/index.html)
+
+<a id="output-examples-test-sets-controls-and-the-null"></a>
 
 ### Findings in the measured projections
 
@@ -37,6 +43,19 @@ The top row shows each selected cloud’s most persistent loop. It had to pass a
 | Ordinal concepts and controls | The registered conjunction passes for none. Some ordinal concepts exceed a ten-PC loop reference. Negative controls bound what we saw in this sample, and the low sensitivity on primary datasets limits claims about specificity. |
 
 [Per-dataset measurements and conditional uncertainty](results/science/dataset_assessment.csv) · [Coordinates and winding](results/exp3/method_b.json) · [Relaxed coordinates](results/exp3/posthoc_relaxed_range.json) · [Control outcomes](reports/exp3_cyclic.md) · [RGB and localisation](results/exp7_audit/summary.json)
+
+<details>
+<summary>Where the points came from and what the fitted coordinates add</summary>
+
+The calendar data use the named day or month token at Llama-3.1-8B hidden-state index 5. Hues, years, ages, temperatures and days with times use the last prompt token at index 19. The city truth statements use index 12. The counting sets average activations by character count since the last newline in Llama-3.1-8B and Pythia-410m. Each GPT-2 position and each modular residue supplies a row of a weight matrix. The [dataset and layer guide](reports/summary.md#datasets-from-the-source-project) and [individual measurements](reports/findings_per_dataset.md) identify all models, controls and sampling units.
+
+The shape fitter assigns all three primary clouds to open helices. Their margin ratios are {{exp0.weekdays.rho:2}} for weekdays, {{exp0.months.rho:2}} for months and {{exp0.grok.rho:2}} for residues. Fitted azimuth also winds once for {{exp0.gp_wind1}} of {{exp0.gp_helix_n}} smooth-process controls fitted as helices. On the month fit a second harmonic describes axial height with R² = {{coords.months.harmonic.h2:2}}. The fitted harmonic assumes periodicity. The measured December–January step provides a separate closure diagnostic. [Coordinates on fitted shapes](reports/coords_check.md) · [Fits, margins and dense-sampling checks](reports/exp0_analytic.md)
+
+Two exploratory comparisons show what the fit can miss. The GPT-2 position fit calls a sphere, yet its leading observed void has p = {{exp2.wpos.p_top_void}} against the fitted Gaussian reference. The city-statement prediction of two components gives {{exp2.truth.b0}} by the tuned component estimator. That test asks about separation into connected groups. A supervised direction can discriminate labels even when a cloud has one connected group. [Point-cloud invariants](reports/exp2_invariants.md) · [Geometry of Truth](https://arxiv.org/abs/2310.06824)
+
+</details>
+
+<a id="preregistered-verdicts-and-findings-per-dataset"></a>
 
 ### Results by hypothesis and control group
 
@@ -70,6 +89,8 @@ Each reference uses the corresponding cloud’s design. The ten-PC plot measures
 
 </details>
 
+<a id="method-b-on-key-clouds-exp2-exp3"></a>
+
 <details>
 <summary>Compare the measured loop, alignment, winding and projection test for each example</summary>
 
@@ -86,6 +107,8 @@ Each reference uses the corresponding cloud’s design. The ten-PC plot measures
 The loop p-value compares the strongest alpha loop with simulated clouds. The q-value adjusts these loop tests across the {{sci.n_real}} datasets. Traversal uses a separate landmark Rips calculation. “No coordinate” means the registered construction could not supply an angle. A displayed winding of zero means angles were available and the ordered labels made zero net turns. [Loop tests](results/exp2/invariants.csv) · [Registered coordinates](results/exp3/method_b.json) · [Relaxed coordinates](results/exp3/posthoc_relaxed_range.json) · [Projection checks](reports/exp4_exp5.md)
 
 </details>
+
+<a id="evaluation-scores-method-vs-baselines-controls-and-ablations"></a>
 
 <details>
 <summary>Check how the conclusions vary with the projection, prompts, sampling and random seed</summary>
@@ -122,6 +145,9 @@ Track the same marker as the radius changes. A feature that dies below the betwe
 
 </details>
 
+<a id="every-interesting-loop-post-hoc-d11"></a>
+<a id="every-interesting-void-post-hoc-d10"></a>
+
 <details>
 <summary>See example paths and triangle shells, including controls and the toy-model void</summary>
 
@@ -140,6 +166,8 @@ The six-feature toy network makes the distinction visible. At radius {{life.tmsn
 The galleries include candidates selected for significance, size or semantic coverage. The reports give the rule, measurements and limitations for each displayed feature, including those from control clouds. [Loop gallery and criteria](reports/loops.md) · [Void gallery and criteria](reports/voids.md)
 
 </details>
+
+<a id="instrument-validation-on-synthetic-clouds-exp1"></a>
 
 ## Synthetic benchmark
 
@@ -183,6 +211,8 @@ For estimator P, {{sci.fpr.all.flag.hits}}/{{sci.fpr.all.flag.n}} proxy-flagged 
 
 </details>
 
+<a id="methodology"></a>
+
 ## How the methods work
 
 ![Data flow from source clouds to fitted coordinates, persistence, and semantic tests](docs/figures/fig_pipeline.png)
@@ -193,6 +223,9 @@ For estimator P, {{sci.fpr.all.flag.hits}}/{{sci.fpr.all.flag.n}} proxy-flagged 
 4. **Test semantic traversal.** Method A provides an angle when the fit has a suitable circular parameter. Method B uses DREiMac to construct a circle-valued coordinate from a landmark Rips cohomology class over the field with 47 elements. This construction selects by interval length, whereas the alpha loop test selects by death/birth. For each coordinate, average the angles within each label, compare them with the expected phases in either orientation, and sum wrapped angular steps around the semantic order to get winding. Permuting concept labels keeps the prompts for one label together. For residues, each shuffle repeats the search over Fourier frequencies. The registered Method B test also requires alignment and unit winding in ten PCs. [DREiMac theory](https://dreimac.scikit-tda.org/en/latest/theory.html) · [Alignment and frequency search](src/neurotopo/stats/circular.py) · [Registered criteria](reports/preregistration.md) · [Condition-by-condition results](results/science/decisions.csv)
 
 The contribution is the comparison on the same saved representations. A fitted circular parameter, a statistically unusual loop and a once-around semantic traversal each make different predictions. Testing all three, and publishing the conditions that failed, gives a way to evaluate a proposed steering path before an intervention. The explorer lets you select a dataset, vary the radius and click a persistence interval to see the points and labels involved. [Interactive explorer](https://burnycoder.github.io/topology-of-neural-geometry-in-llm-mechanistic-interpretability/) · [Methods and related work](reports/state-of-the-art-review.md) · [Worked example](docs/worked_example.md)
+
+<a id="method-a-exact-topology-of-the-44-fitted-shapes-exp0"></a>
+<a id="topological-similarity-between-clouds-exp4-exploratory"></a>
 
 <details>
 <summary>Inspect the fitted shapes, power simulations and similarity analysis</summary>
@@ -213,6 +246,8 @@ The exploratory map compares datasets and ideal templates using bottleneck dista
 
 </details>
 
+<a id="architecture-graph"></a>
+
 ### Architecture
 
 ```mermaid
@@ -229,6 +264,8 @@ flowchart TD
 ```
 
 [Phase implementation](run.py) · [Experiment plan](reports/plan.md) · [Machine-readable analysis settings](configs/base.yaml)
+
+<a id="installation-setup-and-usage"></a>
 
 ## Reproduce the results
 
@@ -257,6 +294,10 @@ uv run --frozen python run.py science
 | `science-benchmark`, `science-cohorts`, `science-decisions`, `science-summary` | Recompute paired target sensitivities, false-positive cohorts and registered decisions, then collect audit evidence. |
 | `report`, `site`, `pdf`, `science-verify` | Render the outputs and check the published numbers against the results. The final verification phase runs in `science`. |
 
+<a id="features"></a>
+<a id="technologies"></a>
+<a id="repository-layout"></a>
+
 ### Repository layout and tools
 
 - **Inputs and predictions.** The pinned [shape-fitting source](external/shape-fitting) supplies projections, labels and fits. The [Hugging Face dataset](https://huggingface.co/datasets/BurnyCoder/topology-of-neural-geometry) supplies the raw arrays for reprojecting and scoring. To regenerate the source exports, follow the [input reproduction guide](docs/reproduce_inputs.md).
@@ -266,7 +307,11 @@ uv run --frozen python run.py science
 
 ## Evidence and remaining questions
 
-The [archived guide before the November audit](https://github.com/BurnyCoder/topology-of-neural-geometry-in-llm-mechanistic-interpretability/blob/880e7a353c2172f019ef449cc0ff3666a39955b3/README.md) preserves the earlier presentation. The [dated corrections](reports/reviews/2026-11-26-scientific-audit.md) document which claims changed and why.
+**Closest comparisons.** Gardinazzi et al. followed month-token topology across network layers using zigzag persistence. David and Fomin compared centroid clouds after imposing different structures on the same tokens. A public calendar-feature reimplementation compares ordered loops with a covariance-matched Gaussian reference. Gupta et al. report step-like behavioural responses to early-layer weekday steering. These studies motivate distinct tests of label order, continuity and model behaviour. [Gardinazzi et al.](https://arxiv.org/html/2410.11042) · [David and Fomin, Appendix I](https://arxiv.org/html/2607.24425v1) · [Calendar-feature reimplementation](https://github.com/shouvik-majumder/circular-features) · [Gupta et al.](https://arxiv.org/html/2610.37796v1)
+
+The [experiment-by-experiment index](reports/summary.md#experiments-overview) links the fit analysis, power simulations, benchmark, control tests, galleries and proposed intervention. The earlier [math review](reports/reviews/math-fact-check.md), [second math review](reports/reviews/math-fact-check-2.md) and [projection audit](reports/reviews/independent-audit.md) retain their dated scope.
+
+The [archived guide before the November audit](https://github.com/BurnyCoder/topology-of-neural-geometry-in-llm-mechanistic-interpretability/blob/880e7a353c2172f019ef449cc0ff3666a39955b3/README.md) preserves the earlier presentation. The [scientific audit](reports/reviews/2026-11-26-scientific-audit.md) records the changes to the findings. The [December content review](reports/reviews/2026-12-01-content-preservation.md) identifies figures, methods, controls and navigation restored from that version.
 
 - [Independent audit](reports/reviews/2026-11-26-scientific-audit.md), [machine-readable claim ledger](results/science/claims.csv), [chronology and deviations](reports/deviations.md), [summary](reports/summary.md) and [run plan](reports/plan.md).
 - [Literature review](reports/literature-review.md), [state of the art](reports/state-of-the-art-review.md), [methodology](docs/methodology.md) and [glossary](docs/glossary.md).

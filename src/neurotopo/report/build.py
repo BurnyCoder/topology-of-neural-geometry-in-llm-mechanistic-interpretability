@@ -136,6 +136,14 @@ def exp1_table() -> str:
                         f"Resolvable fraction of test clouds: {tables.fmt(s['resolvable_fraction'])}."])
 
 
+def dataset_measurements_table() -> str:
+    """One row per observed cloud, with the audit's dimensions, fit and nominal reference tests."""
+    data = pd.read_csv(res("science", "dataset_assessment.csv"))
+    columns = {"id": "Dataset", "N": "Points", "D": "Input dimensions", "family": "Fitted family",
+               "design": "Null design", "p_top_loop": "3D loop p", "p_top_void": "3D void p"}
+    return tables.md_table(data[list(columns)].rename(columns=columns))
+
+
 def exp2_table() -> str:
     d = pd.read_csv(res("exp2", "invariants.csv"))
     cols = ["id", "N", "design", "top_pi1", "null_q95_pi1", "p_top_loop", "top_pi2", "null_q95_pi2", "p_top_void",
@@ -292,6 +300,7 @@ SECTIONS = [("exp0_topology", exp0_table, ("exp0", "real_topology.csv")),
             ("exp1", exp1_table, ("exp1", "summary.json")),
             ("readme_roles", role_table, ("exp3", "method_b.json")),
             ("exp2", exp2_table, ("exp2", "invariants.csv")),
+            ("dataset_measurements", dataset_measurements_table, ("science", "dataset_assessment.csv")),
             ("exp3", exp3_tables, ("exp3", "summary.json")),
             ("coords", coords_table, ("coords", "point_coordinates.csv")),
             ("audit", audit_tables, ("exp7_audit", "summary.json")),
