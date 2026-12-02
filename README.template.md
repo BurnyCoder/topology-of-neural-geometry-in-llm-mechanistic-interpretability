@@ -17,7 +17,7 @@
 **26 November 2026 scientific audit.** Including connected components gives full-vector agreement on **{{sci.h4_full}}/{{sci.n_real}}** real datasets. The corrected flagged-cloud false-positive count is **{{sci.fpr.all.flag.hits}}/{{sci.fpr.all.flag.n}}**. Persistence beats the fitted-family baseline on arcs and the sphere family under the registered catalog convention. Both rankings reverse when the target uses the actual angular domains, with the same predictions and eligible examples. [Independent review and claim ledger](reports/reviews/2026-11-26-scientific-audit.md) · [Comparison with paired intervals](results/science/benchmark.csv) · [False-positive cohorts](results/science/false_positives.csv)
 
 
-[Interactive cloud explorer](https://burnycoder.github.io/topology-of-neural-geometry-in-llm-mechanistic-interpretability/) · [Interactive examples](https://burnycoder.github.io/topology-of-neural-geometry-in-llm-mechanistic-interpretability/examples.html) · [Public audit tables](https://burnycoder.github.io/topology-of-neural-geometry-in-llm-mechanistic-interpretability/scientific-audit.html) · [Inputs and results on Hugging Face](https://huggingface.co/datasets/BurnyCoder/topology-of-neural-geometry)
+[Animated visualizations](#animated-visualizations) · [Interactive cloud explorer](https://burnycoder.github.io/topology-of-neural-geometry-in-llm-mechanistic-interpretability/) · [Interactive examples](https://burnycoder.github.io/topology-of-neural-geometry-in-llm-mechanistic-interpretability/examples.html) · [Public audit tables](https://burnycoder.github.io/topology-of-neural-geometry-in-llm-mechanistic-interpretability/scientific-audit.html) · [Inputs and results on Hugging Face](https://huggingface.co/datasets/BurnyCoder/topology-of-neural-geometry)
 
 <a id="results"></a>
 
@@ -28,6 +28,24 @@ Imagine placing a small ball around every activation and slowly increasing the r
 ![Selected projected loops in residues, months and hues, and enclosing shells in toy networks](docs/figures/fig_highlights.png)
 
 The top row shows each selected cloud’s most persistent loop. It had to pass a Benjamini–Hochberg correction across clouds, and the labels had to wind once along the drawn path. Both were post hoc display criteria. The bottom row shows the toy networks whose most persistent void passed the corresponding correction. Each point in those panels represents a feature direction in a small model of superposition. [Selection rules](src/neurotopo/report/examples.py) · [Loop measurements](reports/loops.md) · [Void measurements](reports/voids.md) · [Elhage et al. on toy models](https://transformer-circuits.pub/2022/toy_model/index.html)
+
+### Animated visualizations
+
+![Growing balls around each point in the highlighted clouds, viewed in 3D](docs/figures/anim_highlights_3d.gif)
+
+**Watch a loop or void form and fill.** The balls grow at the same radius across clouds, each normalized to unit RMS radius. The camera turns while the radius increases. A foreground ball can obscure a hole that is still open. The status in each panel follows the feature’s measured birth and death radii. [Highlighted features and intervals](src/neurotopo/report/examples.py)
+
+![Cross-sections through the same loops and voids as the radius grows](docs/figures/anim_highlights.gif)
+
+**Look inside the same clouds.** In a slice, a ball at distance *h* from the plane cuts a disk of radius √(r² − h²) when *h* ≤ *r*. A heavy red path or shell marks the selected interval while it is alive. Blue marks a region near the illustrated void centre that the growing balls still leave empty. [How the frames are constructed](src/neurotopo/report/figures.py) · [Interactive radius slider](https://burnycoder.github.io/topology-of-neural-geometry-in-llm-mechanistic-interpretability/examples.html)
+
+![Growing alpha complexes above the birth and death diagrams for the example datasets](docs/figures/anim_examples.gif)
+
+**Follow one loop into its persistence diagram.** The upper panels show the edges present at the current radius. Below, each dot marks a loop’s birth and death. The ring marks the loop with the largest death-to-birth ratio. A loop that dies before any two concept clusters touch is confined to one cluster. [Worked example with distances and radii](docs/worked_example.md)
+
+![Rotating 3D projections for hues, residues, months and weekdays](docs/figures/anim_clouds.gif)
+
+**Inspect the point clouds from different angles.** Here the points stay fixed while the viewpoint rotates. Colour marks position in the semantic cycle. The residue panel uses the frequency selected by the alignment test. [Traversal measurements](results/exp3/method_b.json)
 
 <a id="output-examples-test-sets-controls-and-the-null"></a>
 
@@ -44,16 +62,13 @@ The top row shows each selected cloud’s most persistent loop. It had to pass a
 
 [Per-dataset measurements and conditional uncertainty](results/science/dataset_assessment.csv) · [Coordinates and winding](results/exp3/method_b.json) · [Relaxed coordinates](results/exp3/posthoc_relaxed_range.json) · [Control outcomes](reports/exp3_cyclic.md) · [RGB and localisation](results/exp7_audit/summary.json)
 
-<details>
-<summary>Where the points came from and what the fitted coordinates add</summary>
+#### Sources of the observations and fits
 
 The calendar data use the named day or month token at Llama-3.1-8B hidden-state index 5. Hues, years, ages, temperatures and days with times use the last prompt token at index 19. The city truth statements use index 12. The counting sets average activations by character count since the last newline in Llama-3.1-8B and Pythia-410m. Each GPT-2 position and each modular residue supplies a row of a weight matrix. The [dataset and layer guide](reports/summary.md#datasets-from-the-source-project) and [individual measurements](reports/findings_per_dataset.md) identify all models, controls and sampling units.
 
 The shape fitter assigns all three primary clouds to open helices. Their margin ratios are {{exp0.weekdays.rho:2}} for weekdays, {{exp0.months.rho:2}} for months and {{exp0.grok.rho:2}} for residues. Fitted azimuth also winds once for {{exp0.gp_wind1}} of {{exp0.gp_helix_n}} smooth-process controls fitted as helices. On the month fit a second harmonic describes axial height with R² = {{coords.months.harmonic.h2:2}}. The fitted harmonic assumes periodicity. The measured December–January step provides a separate closure diagnostic. [Coordinates on fitted shapes](reports/coords_check.md) · [Fits, margins and dense-sampling checks](reports/exp0_analytic.md)
 
 Two exploratory comparisons show what the fit can miss. The GPT-2 position fit calls a sphere, yet its leading observed void has p = {{exp2.wpos.p_top_void}} against the fitted Gaussian reference. The city-statement prediction of two components gives {{exp2.truth.b0}} by the tuned component estimator. That test asks about separation into connected groups. A supervised direction can discriminate labels even when a cloud has one connected group. [Point-cloud invariants](reports/exp2_invariants.md) · [Geometry of Truth](https://arxiv.org/abs/2310.06824)
-
-</details>
 
 <a id="preregistered-verdicts-and-findings-per-dataset"></a>
 
@@ -70,14 +85,11 @@ For H4, A’s catalog vector agrees with B’s component estimate and counts of 
 
 The upper panels show two PCs for display. In the lower panels, each bar is the most persistent 3D loop’s death-to-birth ratio divided by the null’s 95th percentile. A bar above the dashed line can come from structure *within* a concept. The weekday and days-with-times localisations in the table show how to read one. [Measurements behind the figure](results/exp2/invariants.csv) · [Localisation check](reports/exp7_audit.md)
 
-<details>
-<summary>Explore the loops in three dimensions, their ordering, and the negative controls</summary>
-
-![Rotating 3D projections for hues, residues, months and weekdays](docs/figures/anim_clouds.gif)
+#### Loop order, projections and negative controls
 
 ![Angular traversal and concept order for the selected clouds](docs/figures/fig_traversal.png)
 
-Colour indicates semantic position. The rotation lets you follow the same points across viewpoints. The traversal plot compares the semantic angle with the measured angle. A strong alignment describes the order of the labels in that projection. The intervention that would test its effect on model outputs is H6. [Traversal measurements](results/exp3/method_b.json) · [Steering design](reports/exp6_steering.md)
+The traversal plot compares the semantic angle with the measured angle. Colour indicates semantic position. A strong alignment describes the order of the labels in that projection. The intervention that would test its effect on model outputs is H6. [Traversal measurements](results/exp3/method_b.json) · [Steering design](reports/exp6_steering.md)
 
 ![Projected clouds with loop and void persistence diagrams](docs/figures/fig_real_gallery.png)
 
@@ -87,12 +99,9 @@ Colour indicates semantic position. The rotation lets you follow the same points
 
 Each reference uses the corresponding cloud’s design. The ten-PC plot measures a Rips loop statistic. The registered robustness condition also needs a circle coordinate and the correct semantic traversal in those PCs. [Projection checks](reports/exp4_exp5.md) · [Matched ten-PC references](results/exp5/topk_null.csv)
 
-</details>
-
 <a id="method-b-on-key-clouds-exp2-exp3"></a>
 
-<details>
-<summary>Compare the measured loop, alignment, winding and projection test for each example</summary>
+#### Loop detection, alignment and winding by dataset
 
 | Dataset | 3D death/birth | Null 95th percentile | 3D loop p | BH q | Registered 3D alignment R, winding | Relaxed 3D R, winding (post hoc) | Ten-PC Rips ratio vs 95th percentile, nominal p (post hoc) |
 |---|---:|---:|---:|---:|---|---|---|
@@ -106,12 +115,9 @@ Each reference uses the corresponding cloud’s design. The ten-PC plot measures
 
 The loop p-value compares the strongest alpha loop with simulated clouds. The q-value adjusts these loop tests across the {{sci.n_real}} datasets. Traversal uses a separate landmark Rips calculation. “No coordinate” means the registered construction could not supply an angle. A displayed winding of zero means angles were available and the ordered labels made zero net turns. [Loop tests](results/exp2/invariants.csv) · [Registered coordinates](results/exp3/method_b.json) · [Relaxed coordinates](results/exp3/posthoc_relaxed_range.json) · [Projection checks](reports/exp4_exp5.md)
 
-</details>
-
 <a id="evaluation-scores-method-vs-baselines-controls-and-ablations"></a>
 
-<details>
-<summary>Check how the conclusions vary with the projection, prompts, sampling and random seed</summary>
+#### Sensitivity to projection, prompts, subsampling and seed
 
 | Change | Observed sensitivity |
 |---|---|
@@ -124,32 +130,22 @@ The loop p-value compares the strongest alpha loop with simulated clouds. The q-
 
 Seed changes probe Monte Carlo variability. Subsampling probes dependence on the measured observations. Neither supplies new checkpoints or prompt distributions. [Robustness estimates](reports/exp4_exp5.md) · [Subsample analysis](reports/exp7_audit.md) · [Smooth-curve controls](results/exp9_audit4/c1_top10.csv)
 
-</details>
-
 ### Read the loops and voids in the figures
 
 A persistence diagram records when a feature appears (birth radius) and when it fills (death radius). The highlighted point for a loop or triangle for a void identifies that interval. Many paths can represent the same loop. In the audit, {{sci.rep1.failed}} of {{sci.rep1.total}} candidate loop paths still carried older homology after their assigned interval ended. All {{sci.selected_paths}} paths selected for the loop gallery passed the birth-and-death check, as did all {{sci.rep2.total}} candidate void shells. The explorer identifies paths with failed checks. [Chain certificates](results/science/representatives.csv.gz) · [Illustrated glossary](docs/glossary.md)
 
-<details>
-<summary>Watch holes form and fill, in 3D and in cross-section</summary>
+![Slices through each highlighted loop and void before birth, during its interval and after death](docs/figures/fig_growing_balls.png)
 
-![Growing balls around each point in the highlighted clouds, viewed in 3D](docs/figures/anim_highlights_3d.gif)
+Read across a row to compare the same slice before the feature appears, twice during its lifetime, and after it fills. Each row uses radii chosen from that feature’s own interval. [Slice construction](src/neurotopo/report/figures.py) · [Loop and void measurements](reports/findings_per_dataset.md)
 
-![Cross-sections through the same loops and voids as the radius grows](docs/figures/anim_highlights.gif)
+![Toy weekday cloud at three radii, with its persistence diagram, null distribution and weekday angles](docs/figures/fig_toy.png)
 
-The panels use a common radius after normalizing each cloud to unit RMS radius. A foreground ball can obscure a hole in the 3D view. In a slice, a ball at distance *h* from the plane cuts a disk of radius √(r² − h²) when *h* ≤ *r*. A heavy red path or shell marks the selected interval while it is alive. Blue marks a region near the illustrated centre that the growing balls still leave empty. [How the frames are constructed](src/neurotopo/report/figures.py) · [Interactive radius slider](https://burnycoder.github.io/topology-of-neural-geometry-in-llm-mechanistic-interpretability/examples.html)
-
-![Growing alpha complexes above the birth and death diagrams for the example datasets](docs/figures/anim_examples.gif)
-
-Track the same marker as the radius changes. A feature that dies below the between-cluster contact radius cannot connect different concept labels. The worked example gives the distances and radii on a small cloud you can check by hand. [Worked example](docs/worked_example.md)
-
-</details>
+In the synthetic week, a small loop can form within one weekday’s points before a larger loop connects the weekdays. The lower panels show the persistence ratios, the null comparison and the labels’ order around the measured coordinate. [Worked distances and tests](docs/worked_example.md) · [Interactive toy week](https://burnycoder.github.io/topology-of-neural-geometry-in-llm-mechanistic-interpretability/worked_example.html)
 
 <a id="every-interesting-loop-post-hoc-d11"></a>
 <a id="every-interesting-void-post-hoc-d10"></a>
 
-<details>
-<summary>See example paths and triangle shells, including controls and the toy-model void</summary>
+#### Loop paths and void shells in the observed clouds and controls
 
 ![Paths for the leading loops in example clouds, with the corresponding diagram markers](docs/figures/fig_detected_loops.png)
 
@@ -164,8 +160,6 @@ The six-feature toy network makes the distinction visible. At radius {{life.tmsn
 ![Gallery of shells selected by the exploratory void search](docs/figures/fig_void_gallery.png)
 
 The galleries include candidates selected for significance, size or semantic coverage. The reports give the rule, measurements and limitations for each displayed feature, including those from control clouds. [Loop gallery and criteria](reports/loops.md) · [Void gallery and criteria](reports/voids.md)
-
-</details>
 
 <a id="instrument-validation-on-synthetic-clouds-exp1"></a>
 
@@ -186,18 +180,14 @@ The raw-domain sensitivity keeps predictions and catalog eligibility fixed. It c
 
 ![Catalog and raw angular-domain scoring for the same arc and sphere-family predictions](docs/figures/fig_scientific_audit.png)
 
-<details>
-<summary>All estimator and control scores, paired intervals, noise strata and family breakdowns</summary>
+### Estimator and control scores by family, size and noise
 
 <!-- BEGIN:exp1 -->
 <!-- END:exp1 -->
 
-</details>
-
 Two controls help interpret those scores. At radius 0.30 on unit shapes, the offset calculation gives the expected loop for a circle, the expected void for a sphere and neither feature for the gapped arc or cap. The tuned threshold Ba retains the closed-shape features. The empirical-score estimators P and S miss both on these particular samples. On the matched Gaussian-comparator subset of the noisy benchmark, the paired catalog accuracy difference P − MC is {{sci.p_vs_mc.P_minus_method:3}} (95% interval {{sci.p_vs_mc.difference_low:3}} to {{sci.p_vs_mc.difference_high:3}}). [Analytic control predictions](results/science/analytic_controls.csv) · [Paired subset scores](results/science/mc_subset.csv)
 
-<details>
-<summary>See accuracy by estimator and margin, and false positives by outlier flag</summary>
+### Accuracy by margin and false positives by outlier flag
 
 ![Catalog accuracy with confidence intervals for the persistence estimators and baselines](docs/figures/fig_exp1_estimators.png)
 
@@ -208,8 +198,6 @@ The dashed margin cutoff determines which clouds enter the registered accuracy t
 ![False-positive rates for each estimator on eligible contractible catalog targets by outlier flag](docs/figures/fig_exp1_outliers.png)
 
 For estimator P, {{sci.fpr.all.flag.hits}}/{{sci.fpr.all.flag.n}} proxy-flagged clouds and {{sci.fpr.all.unflag.hits}}/{{sci.fpr.all.unflag.n}} unflagged clouds contain an estimated loop or void. The eligible cohort includes open arcs and caps. A cloud is flagged if its greatest point-to-shape-sample distance exceeds {{exp1.out.factor:0}} times its median distance. P’s rate among flagged clouds ranges from {{exp1.out.sens.P.min:3}} to {{exp1.out.sens.P.max:3}} when the multiplier varies across {{exp1.out.sens.factors}} and the original cutoff. Which individual points the generator replaced was unavailable, so the rate difference describes an association. [Flag definition](src/neurotopo/experiments/exp1_synthetic.py) · [Counts and generator-chunk intervals](results/science/false_positives.csv)
-
-</details>
 
 <a id="methodology"></a>
 
@@ -227,8 +215,7 @@ The contribution is the comparison on the same saved representations. A fitted c
 <a id="method-a-exact-topology-of-the-44-fitted-shapes-exp0"></a>
 <a id="topological-similarity-between-clouds-exp4-exploratory"></a>
 
-<details>
-<summary>Inspect the fitted shapes, power simulations and similarity analysis</summary>
+### Fitted shapes, power simulations and diagram similarity
 
 ![Geometric margins for the catalog fits in the observed datasets](docs/figures/fig_exp0_margin.png)
 
@@ -243,8 +230,6 @@ The solid curves measure detection of a loop in simulated concept clusters. The 
 ![Map and dendrogram using bottleneck distances between thresholded persistence diagrams](docs/figures/fig_exp4.png)
 
 The exploratory map compares datasets and ideal templates using bottleneck distances in absolute radius units. Clouds with empty retained diagrams coincide. The cyclic group’s exact cohesion test gives p = {{exp4.cohesion_p:3}}. A short interval in absolute units can still have a large death/birth ratio, which helps explain why this comparison added little discrimination. [Similarity method, controls and projection sensitivity](reports/exp4_exp5.md)
-
-</details>
 
 <a id="architecture-graph"></a>
 

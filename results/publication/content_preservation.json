@@ -51,5 +51,40 @@
         900
       ]
     }
-  }
+  },
+  "readme_visible_figure_files": [
+    "docs/figures/anim_clouds.gif",
+    "docs/figures/anim_examples.gif",
+    "docs/figures/anim_highlights.gif",
+    "docs/figures/anim_highlights_3d.gif",
+    "docs/figures/fig_detected_loops.png",
+    "docs/figures/fig_detected_voids.png",
+    "docs/figures/fig_examples.png",
+    "docs/figures/fig_exp0_helix.png",
+    "docs/figures/fig_exp0_margin.png",
+    "docs/figures/fig_exp1_by_rho.png",
+    "docs/figures/fig_exp1_estimators.png",
+    "docs/figures/fig_exp1_outliers.png",
+    "docs/figures/fig_exp4.png",
+    "docs/figures/fig_growing_balls.png",
+    "docs/figures/fig_highlights.png",
+    "docs/figures/fig_loop_gallery.png",
+    "docs/figures/fig_null_tests.png",
+    "docs/figures/fig_pipeline.png",
+    "docs/figures/fig_power.png",
+    "docs/figures/fig_real_gallery.png",
+    "docs/figures/fig_scientific_audit.png",
+    "docs/figures/fig_top10.png",
+    "docs/figures/fig_toy.png",
+    "docs/figures/fig_traversal.png",
+    "docs/figures/fig_void_gallery.png",
+    "docs/figures/fig_void_life.png"
+  ],
+  "readme_animated_gif_frames": {
+    "docs/figures/anim_clouds.gif": 36,
+    "docs/figures/anim_examples.gif": 76,
+    "docs/figures/anim_highlights.gif": 72,
+    "docs/figures/anim_highlights_3d.gif": 82
+  },
+  "readme_visible_mermaid_diagrams": 1
 }

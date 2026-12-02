@@ -1,13 +1,17 @@
 """Compare the publication's current files, figure citations and result schemas with its pre-audit Git tree."""
 import argparse
+from html.parser import HTMLParser
 import io
 import json
 from pathlib import Path
 import re
 import subprocess
+from urllib.parse import unquote, urlsplit
 
+from markdown_it import MarkdownIt
 import numpy as np
 import pandas as pd
+from PIL import Image
 
 from neurotopo import config
 
@@ -43,6 +47,62 @@ def readme_anchors(markdown):
 
 def image_targets(markdown):
     return {a or b for a, b in MARKDOWN_IMAGE.findall(markdown)}
+
+
+class ReadmeVisuals(HTMLParser):
+    """Collect rendered images and Mermaid diagrams a reader can reach by scrolling the README."""
+    def __init__(self):
+        super().__init__()
+        self.expanded = []
+        self.images = set()
+        self.mermaid = 0
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "details":
+            # https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/organizing-information-with-collapsed-sections
+            self.expanded.append("open" in attrs)
+        elif all(self.expanded):
+            if tag == "img" and attrs.get("src"):
+                src = urlsplit(attrs["src"])
+                if not src.scheme and not src.netloc:
+                    self.images.add(unquote(src.path).removeprefix("./"))
+            elif tag == "code" and "language-mermaid" in attrs.get("class", "").split():
+                self.mermaid += 1
+
+    def handle_endtag(self, tag):
+        if tag == "details" and self.expanded:
+            self.expanded.pop()
+
+
+def readme_visuals(markdown):
+    # Rendering distinguishes an image from a link, comment or literal Markdown example.
+    # https://markdown-it-py.readthedocs.io/en/latest/using.html
+    view = ReadmeVisuals()
+    view.feed(MarkdownIt("commonmark", {"html": True}).enable("table").render(markdown))
+    view.close()
+    return view
+
+
+def check_readme_visuals(root):
+    folder = root / "docs/figures"
+    image_types = {".png", ".gif", ".svg", ".jpg", ".jpeg", ".webp", ".apng", ".avif"}
+    figures = sorted(p.relative_to(root).as_posix() for p in folder.iterdir() if p.suffix.lower() in image_types)
+    for name in ("README.template.md", "README.md"):
+        view = readme_visuals((root / name).read_text(encoding="utf-8"))
+        required(figures, view.images, f"Visible figures in {name}")
+        if not view.mermaid:
+            raise ValueError(f"{name} lost its visible architecture diagram")
+
+    frames = {}
+    for path in figures:
+        if path.lower().endswith(".gif"):
+            with Image.open(root / path) as gif:
+                if not gif.is_animated:
+                    raise ValueError(f"{path} lost its animation")
+                frames[path] = gif.n_frames
+    return {"readme_visible_figure_files": figures, "readme_animated_gif_frames": frames,
+            "readme_visible_mermaid_diagrams": view.mermaid}
 
 
 def check_records(before, after, path):
@@ -181,7 +241,8 @@ def check(baseline):
             "changed_existing_result_json_checked": result_json, "changed_existing_explorer_json_checked": explorer_json,
             "explorer_tables_checked_by_row_meaning": mapped_tables, "original_explorer_rows_verified": mapped_rows,
             "json_checked_per_record": True,
-            "changed_existing_tables": tables, "changed_existing_arrays": arrays, "existing_array_shapes": shapes}
+            "changed_existing_tables": tables, "changed_existing_arrays": arrays, "existing_array_shapes": shapes,
+            **check_readme_visuals(ROOT)}
 
 
 if __name__ == "__main__":
