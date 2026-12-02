@@ -129,6 +129,41 @@ def test_mirror_preserves_historical_git_bytes_and_normalizes_new_text():
     assert mirrored_text(legacy, None) == canonical
     assert mirrored_text(b"a\0\r\nb", None) == b"a\0\r\nb"
 
+def test_every_figure_and_animation_is_visible_in_both_readmes():
+    from runpy import run_path
+
+    check = run_path(str(config.ROOT / "scripts/check_content_preservation.py"))
+    check["check_readme_visuals"](config.ROOT)
+
+
+def test_readme_visibility_distinguishes_embeds_from_hidden_content():
+    from runpy import run_path
+
+    read = run_path(str(config.ROOT / "scripts/check_content_preservation.py"))["readme_visuals"]
+    document = """![Shown][figure]
+
+[figure]: ./shown.gif
+[Link only](link.gif)
+`![Example](literal.gif)`
+
+<details open><details><summary>Hidden</summary>
+
+![Collapsed](hidden.gif)
+
+</details><img src="open.png"></details>
+
+<!-- ![Comment](comment.gif) -->
+
+```mermaid
+flowchart LR
+  A --> B
+```
+"""
+    view = read(document)
+    assert view.images == {"shown.gif", "open.png"}
+    assert view.mermaid == 1
+
+
 def test_paper_keeps_worked_example_controls_and_projection_figures():
     paper = (config.ROOT / "paper/main.tex").read_text(encoding="utf-8")
     figures = set(re.findall(r"\\includegraphics(?:\[[^]]*\])?\{([^}]+)\}", paper))
