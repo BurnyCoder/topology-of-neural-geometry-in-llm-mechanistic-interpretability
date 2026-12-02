@@ -1,5 +1,7 @@
 # Progress
 
+**2 December 2026.** The README now shows all study figures inline, with the four animations together near the top. The preservation check verifies visibility in the rendered document and records the animation frame counts. [Animations](../README.md#animated-visualizations) · [Correction to the earlier check](reviews/2026-12-01-content-preservation.md#2-december-2026-correction-to-the-readme-visual-check)
+
 **1 December 2026, follow-up.** A second comparison recovered the equal-family and equal-cloud scores on the same high-margin examples, the outlier cutoff sensitivity, and the adjusted void and subsampling results. It also clarified the two-stage steering protocol and the measurements in the cited intervention study. The publication check now follows existing measurements within individual explorer and result records. [Findings and evidence](reviews/2026-12-01-content-preservation.md#second-pass-through-the-results-and-methods)
 
 **1 December 2026.** A comparison with the pre-audit publication identified missing material in the paper, experiment reports, dataset guide and literature reviews. The restored figures and explanations use the corrected November evidence. The explorer’s Method A button and the help links for four renamed result rows now point to their glossary entries. [Content review and reproduction command](reviews/2026-12-01-content-preservation.md) · [Results and schema comparison](../results/publication/content_preservation.json)
