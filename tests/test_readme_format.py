@@ -1,12 +1,12 @@
 """README format guards: the README is the rendered template, its sections follow the required order, and the
-generated example tables and overview figure follow their stated rules.
+generated example tables, overview figure and poster follow their stated rules.
 
 Global context: README.md is rendered from README.template.md by `run.py report` (report/build.py:render_templates
 fills the {{key}} numbers, then replace_block fills the <!-- BEGIN:x --> tables). A direct edit of README.md is
 lost at the next rebuild, so the first test fails until the template carries the same text. The section order
-follows the README part of the study's writing specification (summary, one-image overview, architecture, visuals,
-side-by-side scores, concrete inputs and outputs, layman and expert explanations, details, methodology, run
-matrix, usage, features, technologies, to-do).
+follows the README part of the study's writing specification (summary, one-image overview, poster, architecture,
+visuals, side-by-side scores, concrete inputs and outputs, layman and expert explanations, details, methodology,
+run matrix, usage, features, technologies, to-do).
 """
 import re
 
@@ -21,9 +21,9 @@ ROOT = config.ROOT
 BLOCK = re.compile(r"<!-- BEGIN:(\w+) -->.*?<!-- END:\1 -->", re.S)
 
 # Headings that must appear, in this order (other headings may sit between them).
-SECTIONS = ["The study in one image", "Architecture", "What we found, in plain words", "Animated visualizations",
-            "Side-by-side: method, baselines, controls and ablations", "Concrete inputs and outputs",
-            "In expert terms", "Findings in the measured projections", "Synthetic benchmark", "How the methods work",
+SECTIONS = ["The study in one image", "The study as a NeurIPS poster", "Architecture", "What we found, in plain words",
+            "Animated visualizations", "Side-by-side: method, baselines, controls and ablations",
+            "Concrete inputs and outputs", "In expert terms", "Findings in the measured projections", "Synthetic benchmark", "How the methods work",
             "Run matrix", "Reproduce the results", "What happens when you run it", "Features", "Technologies",
             "Repository layout and tools", "Evidence and remaining questions", "To do", "License"]
 # Labelled paragraphs of the summary above the first section, in this order.
@@ -85,24 +85,60 @@ def test_role_table_formats_the_shared_counts():
         assert cells == [f"{row[stage][0]}/{row[stage][1]}" for stage in verdicts.STAGES]
 
 
-def test_overview_figure_states_the_registered_verdicts(monkeypatch):
-    from neurotopo.report import examples, figures, numbers, verdicts
+def _drawn(monkeypatch, draw, name: str):
+    """Run a figure function with figures.save replaced, and return the figure it would have written."""
+    from neurotopo.report import figures
 
     drawn = {}
     monkeypatch.setattr(figures, "save", lambda fig, name, **kw: drawn.update({name: fig}))
-    figures.fig_overview()
-    fig = drawn["fig_overview"]
-    texts = " ".join(t.get_text() for t in fig.findobj(matplotlib.text.Text))
+    draw()
+    return drawn[name]
+
+
+def _texts(fig) -> str:
+    return " ".join(t.get_text() for t in fig.findobj(matplotlib.text.Text)).replace("\n", " ")
+
+
+def _states_the_registered_results(fig) -> None:
+    """The verdict words of the example clouds, the registered H1 counts, and the role-grid cells equal to the
+    README role table (verdicts.role_counts)."""
+    from neurotopo.report import examples, figures, numbers, verdicts
+
+    texts = _texts(fig)
     for d in figures.OVERVIEW_CLOUDS:
-        assert examples.headline(d)["verdict"].replace("\n", " ") in texts.replace("\n", " ")
+        assert examples.headline(d)["verdict"].replace("\n", " ") in texts
     nums = numbers.collect()
     assert f"{nums['exp3.H1A']}/3" in texts and f"{nums['exp3.H1B']}/3" in texts
-    grid = next(ax for ax in fig.axes if ax.images)              # panel (c), the only image panel
-    counts = verdicts.role_counts()                              # the same counts as the README role table
+    grid = next(ax for ax in fig.axes if ax.images)              # the role grid, the only image panel
+    counts = verdicts.role_counts()
     assert [t.get_text() for t in grid.texts] == [f"{row[s][0]}/{row[s][1]}" for _, row in counts.iterrows()
                                                   for s in verdicts.STAGES]
+
+
+def test_overview_figure_states_the_registered_verdicts(monkeypatch):
+    from neurotopo.report import figures
+
+    fig = _drawn(monkeypatch, figures.fig_overview, "fig_overview")
+    _states_the_registered_results(fig)
     width, height = fig.get_size_inches()
     assert width / height == pytest.approx(16 / 9, rel=0.01)    # the aspect ratio X shows uncropped
+    matplotlib.pyplot.close(fig)
+
+
+def test_poster_has_the_neurips_shape_and_states_the_registered_verdicts(monkeypatch):
+    from neurotopo.report import poster
+
+    fig = _drawn(monkeypatch, poster.fig_poster, "fig_poster")
+    _states_the_registered_results(fig)
+    texts = _texts(fig)
+    assert "??" not in texts and "{{" not in texts              # every {{key}} was filled from results/
+    assert "Libor “Burny” Burian" in texts and "Hypercurious Lab" in texts
+    width, height = fig.get_size_inches()
+    assert width / height == pytest.approx(140 / 90)            # NeurIPS 2026 main-conference poster, landscape
+    renderer = fig.canvas.get_renderer()
+    for t in fig.texts:                                          # no text block runs off the canvas
+        box = t.get_window_extent(renderer)
+        assert box.x0 >= 0 and box.y0 >= 0 and box.x1 <= fig.bbox.width and box.y1 <= fig.bbox.height
     matplotlib.pyplot.close(fig)
 
 
