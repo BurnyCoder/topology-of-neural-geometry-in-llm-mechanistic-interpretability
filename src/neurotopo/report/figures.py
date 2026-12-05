@@ -67,79 +67,106 @@ OVERVIEW_NAMES = {"R2_grokking_WE": "residues", "R7_llama_colors": "hues", "R5b_
                   "R5c_llama_days_time": "days with times", "R5a_llama_weekdays": "weekdays"}
 
 
-def fig_overview() -> None:
-    """One-image summary. Under the title, the analysis flow (OVERVIEW_FLOW). (a, b) Two clouds in their top three PCs, coloured by position in the semantic cycle and
-    titled with their figure verdicts. (c) Share of datasets per role group meeting each registered stage
-    (report/verdicts.role_counts, the README role table). (d) Equal-family catalog accuracy with 95% CIs on the
-    synthetic benchmark (Exp1). Footer: the registered H1 outcome and the figure verdicts, read from results/."""
-    import textwrap
+OVERVIEW_TITLES = {"R2_grokking_WE": "Residues mod 113 (toy network)", "R5a_llama_weekdays": "Weekdays (Llama-3.1-8B)"}
+BENCHMARK_LABELS = {"P": "P persistence\n(main method)", "S": "S Rips\n(ablation)", "Ba": "Ba tuned\nthreshold",
+                    "Bb": "Bb fitted\nfamily", "Bc": "Bc majority\n(control)"}
+
+
+def flow_row(fig, y: float, k: float = 1) -> None:
+    """OVERVIEW_FLOW as framed steps joined by arrows, centred on the figure at height y (figure fraction); k scales
+    the fonts and spacing. HPacker lays the pieces out side by side and AnchoredOffsetbox centres the row, so no
+    widths are hand-set. https://matplotlib.org/stable/api/offsetbox_api.html"""
     from matplotlib.offsetbox import AnchoredOffsetbox, HPacker, PaddedBox, TextArea
+    step = lambda s, frame: (PaddedBox(TextArea(s, textprops={"fontsize": 8.5 * k}), pad=3 * k, draw_frame=True,
+                                       patch_attrs={"facecolor": "#eef3f7", "edgecolor": "#30638e"})
+                             if frame else TextArea(s, textprops={"fontsize": 10 * k, "color": "#555555"}))
+    row = HPacker(children=[step(s, s not in OVERVIEW_JOINS) for s in OVERVIEW_FLOW], sep=5 * k, align="center")
+    fig.add_artist(AnchoredOffsetbox("center", child=row, frameon=False, bbox_to_anchor=(0.5, y),
+                                     bbox_transform=fig.transFigure))
+
+
+def cloud_panel(ax, d: str, title: str, k: float = 1) -> None:
+    """One cloud in its top three PCs on a 3D axes, coloured by position in the semantic cycle and titled with
+    `title` and its figure verdict (report/examples.headline, word for word, in the verdict's colour)."""
     from neurotopo.experiments import realdata
-    from neurotopo.report import numbers, verdicts
     from neurotopo.report.examples import concept_positions, headline
+    c = realdata.cloud(d)
+    ax.scatter(*c["y"].T, c=concept_positions(d, c["labels"]), cmap="twilight", s=9 * k * k, depthshade=False)
+    ax.set_xticks([]), ax.set_yticks([]), ax.set_zticks([])
+    ax.set_xlabel("PC1", fontsize=7 * k, labelpad=-12 * k), ax.set_ylabel("PC2", fontsize=7 * k, labelpad=-12 * k)
+    ax.set_zlabel("PC3", fontsize=7 * k, labelpad=-12 * k)
+    # zoom > 1 enlarges the drawn box inside its axes (Axes3D.set_box_aspect).
+    # https://matplotlib.org/stable/api/_as_gen/mpl_toolkits.mplot3d.axes3d.Axes3D.set_box_aspect.html
+    ax.set_box_aspect(None, zoom=1.1)
+    h = headline(d)
+    ax.text2D(0.5, 1.08, f"{title}\n{h['verdict']}", transform=ax.transAxes, ha="center", va="bottom",
+              fontsize=9 * k, color=h["colour"])
+
+
+def role_grid(ax, k: float = 1) -> None:
+    """Share of datasets per role group meeting each registered stage, with k/n in each cell
+    (report/verdicts.role_counts, the counts of the README role table)."""
+    import textwrap
+    from neurotopo.report import verdicts
+    counts = verdicts.role_counts()
+    frac = np.array([[k_ / n for k_, n in row[list(verdicts.STAGES)]] for _, row in counts.iterrows()])
+    ax.imshow(frac, cmap="Blues", vmin=0, vmax=1.6, aspect="auto")          # vmax > 1 keeps text legible on 1.0
+    for (i, j), _ in np.ndenumerate(frac):
+        k_, n = counts.iloc[i][list(verdicts.STAGES)[j]]
+        ax.text(j, i, f"{k_}/{n}", ha="center", va="center", fontsize=8.5 * k)
+    ax.xaxis.tick_top()
+    ax.set_xticks(range(len(OVERVIEW_STAGES)))
+    ax.set_xticklabels(OVERVIEW_STAGES, fontsize=7 * k)
+    ax.set_yticks(range(len(counts)))
+    ax.set_yticklabels([textwrap.fill(r.replace("negative control: ", "control: "), 24) for r in counts["role"]],
+                       fontsize=7 * k)
+    ax.tick_params(length=0)
+
+
+def benchmark_bars(ax, k: float = 1) -> None:
+    """Equal-family catalog accuracy with 95% CIs per synthetic-benchmark estimator (Exp1, results/exp1)."""
+    s = read_json(config.path("results") / "exp1" / "summary.json")
+    est = [e for e in ordered_estimators(s["table"]) if "subset" not in e]
+    acc = np.array([s["table"][e]["macro_exact"] for e in est])
+    ci = np.array([s["table"][e]["ci"] for e in est])
+    ax.barh(range(len(est)), acc, xerr=[acc - ci[:, 0], ci[:, 1] - acc], capsize=3 * k,
+            color=["#30638e" if e.startswith(("P", "S")) else "#bbbbbb" for e in est])
+    for i, a in enumerate(acc):
+        ax.text(0.02, i, f"{a:.3f}", va="center", fontsize=8 * k,
+                color="white" if est[i].startswith(("P", "S")) else "k")
+    ax.set_yticks(range(len(est)))
+    ax.set_yticklabels([BENCHMARK_LABELS.get(e.split("_")[0], e) for e in est], fontsize=7 * k)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 1)
+    ax.set_xlabel("equal-family catalog accuracy (95% CI)", fontsize=7.5 * k)
+    ax.tick_params(labelsize=7 * k)
+
+
+def fig_overview() -> None:
+    """One-image summary. Under the title, the analysis flow (OVERVIEW_FLOW). (a, b) Two clouds in their top three
+    PCs, coloured by position in the semantic cycle and titled with their figure verdicts. (c) Share of datasets
+    per role group meeting each registered stage (report/verdicts.role_counts, the README role table).
+    (d) Equal-family catalog accuracy with 95% CIs on the synthetic benchmark (Exp1). Footer: the registered H1
+    outcome and the figure verdicts, read from results/."""
+    import textwrap
+    from neurotopo.report import numbers
+    from neurotopo.report.examples import headline
     nums = numbers.collect()
     fig = plt.figure(figsize=(12, 6.75))
     fig.text(0.5, 0.965, "Do cyclic concepts in neural networks go around a hole?", ha="center", fontsize=16,
              weight="bold")
     fig.text(0.5, 0.925, f"Topology of {nums['sci.n_real']} point clouds from language models, toy networks and "
              "controls, in their top three PCs.", ha="center", va="top", fontsize=9.5, color="#333333")
-    # The analysis flow as framed steps joined by arrows. HPacker lays the pieces out side by side and
-    # AnchoredOffsetbox centres the row on the figure, so no widths are hand-set.
-    # https://matplotlib.org/stable/api/offsetbox_api.html
-    step = lambda s, frame: (PaddedBox(TextArea(s, textprops={"fontsize": 8.5}), pad=3, draw_frame=True,
-                                       patch_attrs={"facecolor": "#eef3f7", "edgecolor": "#30638e"})
-                             if frame else TextArea(s, textprops={"fontsize": 10, "color": "#555555"}))
-    row = HPacker(children=[step(s, s not in OVERVIEW_JOINS) for s in OVERVIEW_FLOW], sep=5, align="center")
-    fig.add_artist(AnchoredOffsetbox("center", child=row, frameon=False, bbox_to_anchor=(0.5, 0.872),
-                                     bbox_transform=fig.transFigure))
+    flow_row(fig, 0.872)
     # Fixed panel boxes [left, bottom, width, height] in figure fractions leave room for (c)'s and (d)'s row labels.
     gs = fig.add_gridspec(1, 2, left=0.035, right=0.40, top=0.76, bottom=0.30, wspace=0.2)
-    names = {"R2_grokking_WE": "Residues mod 113 (toy network)", "R5a_llama_weekdays": "Weekdays (Llama-3.1-8B)"}
     for j, d in enumerate(OVERVIEW_CLOUDS):
-        c = realdata.cloud(d)
-        ax = fig.add_subplot(gs[0, j], projection="3d")
-        ax.scatter(*c["y"].T, c=concept_positions(d, c["labels"]), cmap="twilight", s=9, depthshade=False)
-        ax.set_xticks([]), ax.set_yticks([]), ax.set_zticks([])
-        ax.set_xlabel("PC1", fontsize=7, labelpad=-12), ax.set_ylabel("PC2", fontsize=7, labelpad=-12)
-        ax.set_zlabel("PC3", fontsize=7, labelpad=-12)
-        # zoom > 1 enlarges the drawn box inside its axes (Axes3D.set_box_aspect).
-        # https://matplotlib.org/stable/api/_as_gen/mpl_toolkits.mplot3d.axes3d.Axes3D.set_box_aspect.html
-        ax.set_box_aspect(None, zoom=1.1)
-        h = headline(d)
-        ax.text2D(0.5, 1.08, f"({'ab'[j]}) {names[d]}\n{h['verdict']}", transform=ax.transAxes, ha="center",
-                  va="bottom", fontsize=9, color=h["colour"])
-    counts = verdicts.role_counts()
-    frac = np.array([[k / n for k, n in row[list(verdicts.STAGES)]] for _, row in counts.iterrows()])
+        cloud_panel(fig.add_subplot(gs[0, j], projection="3d"), d, f"({'ab'[j]}) {OVERVIEW_TITLES[d]}")
     ax = fig.add_axes([0.525, 0.30, 0.205, 0.46])
-    ax.imshow(frac, cmap="Blues", vmin=0, vmax=1.6, aspect="auto")          # vmax > 1 keeps text legible on 1.0
-    for (i, j), _ in np.ndenumerate(frac):
-        k, n = counts.iloc[i][list(verdicts.STAGES)[j]]
-        ax.text(j, i, f"{k}/{n}", ha="center", va="center", fontsize=8.5)
-    ax.xaxis.tick_top()
-    ax.set_xticks(range(len(OVERVIEW_STAGES)))
-    ax.set_xticklabels(OVERVIEW_STAGES, fontsize=7)
-    ax.set_yticks(range(len(counts)))
-    ax.set_yticklabels([textwrap.fill(r.replace("negative control: ", "control: "), 24) for r in counts["role"]],
-                       fontsize=7)
-    ax.tick_params(length=0)
+    role_grid(ax)
     ax.set_xlabel("(c) Datasets meeting each stage\n(tests: higher is support; controls: lower is better)", fontsize=9)
-    s = read_json(config.path("results") / "exp1" / "summary.json")
-    est = [k for k in ordered_estimators(s["table"]) if "subset" not in k]
-    acc = np.array([s["table"][k]["macro_exact"] for k in est])
-    ci = np.array([s["table"][k]["ci"] for k in est])
-    labels = {"P": "P persistence\n(main method)", "S": "S Rips\n(ablation)", "Ba": "Ba tuned\nthreshold",
-              "Bb": "Bb fitted\nfamily", "Bc": "Bc majority\n(control)"}
     ax = fig.add_axes([0.83, 0.30, 0.155, 0.46])
-    ax.barh(range(len(est)), acc, xerr=[acc - ci[:, 0], ci[:, 1] - acc], capsize=3,
-            color=["#30638e" if k.startswith(("P", "S")) else "#bbbbbb" for k in est])
-    for i, a in enumerate(acc):
-        ax.text(0.02, i, f"{a:.3f}", va="center", fontsize=8, color="white" if est[i].startswith(("P", "S")) else "k")
-    ax.set_yticks(range(len(est)))
-    ax.set_yticklabels([labels.get(k.split("_")[0], k) for k in est], fontsize=7)
-    ax.invert_yaxis()
-    ax.set_xlim(0, 1)
-    ax.set_xlabel("equal-family catalog accuracy (95% CI)", fontsize=7.5)
-    ax.tick_params(labelsize=7)
+    benchmark_bars(ax)
     ax.set_title(f"(d) Synthetic benchmark\n{nums['exp0.test_clouds']} clouds, known topology", fontsize=9)
     lines = [f"Registered test (H1, three primary cyclic datasets): {nums['exp3.H1A']}/3 pass by fitted shape (A) and "
              f"{nums['exp3.H1B']}/3 by persistent homology (B). Residues and hues align and wind once in 3D, "
@@ -154,15 +181,19 @@ def fig_overview() -> None:
     save(fig, "fig_overview", tight=False)
 
 
-def fig_pipeline() -> None:
-    """Pipeline / architecture diagram of the two methods and the steering test (fixed-size boxes, straight arrows)."""
+def pipeline(ax, k: float = 1) -> None:
+    """Pipeline / architecture diagram of the two methods and the steering test on `ax` (fixed-size boxes, straight
+    arrows); k scales the fonts. The cloud counts come from results/ through report/numbers."""
     from matplotlib.patches import FancyBboxPatch
-    fig, ax = plt.subplots(figsize=(13, 4.4))
+    from neurotopo.report import numbers
+    nums = numbers.collect()
     ax.axis("off")
     w, h = 0.2, 0.22
     boxes = {
-        "src": (0.0, 0.62, "shape-fitting repo (submodule)\n44 clouds: top-3 PCA points,\nlabels, fitted shapes", "#e0ecf4"),
-        "hf": (0.0, 0.12, "Hugging Face inputs\nraw activations, 39k synthetic\nclouds + exact GT params", "#e0ecf4"),
+        "src": (0.0, 0.62, f"shape-fitting repo (submodule)\n{nums['sci.n_real']} clouds: top-3 PCA points,\n"
+                "labels, fitted shapes", "#e0ecf4"),
+        "hf": (0.0, 0.12, f"Hugging Face inputs\nraw activations, {round(nums['exp0.test_clouds'] / 1000)}k synthetic\n"
+               "clouds + exact GT params", "#e0ecf4"),
         "A": (0.26, 0.62, "Method A: catalog topology\nof the reported fit\n(b0,b1,b2), chi, genus, rho_A", "#f4f1de"),
         "B": (0.26, 0.12, "Method B: alpha persistent\nhomology + design-matched\nMonte Carlo null", "#f4f1de"),
         "tA": (0.52, 0.62, "hole coordinate theta_A\n(parameter on the fit)", "#f4f1de"),
@@ -170,18 +201,24 @@ def fig_pipeline() -> None:
         "T": (0.78, 0.62, "travel around the hole:\nalignment R, permutation p,\nwinding = +-1", "#e8f5e9"),
         "S": (0.78, 0.12, "steering around the loop\n(postponed):\nconcept goes round once?", "#e8f5e9"),
     }
-    for k, (x, y, t, c) in boxes.items():
+    for _, (x, y, t, c) in boxes.items():
         ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.01", fc=c, ec="#555"))
-        ax.text(x + w / 2, y + h / 2, t, fontsize=8.5, ha="center", va="center")
+        ax.text(x + w / 2, y + h / 2, t, fontsize=8.5 * k, ha="center", va="center")
     def arrow(a, b):
         xa, ya = boxes[a][0] + w, boxes[a][1] + h / 2
         xb, yb = boxes[b][0], boxes[b][1] + h / 2
-        ax.annotate("", xy=(xb, yb), xytext=(xa, ya), arrowprops=dict(arrowstyle="->", color="#444", lw=1))
+        ax.annotate("", xy=(xb, yb), xytext=(xa, ya), arrowprops=dict(arrowstyle="->", color="#444", lw=k))
     for a, b in [("src", "A"), ("src", "B"), ("hf", "B"), ("hf", "A"), ("A", "tA"), ("B", "tB"), ("tA", "T"),
                  ("tB", "T"), ("tB", "S"), ("tA", "S")]:
         arrow(a, b)
     ax.set_xlim(-0.01, 1.0)
     ax.set_ylim(0.05, 0.9)
+
+
+def fig_pipeline() -> None:
+    """The pipeline diagram as its own README/paper figure."""
+    fig, ax = plt.subplots(figsize=(13, 4.4))
+    pipeline(ax)
     save(fig, "fig_pipeline")
 
 
