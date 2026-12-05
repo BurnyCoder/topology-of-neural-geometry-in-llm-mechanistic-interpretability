@@ -66,3 +66,32 @@ def method_b10(d: str) -> bool:
 def posthoc(d: str) -> bool:
     """Goes around once in 3D with DREiMac standard_range=False (post hoc, deviation D5)."""
     return _around(d, _data()["ph"].get(d, {}).get("3d", {}).get("records", []))
+
+
+# The README role table's columns, in order: each stage's name and the per-dataset verdict that counts for it.
+STAGES = {"loop in top-3 PCs (MC null, p < 0.05)": loop,
+          "A: resolvable fitted hole, goes around": method_a,
+          "B: loop, goes around (θ_B, 3D)": method_b,
+          "B + top-10 check (full H1-B rule)": method_b10,
+          "goes around once, post hoc (3D)": posthoc}
+
+
+def role_groups() -> list[tuple[str, list[str]]]:
+    """Real data by role: test sets (cyclic concepts) vs negative controls (ordinal concepts, random-init networks,
+    random processes), with the registered group memberships from configs/base.yaml."""
+    groups = config.load()["groups"]
+    c1 = sorted(d for d in _data()["inv"].index if d.startswith("C1_"))
+    return [("test: cyclic, primary (H1)", groups["cyclic_primary"]),
+            ("test: cyclic, secondary (H3)", groups["cyclic_secondary"]),
+            ("test: cyclic, exploratory", ["R7_llama_colors"]),
+            ("negative control: ordinal concepts (H2)", groups["ordinal"]),
+            ("control: random-init networks (H2)", groups["init_controls"]),
+            ("control: random walks / Gaussian processes (H2)", c1)]
+
+
+def role_counts() -> pd.DataFrame:
+    """Per role group: its datasets and, per stage, (datasets meeting it, datasets in the group). Shared by the
+    README role table (report/build.py) and the overview figure (report/figures.py), so both show the same counts."""
+    return pd.DataFrame([{"role": role, "ids": ids, **{s: (sum(bool(f(d)) for d in ids), len(ids))
+                                                        for s, f in STAGES.items()}}
+                         for role, ids in role_groups()])
