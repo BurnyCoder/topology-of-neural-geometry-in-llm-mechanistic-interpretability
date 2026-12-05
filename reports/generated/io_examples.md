@@ -1,0 +1,9 @@
+| dataset | one input (one point) | cyclic hypothesis predicts | A: fitted family, Betti | B: 3D loop p | B: 3D alignment R, winding | 3D summary (figure verdict) | full registered rule (H1-B) |
+|---|---|---|---|---|---|---|---|
+| weekdays | “Let's do some days of the week math. One day from Monday is” → meta-llama/Llama-3.1-8B, layer 5, hidden state at the day token | a loop the labels wind around once | helix, (1, 0, 0) | 0.094 | no coordinate | 3D loop test below threshold | not met |
+| months | “Let's do some calendar math. One month from January is” → meta-llama/Llama-3.1-8B, layer 5, hidden state at the month token | a loop the labels wind around once | helix, (1, 0, 0) | 0.002 | no coordinate | 3D loop; alignment only post hoc | not met |
+| grokking_WE | W_E[0:113] after training; 1-layer transformer trained on (a+b) mod 113 (Nanda et al. 2023 hyperparameters) | a loop the labels wind around once | helix, (1, 0, 0) | 0.001 | 0.97, -1 | 3D alignment and winding | not met |
+| days_time | “It's 1:00 AM on Monday” → meta-llama/Llama-3.1-8B, layer 19, last token | a loop the labels wind around once | ringing, (1, 0, 0) | 0.013 | no coordinate | 3D loop within one cluster | not met |
+| colors | “The hex code #592626 is for the color” → meta-llama/Llama-3.1-8B, layer 19, last token | a loop the labels wind around once | cone, (1, 1, 0) | 0.001 | 0.95, -1 | 3D hue alignment also in RGB | not met |
+| years | “The date is year 1801” → meta-llama/Llama-3.1-8B, layer 19, last token | no loop the labels wind around (control) | cone, (1, 1, 0) | 0.775 | no coordinate | 3D loop test below threshold | not met |
+| gpt2_wpos | gpt2 (small) wpe.weight rows 1..1023; gpt2 | no loop the labels wind around (control) | sphere, (1, 0, 1) | 1.000 | no coordinate | 3D loop test below threshold | not met |
