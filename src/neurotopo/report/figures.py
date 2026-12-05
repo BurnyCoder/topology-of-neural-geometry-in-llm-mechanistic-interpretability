@@ -46,10 +46,99 @@ def short(d: str) -> str:
             .replace("R8a_", "").replace("R8b_", "").replace("R9_", "").replace("R3_", ""))
 
 
-def save(fig, name: str) -> None:
+def save(fig, name: str, tight: bool = True) -> None:
+    """Write docs/figures/<name>.png. tight=False keeps the canvas size (fixed aspect ratio, e.g. for social posts)."""
     p = config.path("figures") / f"{name}.png"
-    fig.savefig(p, dpi=150, bbox_inches="tight")
+    fig.savefig(p, dpi=150, bbox_inches="tight" if tight else None)
     plt.close(fig)
+
+
+# The whole study in one 16:9 image (README top, shareable on X): two example clouds, the registered results per
+# role group, the synthetic benchmark and the main conclusions. Residues are the strongest 3D result, weekdays the
+# motivating example; both titles use report/examples.headline word for word.
+OVERVIEW_CLOUDS = ("R2_grokking_WE", "R5a_llama_weekdays")
+OVERVIEW_STAGES = ["3D\nloop", "A: hole,\naround", "B: loop,\naround", "full\nH1-B", "post hoc:\naround"]   # verdicts.STAGES
+OVERVIEW_NAMES = {"R2_grokking_WE": "residues", "R7_llama_colors": "hues", "R5b_llama_months": "months",
+                  "R5c_llama_days_time": "days with times", "R5a_llama_weekdays": "weekdays"}
+
+
+def fig_overview() -> None:
+    """One-image summary. (a, b) Two clouds in their top three PCs, coloured by position in the semantic cycle and
+    titled with their figure verdicts. (c) Share of datasets per role group meeting each registered stage
+    (report/verdicts.role_counts, the README role table). (d) Equal-family catalog accuracy with 95% CIs on the
+    synthetic benchmark (Exp1). Footer: the registered H1 outcome and the figure verdicts, read from results/."""
+    import textwrap
+    from neurotopo.experiments import realdata
+    from neurotopo.report import numbers, verdicts
+    from neurotopo.report.examples import concept_positions, headline
+    nums = numbers.collect()
+    fig = plt.figure(figsize=(12, 6.75))
+    fig.text(0.5, 0.965, "Do cyclic concepts in neural networks go around a hole?", ha="center", fontsize=16,
+             weight="bold")
+    fig.text(0.5, 0.925, f"Topology of {nums['sci.n_real']} point clouds from language models, toy networks and "
+             "controls, in their top three PCs.\nA: exact topology of a fitted shape.  B: persistent homology against "
+             "design-matched nulls.  Then: do the labels wind once around the hole?", ha="center", va="top",
+             fontsize=9.5, color="#333333", linespacing=1.4)
+    # Fixed panel boxes [left, bottom, width, height] in figure fractions leave room for (c)'s and (d)'s row labels.
+    gs = fig.add_gridspec(1, 2, left=0.035, right=0.39, top=0.76, bottom=0.30, wspace=0.12)
+    names = {"R2_grokking_WE": "Residues mod 113 (toy network)", "R5a_llama_weekdays": "Weekdays (Llama-3.1-8B)"}
+    for j, d in enumerate(OVERVIEW_CLOUDS):
+        c = realdata.cloud(d)
+        ax = fig.add_subplot(gs[0, j], projection="3d")
+        ax.scatter(*c["y"].T, c=concept_positions(d, c["labels"]), cmap="twilight", s=9, depthshade=False)
+        ax.set_xticks([]), ax.set_yticks([]), ax.set_zticks([])
+        ax.set_xlabel("PC1", fontsize=7, labelpad=-12), ax.set_ylabel("PC2", fontsize=7, labelpad=-12)
+        ax.set_zlabel("PC3", fontsize=7, labelpad=-12)
+        # zoom > 1 enlarges the drawn box inside its axes (Axes3D.set_box_aspect).
+        # https://matplotlib.org/stable/api/_as_gen/mpl_toolkits.mplot3d.axes3d.Axes3D.set_box_aspect.html
+        ax.set_box_aspect(None, zoom=1.1)
+        h = headline(d)
+        ax.text2D(0.5, 1.08, f"({'ab'[j]}) {names[d]}\n{h['verdict']}", transform=ax.transAxes, ha="center",
+                  va="bottom", fontsize=9, color=h["colour"])
+    counts = verdicts.role_counts()
+    frac = np.array([[k / n for k, n in row[list(verdicts.STAGES)]] for _, row in counts.iterrows()])
+    ax = fig.add_axes([0.525, 0.30, 0.205, 0.46])
+    ax.imshow(frac, cmap="Blues", vmin=0, vmax=1.6, aspect="auto")          # vmax > 1 keeps text legible on 1.0
+    for (i, j), _ in np.ndenumerate(frac):
+        k, n = counts.iloc[i][list(verdicts.STAGES)[j]]
+        ax.text(j, i, f"{k}/{n}", ha="center", va="center", fontsize=8.5)
+    ax.xaxis.tick_top()
+    ax.set_xticks(range(len(OVERVIEW_STAGES)))
+    ax.set_xticklabels(OVERVIEW_STAGES, fontsize=7)
+    ax.set_yticks(range(len(counts)))
+    ax.set_yticklabels([textwrap.fill(r.replace("negative control: ", "control: "), 24) for r in counts["role"]],
+                       fontsize=7)
+    ax.tick_params(length=0)
+    ax.set_xlabel("(c) Datasets meeting each stage\n(tests: higher is support; controls: lower is better)", fontsize=9)
+    s = read_json(config.path("results") / "exp1" / "summary.json")
+    est = [k for k in ordered_estimators(s["table"]) if "subset" not in k]
+    acc = np.array([s["table"][k]["macro_exact"] for k in est])
+    ci = np.array([s["table"][k]["ci"] for k in est])
+    labels = {"P": "P persistence\n(main method)", "S": "S Rips\n(ablation)", "Ba": "Ba tuned\nthreshold",
+              "Bb": "Bb fitted\nfamily", "Bc": "Bc majority\n(control)"}
+    ax = fig.add_axes([0.83, 0.30, 0.155, 0.46])
+    ax.barh(range(len(est)), acc, xerr=[acc - ci[:, 0], ci[:, 1] - acc], capsize=3,
+            color=["#30638e" if k.startswith(("P", "S")) else "#bbbbbb" for k in est])
+    for i, a in enumerate(acc):
+        ax.text(0.02, i, f"{a:.3f}", va="center", fontsize=8, color="white" if est[i].startswith(("P", "S")) else "k")
+    ax.set_yticks(range(len(est)))
+    ax.set_yticklabels([labels.get(k.split("_")[0], k) for k in est], fontsize=7)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 1)
+    ax.set_xlabel("equal-family catalog accuracy (95% CI)", fontsize=7.5)
+    ax.tick_params(labelsize=7)
+    ax.set_title(f"(d) Synthetic benchmark\n{nums['exp0.test_clouds']} clouds, known topology", fontsize=9)
+    lines = [f"Registered test (H1, three primary cyclic datasets): {nums['exp3.H1A']}/3 pass by fitted shape (A) and "
+             f"{nums['exp3.H1B']}/3 by persistent homology (B). Residues and hues align and wind once in 3D, "
+             "then lack the required ten-PC coordinate.",
+             "Figure verdicts in 3D: " + "; ".join(f"{name}: {headline(d)['verdict']}".replace("\n", " ")
+                                                    for d, name in OVERVIEW_NAMES.items()) + ".",
+             f"Synthetic benchmark: persistence P {nums['exp1.P.acc']:.3f} is below the tuned threshold Ba "
+             f"{nums['exp1.Ba.acc']:.3f} and the fitted-family baseline Bb {nums['exp1.Bb.acc']:.3f}; on arcs and caps "
+             "the ranking depends on how closure is defined.",
+             "Steering along the measured loops (H6) is untested. Post hoc analyses and the full evidence: README and paper."]
+    fig.text(0.02, 0.20, "\n".join(textwrap.fill(t, 165) for t in lines), fontsize=8.6, va="top", linespacing=1.5)
+    save(fig, "fig_overview", tight=False)
 
 
 def fig_pipeline() -> None:

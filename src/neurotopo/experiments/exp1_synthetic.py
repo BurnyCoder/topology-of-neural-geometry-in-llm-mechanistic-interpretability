@@ -119,16 +119,23 @@ def run() -> None:
     score_table(df, t, sset, sub, out)
 
 
+def archived_rows() -> tuple[pd.DataFrame, dict]:
+    """The deposited per-cloud rows (with each cloud's top persistence ratios) and the validation-tuned settings,
+    i.e. everything `predictions` needs. Shared by `rescore` and the README's synthetic examples (report/build.py)."""
+    res = config.path("results")
+    df = pd.read_csv(res / "exp1" / "per_cloud.csv.gz", low_memory=False)
+    with np.load(res / "exp1" / "pi_top.npz") as pi:            # row i of each array belongs to row i of df
+        df["pi1_top"], df["pi2_top"] = list(pi["pi1"]), list(pi["pi2"])
+    t = read_json(res / "power/val_tuning.json")
+    val = pd.read_json(res / "power/val_summaries.json.gz")
+    t["majority"] = list(map(int, val.loc[val["resolvable"], ["b0","b1","b2"]].value_counts().idxmax()))
+    return df, t
+
+
 def rescore() -> None:
     """Replay the published scoring analysis using the deposited row-level predictions."""
-    out = out_dir("exp1")
-    df = pd.read_csv(out / "per_cloud.csv.gz", low_memory=False)
-    with np.load(out / "pi_top.npz") as pi:
-        df["pi1_top"], df["pi2_top"] = list(pi["pi1"]), list(pi["pi2"])
-    t = read_json(config.path("results") / "power/val_tuning.json")
-    val = pd.read_json(config.path("results") / "power/val_summaries.json.gz")
-    t["majority"] = list(map(int, val.loc[val["resolvable"], ["b0","b1","b2"]].value_counts().idxmax()))
-    score_table(df, t, synthetic.load("test"), np.flatnonzero(synthetic.baseline_subset(df)), out)
+    df, t = archived_rows()
+    score_table(df, t, synthetic.load("test"), np.flatnonzero(synthetic.baseline_subset(df)), out_dir("exp1"))
 
 
 def score_table(df, t, sset, sub, out):

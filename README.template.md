@@ -2,7 +2,11 @@
 
 <a id="at-a-glance"></a>
 
+Research in mechanistic interpretability is finding that all sorts of concepts in LLMs are internally in activations represented as various shapes, such as days in a week being represented by a circle, as seen in [Goodfire’s neural geometry work](https://www.goodfire.com/research/neural-geometry). Here we count holes in those shapes using topology of top-3-PCA neural activation clouds: exact Betti numbers of fitted shapes, persistent homology, and a test of whether cyclic concepts travel around a hole.
+
 **What it is.** A topological analysis of point clouds from the sibling **shape-fitting** project, whose fitter chooses among {{exp0.test_families}} geometric shape families. Its main view of each cloud is the **top three principal components (PCs)**, the directions that capture the most variation in the points. For weekdays, one point is Llama-3.1-8B’s residual stream at the weekday token in one prompt. “Two days from Monday” and “five days from Monday” give separate points with the same Monday label. Other clouds contain weights, such as one embedding per residue in a modular-addition network. The {{sci.n_real}} datasets include model observations, toy networks and controls. [Sibling shape-fitting project](https://github.com/BurnyCoder/shape-fitting-in-neural-geometry-in-llm-mechanistic-interpretability) · [Pinned calendar extraction](https://github.com/BurnyCoder/shape-fitting-in-neural-geometry-in-llm-mechanistic-interpretability/blob/4c5f3b665381380c81af22827bb3959032dac417/src/neurogeom/realdata/llm_sets.py#L110-L132) · [Dataset inventory](results/science/dataset_assessment.csv)
+
+**How it works.** Two instruments read the same projected points. **Method A** takes the shape family and parameters the source fitter chose and reads off their exact Betti numbers: connected components, independent loops and enclosed voids. **Method B** measures persistent homology of the points with a [GUDHI](https://gudhi.inria.fr/) alpha complex and compares the most persistent loop with simulated clouds that share the sampling design. A circular coordinate from [DREiMac](https://dreimac.scikit-tda.org/) then tests whether the semantic order, such as Monday → Tuesday → … → Sunday, follows the angle around the hole and winds around it exactly once. A benchmark of {{exp0.test_clouds}} synthetic clouds with known topology scores the instruments against baselines and controls. [Methods in detail](#methodology) · [Architecture](#architecture-graph)
 
 **Motivation.** Interpretability researchers have found shapes in several kinds of neural representation.
 
@@ -12,12 +16,52 @@
 
 **The question here.** Is there a hole you can travel around in the measured point cloud, and does following the semantic cycle go around that hole exactly once? We compare the source’s fitted shape with a direct measurement on the same points. A path that meets both geometric and semantic criteria is a candidate for an intervention. Whether moving along it changes this model’s answers in order is the amended primary hypothesis, H6. Both its simulated and model-intervention stages remain **untested**. [Study contribution and related work](reports/state-of-the-art-review.md) · [Registration and amendments](reports/preregistration.md) · [Steering design](reports/exp6_steering.md)
 
-**What we found.** The full registered observational test passes for **{{exp3.H1A}} of three primary datasets by fitted shape and {{exp3.H1B}} by persistent homology**. Weekdays, months and modular residues fail at different steps. Residues align and wind once in three dimensions, then lose the required coordinate in ten PCs. [Paper](paper/main.pdf) · [Condition-by-condition results](results/science/decisions.csv)
+**What works and what doesn't.** All real-data results are observational: they describe geometry and label order, not causal use by the model.
+
+- *Negative, registered.* The full registered observational test passes for **{{exp3.H1A}} of three primary datasets by fitted shape and {{exp3.H1B}} by persistent homology**. Weekdays, months and modular residues fail at different steps. Residues align and wind once in three dimensions, then lose the required coordinate in ten PCs. [Paper](paper/main.pdf) · [Condition-by-condition results](results/science/decisions.csv)
+- *Negative.* The weekday loop test gives p = {{exp2.weekdays.p_top_loop}}. For days with times, the loop that passes fills within a single day’s prompts. Months align and wind once only after relaxing the coordinate setting post hoc. The registered criteria for telling cyclic from ordinal concepts reach balanced accuracy {{exp3.H4.conj_B:2}}. [Findings by dataset](#findings-in-the-measured-projections)
+- *Positive, in 3D.* Residues mod 113 align with the registered 3D coordinate (R = {{exp3.grok.thetaB.R:3}}) and wind once; hues do too (R = {{exp3.colors.thetaB.R:3}}), but the prompt colours’ own RGB triples give a hue-aligned loop as well (p = {{audit.rgb.p}}). No ordinal concept, random-initialization network or random process passes the registered rule. Only {{exp2.n_void_q05}} toy networks of superposition have a void that passes the Benjamini–Hochberg adjustment. [Results by role](#side-by-side-method-baselines-controls-and-ablations)
+- *Mixed, on synthetic clouds.* Persistence (P, {{exp1.P.acc:3}}) beats the majority-vector control (Bc, {{exp1.Bc.acc:3}}) but trails a validation-tuned threshold (Ba, {{exp1.Ba.acc:3}}) and the fitted-family baseline (Bb, {{exp1.Bb.acc:3}}) in equal-family accuracy. [Benchmark](#synthetic-benchmark)
 
 **26 November 2026 scientific audit.** Including connected components gives full-vector agreement on **{{sci.h4_full}}/{{sci.n_real}}** real datasets. The corrected flagged-cloud false-positive count is **{{sci.fpr.all.flag.hits}}/{{sci.fpr.all.flag.n}}**. Persistence beats the fitted-family baseline on arcs and the sphere family under the registered catalog convention. Both rankings reverse when the target uses the actual angular domains, with the same predictions and eligible examples. [Independent review and claim ledger](reports/reviews/2026-11-26-scientific-audit.md) · [Comparison with paired intervals](results/science/benchmark.csv) · [False-positive cohorts](results/science/false_positives.csv)
 
+**Novelty.** The contribution is the comparison on the same saved representations. A fitted circular parameter, a statistically unusual loop and a once-around semantic traversal each make different predictions. Testing all three, and publishing the conditions that failed, gives a way to evaluate a proposed steering path before an intervention. The explorer lets you select a dataset, vary the radius and click a persistence interval to see the points and labels involved. [Interactive explorer](https://burnycoder.github.io/topology-of-neural-geometry-in-llm-mechanistic-interpretability/) · [Methods and related work](reports/state-of-the-art-review.md) · [Worked example](docs/worked_example.md) · [Closest comparisons](#evidence-and-remaining-questions)
+
+**Features and technologies.** One registered pipeline with named phases, design-matched null tests, a synthetic benchmark with baselines and controls, an audit replay, generated tables and figures, a paper and an interactive explorer, built with Python, GUDHI, ripser.py, DREiMac, matplotlib, Plotly.js and LaTeX. [Features](#features) · [Technologies](#technologies)
+
 
 [Animated visualizations](#animated-visualizations) · [Interactive cloud explorer](https://burnycoder.github.io/topology-of-neural-geometry-in-llm-mechanistic-interpretability/) · [Interactive examples](https://burnycoder.github.io/topology-of-neural-geometry-in-llm-mechanistic-interpretability/examples.html) · [Public audit tables](https://burnycoder.github.io/topology-of-neural-geometry-in-llm-mechanistic-interpretability/scientific-audit.html) · [Inputs and results on Hugging Face](https://huggingface.co/datasets/BurnyCoder/topology-of-neural-geometry)
+
+<a id="the-study-in-one-image"></a>
+
+## The study in one image
+
+![The study in one image: two example clouds with their verdicts, registered results by role group and the synthetic benchmark](docs/figures/fig_overview.png)
+
+Panels (a) and (b) show two clouds in their top three PCs, coloured by position in the semantic cycle and titled with their figure verdicts. Panel (c) shows the role table from the [side-by-side comparison](#side-by-side-method-baselines-controls-and-ablations) as shares, including the post hoc column. Panel (d) shows the synthetic benchmark scores with 95% intervals. The footer repeats the registered outcome, {{exp3.H1A}}/3 by fitted shape and {{exp3.H1B}}/3 by persistent homology. The image is 16:9 for sharing. [Figure code](src/neurotopo/report/figures.py) · [Verdict rules](src/neurotopo/report/examples.py)
+
+<a id="architecture-graph"></a>
+
+## Architecture
+
+![Data flow from source clouds to fitted coordinates, persistence, and semantic tests](docs/figures/fig_pipeline.png)
+
+The diagram shows the two instruments and the semantic test. The graph below adds the synthetic benchmark and the publication outputs.
+
+```mermaid
+flowchart TD
+    input["Pinned fits, activations, weights and labels"] --> A["A · fitted family, margin and angular coordinate"]
+    input --> B["B · alpha persistence, Gaussian reference and Rips coordinate"]
+    A --> order["Compare measured angles with semantic order and winding"]
+    B --> order
+    order --> decision["Registered decisions and ten-PC robustness"]
+    synth["Validation and test clouds with known parameters"] --> bench["Score estimators and baselines under both target conventions"]
+    decision --> publication["Result tables, paper and interactive explorer"]
+    bench --> publication
+    decision -.-> H6["H6 · planned steering experiment"]
+```
+
+[Phase implementation](run.py) · [Experiment plan](reports/plan.md) · [Machine-readable analysis settings](configs/base.yaml)
 
 <a id="results"></a>
 
@@ -47,7 +91,80 @@ The top row shows each selected cloud’s most persistent loop. It had to pass a
 
 **Inspect the point clouds from different angles.** Here the points stay fixed while the viewpoint rotates. Colour marks position in the semantic cycle. The residue panel uses the frequency selected by the alignment test. [Traversal measurements](results/exp3/method_b.json)
 
+<a id="evaluation-scores-method-vs-baselines-controls-and-ablations"></a>
+
+## Side-by-side: method, baselines, controls and ablations
+
+### Synthetic clouds with known topology
+
+Every estimator predicts a Betti vector for the same {{exp1.n}} eligible test clouds. The score averages exact-match accuracy within each family, then weights the {{exp0.test_families}} families equally. The last column is the paired difference from P with a generator-chunk bootstrap interval; a negative value means the comparator is better. [Scores and intervals](results/exp1/summary.json) · [Scoring code](src/neurotopo/experiments/exp1_synthetic.py)
+
+| Estimator | Role | Prediction rule | Equal-family accuracy | 95% CI | P − estimator (95% CI) |
+|---|---|---|---:|---|---|
+| P | main method | alpha persistence, empirical Gumbel score per bar | {{exp1.P.acc:3}} | [{{exp1.P.lo:3}}, {{exp1.P.hi:3}}] | — |
+| S | ablation | Rips persistence for loops instead of alpha | {{exp1.S.acc:3}} | [{{exp1.S.lo:3}}, {{exp1.S.hi:3}}] | {{exp1.diff.S:3}} [{{exp1.diff.S.lo:3}}, {{exp1.diff.S.hi:3}}] |
+| Ba | baseline | alpha persistence thresholds tuned on validation clouds | {{exp1.Ba.acc:3}} | [{{exp1.Ba.lo:3}}, {{exp1.Ba.hi:3}}] | {{exp1.diff.Ba:3}} [{{exp1.diff.Ba.lo:3}}, {{exp1.diff.Ba.hi:3}}] |
+| Bb | baseline | catalog topology of the fitted shape family | {{exp1.Bb.acc:3}} | [{{exp1.Bb.lo:3}}, {{exp1.Bb.hi:3}}] | {{exp1.diff.Bb:3}} [{{exp1.diff.Bb.lo:3}}, {{exp1.diff.Bb.hi:3}}] |
+| Bc | control | always the majority vector of the validation clouds | {{exp1.Bc.acc:3}} | [{{exp1.Bc.lo:3}}, {{exp1.Bc.hi:3}}] | {{exp1.diff.Bc:3}} [{{exp1.diff.Bc.lo:3}}, {{exp1.diff.Bc.hi:3}}] |
+| MC | comparator, smaller subset | fitted Gaussian Monte Carlo reference | {{exp1.MC.acc:3}} | [{{exp1.MC.lo:3}}, {{exp1.MC.hi:3}}] | {{sci.p_vs_mc.P_minus_method:3}} [{{sci.p_vs_mc.difference_low:3}}, {{sci.p_vs_mc.difference_high:3}}], same subset |
+
+![Catalog accuracy with confidence intervals for the persistence estimators and baselines](docs/figures/fig_exp1_estimators.png)
+
+### Observed clouds: test sets against controls
+
+Read across a row to see where a proposed semantic loop stops meeting the criteria. The 3D traversal column requires a loop, alignment with the labels and one turn. The next column also requires the ten-PC coordinate to align and wind once. The last column relaxes the coordinate setting after seeing the results. The primary H1 decision uses Holm correction across the six planned alignments. The condition-by-condition file records failed conditions and unavailable coordinates separately. [Registered decisions](results/science/decisions.csv) · [H1–H6 evidence matrix](results/science/matrix.csv)
+
+<!-- BEGIN:readme_roles -->
+<!-- END:readme_roles -->
+
+### Better or worse, in plain words
+
+- **Against the control.** Persistence predicts the right topology more often than always guessing the most common answer (P − Bc = {{exp1.diff.Bc:3}}), so it carries information about shape.
+- **Against the baselines.** The validation-tuned threshold and the fitted shape family both do better than P (P − Ba = {{exp1.diff.Ba:3}}, P − Bb = {{exp1.diff.Bb:3}}). Bb’s largest leads are on loop-bearing families, for example ellipses ({{exp1.P.ellipse:3}} for P against {{exp1.Bb.ellipse:3}}), cones ({{exp1.P.cone:3}} against {{exp1.Bb.cone:3}}) and tori ({{exp1.P.torus:3}} against {{exp1.Bb.torus:3}}). P does better on arcs ({{exp1.P.arc:3}} against {{exp1.Bb.arc:3}}) and on the sphere family ({{exp1.P.sphere:3}} against {{exp1.Bb.sphere:3}}) under the catalog convention, a lead that reverses under the angular-domain target.
+- **Against the ablation.** Replacing the alpha complex by a Rips complex for loops raises accuracy (P − S = {{exp1.diff.S:3}}). On the observed clouds the same swap lowers the leading loop ratios of hues, months and weekdays (sensitivity table below).
+- **Against the Gaussian comparator.** On the subset where both run, P − MC = {{sci.p_vs_mc.P_minus_method:3}}, and its 95% interval, from {{sci.p_vs_mc.difference_low:3}} to {{sci.p_vs_mc.difference_high:3}}, includes zero.
+- **On the observed clouds.** Method A finds no resolvable fitted hole that a primary cyclic concept goes around. Method B finds loops, and the residues go around theirs in 3D. Neither passes the full rule. No control passes a traversal stage, although a random-initialization network has a 3D loop. This bounds false positives in this sample but cannot show specificity while sensitivity on the primary datasets is this low.
+
+### Sensitivity to projection, prompts, subsampling and seed
+
+| Change | Observed sensitivity |
+|---|---|
+| Replace the 3D alpha complex with Rips | Leading loop ratio for hues {{exp5.colors.alpha3_pi1:2}} → {{exp5.colors.rips3_pi1:2}}, months {{exp5.months.alpha3_pi1:2}} → {{exp5.months.rips3_pi1:2}}, weekdays {{exp5.weekdays.alpha3_pi1:2}} → {{exp5.weekdays.rips3_pi1:2}}. |
+| Remove the prompt-offset means | Loop p-values change from {{exp2.months.p_top_loop}} to {{exp5.offset.months.p_loop}} for months and {{exp2.weekdays.p_top_loop}} to {{exp5.offset.weekdays.p_loop}} for weekdays. |
+| Change the Monte Carlo seed | The original residue loop p-value is {{exp2.grok.p_top_loop}}. The two alternate seeds give {{exp5.seed1.grok.p_loop}} and {{exp5.seed2.grok.p_loop}}. |
+| Subsample the observations and match the reference to the smaller sample size | Fraction retaining a 3D loop above threshold is {{audit.stab.colors.matched:2}} for hues, {{audit.stab.months.matched:2}} for months, {{audit.stab.grok.matched:2}} for residues and {{audit.stab.daystime.matched:2}} for days with times. |
+| Apply the ten-PC loop test to smooth random curves | {{audit4.n_sig}} of {{audit4.n}} exceed their references. This control covers the particular random walks and Gaussian processes generated here. |
+| Vary the noise estimate for Method A | The margin screen admits {{exp5.resolvable.rho_main}} fits with the main estimate, {{exp5.resolvable.rho_median_only}} using the median term alone, and {{exp5.resolvable.rho_coverage_x2}} when doubling the coverage term. |
+
+Seed changes probe Monte Carlo variability. Subsampling probes dependence on the measured observations. Neither supplies new checkpoints or prompt distributions. [Robustness estimates](reports/exp4_exp5.md) · [Subsample analysis](reports/exp7_audit.md) · [Smooth-curve controls](results/exp9_audit4/c1_top10.csv)
+
 <a id="output-examples-test-sets-controls-and-the-null"></a>
+
+## Concrete inputs and outputs
+
+### Observed clouds: one input, the prediction and both outputs
+
+Each row starts from one input as the source project recorded it: a prompt and the hidden state that becomes one point, or the weight matrix whose rows are the points. The prediction column states what the cyclic hypothesis expects. Model activations have no ground-truth topology, so the outputs are compared with that prediction; the synthetic table below has a known answer. The verdict column uses the same words as the figures. [Pinned prompt builders](https://github.com/BurnyCoder/shape-fitting-in-neural-geometry-in-llm-mechanistic-interpretability/blob/4c5f3b665381380c81af22827bb3959032dac417/src/neurogeom/realdata/llm_sets.py#L39-L60) · [Fitted shapes](results/exp0/real_topology.csv) · [Loop tests](results/exp2/invariants.csv) · [Registered coordinates](results/exp3/method_b.json) · [Table code](src/neurotopo/report/build.py)
+
+<!-- BEGIN:io_examples -->
+<!-- END:io_examples -->
+
+![Examples of projected activation clouds and controls](docs/figures/fig_examples.png)
+
+The upper panels show two PCs for display. In the lower panels, each bar is the most persistent 3D loop’s death-to-birth ratio divided by the null’s 95th percentile. A bar above the dashed line can come from structure *within* a concept. The weekday and days-with-times localisations in the [findings table](#findings-in-the-measured-projections) show how to read one. [Measurements behind the figure](results/exp2/invariants.csv) · [Localisation check](reports/exp7_audit.md)
+
+### Synthetic clouds: predictions against the known topology
+
+For six families, one eligible test cloud each was drawn uniformly at random with the study’s fixed seed. A first draft took the first cloud in row order, which always came from the smallest size bin. A mark ✓ means the predicted vector matches the catalog target under the registered rule. These rows illustrate the inputs; the accuracy table above is the evaluation. [Per-cloud predictions](results/exp1/per_cloud.csv.gz) · [Selection code](src/neurotopo/report/build.py)
+
+<!-- BEGIN:synthetic_examples -->
+<!-- END:synthetic_examples -->
+
+## In expert terms
+
+Each dataset is a labelled point cloud of hidden states or weight rows. It is centred, projected onto its top three PCs and scaled to unit RMS radius. Method A maps the source fitter’s family and parameters to a catalog Betti vector (β₀, β₁, β₂) and a margin ratio ρ<sub>A</sub> = *m*/(2ν). Method B computes alpha-complex persistent homology over 𝔽₂, scores the most persistent H₁ class by its death/birth ratio, ranks it among maxima from design-matched Monte Carlo clouds, and adjusts across the {{sci.n_real}} datasets with Benjamini–Hochberg. The traversal test takes a DREiMac circular coordinate from a landmark Rips cohomology class over 𝔽₄₇, averages it per concept, and requires alignment with the semantic phases (label-permutation p, Holm across the six planned alignments) and winding number ±1, in 3D and again in the top ten PCs. H1 applies this conjunction to the three primary cyclic datasets, H2 to ordinal and random controls, and H5 is equal-family exact Betti accuracy on {{exp0.test_clouds}} synthetic clouds. The evidence is correlational geometry; the interventional test, H6, has not been run. [Registered hypotheses and criteria](reports/preregistration.md) · [Methods](docs/methodology.md) · [Glossary](docs/glossary.md)
+
+## Detailed results by dataset and hypothesis
 
 ### Findings in the measured projections
 
@@ -74,16 +191,7 @@ Two exploratory comparisons show what the fit can miss. The GPT-2 position fit c
 
 ### Results by hypothesis and control group
 
-Read across a row to see where a proposed semantic loop stops meeting the criteria. The 3D traversal column requires a loop, alignment with the labels and one turn. The next column also requires the ten-PC coordinate to align and wind once. The last column relaxes the coordinate setting after seeing the results. The primary H1 decision uses Holm correction across the six planned alignments. The condition-by-condition file records failed conditions and unavailable coordinates separately. [Registered decisions](results/science/decisions.csv) · [H1–H6 evidence matrix](results/science/matrix.csv)
-
-<!-- BEGIN:readme_roles -->
-<!-- END:readme_roles -->
-
-For H4, A’s catalog vector agrees with B’s component estimate and counts of detected loops and voids across radii in {{sci.h4_full}}/{{sci.n_real}} datasets. Comparing just the loop and void counts yields {{sci.h4_partial}}/{{sci.n_real}}. The registered comparison of criteria for distinguishing cyclic from ordinal concepts gives balanced accuracy {{exp3.H4.conj_B:2}} for each criterion. All three missed every cyclic positive under those rules. H5 evaluates the instrument on generated shapes below. H6 requires a steering experiment. [H4 vectors by dataset](results/science/h4_datasets.csv) · [Hypothesis outcomes](results/science/hypotheses.json)
-
-![Examples of projected activation clouds and controls](docs/figures/fig_examples.png)
-
-The upper panels show two PCs for display. In the lower panels, each bar is the most persistent 3D loop’s death-to-birth ratio divided by the null’s 95th percentile. A bar above the dashed line can come from structure *within* a concept. The weekday and days-with-times localisations in the table show how to read one. [Measurements behind the figure](results/exp2/invariants.csv) · [Localisation check](reports/exp7_audit.md)
+The role table in the [side-by-side comparison](#observed-clouds-test-sets-against-controls) gives the H1–H3 stages for every group. For H4, A’s catalog vector agrees with B’s component estimate and counts of detected loops and voids across radii in {{sci.h4_full}}/{{sci.n_real}} datasets. Comparing just the loop and void counts yields {{sci.h4_partial}}/{{sci.n_real}}. The registered comparison of criteria for distinguishing cyclic from ordinal concepts gives balanced accuracy {{exp3.H4.conj_B:2}} for each criterion. All three missed every cyclic positive under those rules. H5 evaluates the instrument on generated shapes below. H6 requires a steering experiment. [H4 vectors by dataset](results/science/h4_datasets.csv) · [Hypothesis outcomes](results/science/hypotheses.json)
 
 #### Loop order, projections and negative controls
 
@@ -114,21 +222,6 @@ Each reference uses the corresponding cloud’s design. The ten-PC plot measures
 | GPT-2 positions | {{exp2.wpos.top_pi1:2}} | {{exp2.wpos.null_q95_pi1:2}} | {{exp2.wpos.p_top_loop}} | {{exp2.wpos.q_loop}} | no coordinate | {{exp3ph.wpos.3d.R:2}}, {{exp3ph.wpos.3d.w}} | {{exp5.top10.wpos.pi:2}} vs {{exp5.top10.wpos.q95:2}}, p = {{exp5.top10.wpos.p}} |
 
 The loop p-value compares the strongest alpha loop with simulated clouds. The q-value adjusts these loop tests across the {{sci.n_real}} datasets. Traversal uses a separate landmark Rips calculation. “No coordinate” means the registered construction could not supply an angle. A displayed winding of zero means angles were available and the ordered labels made zero net turns. [Loop tests](results/exp2/invariants.csv) · [Registered coordinates](results/exp3/method_b.json) · [Relaxed coordinates](results/exp3/posthoc_relaxed_range.json) · [Projection checks](reports/exp4_exp5.md)
-
-<a id="evaluation-scores-method-vs-baselines-controls-and-ablations"></a>
-
-#### Sensitivity to projection, prompts, subsampling and seed
-
-| Change | Observed sensitivity |
-|---|---|
-| Replace the 3D alpha complex with Rips | Leading loop ratio for hues {{exp5.colors.alpha3_pi1:2}} → {{exp5.colors.rips3_pi1:2}}, months {{exp5.months.alpha3_pi1:2}} → {{exp5.months.rips3_pi1:2}}, weekdays {{exp5.weekdays.alpha3_pi1:2}} → {{exp5.weekdays.rips3_pi1:2}}. |
-| Remove the prompt-offset means | Loop p-values change from {{exp2.months.p_top_loop}} to {{exp5.offset.months.p_loop}} for months and {{exp2.weekdays.p_top_loop}} to {{exp5.offset.weekdays.p_loop}} for weekdays. |
-| Change the Monte Carlo seed | The original residue loop p-value is {{exp2.grok.p_top_loop}}. The two alternate seeds give {{exp5.seed1.grok.p_loop}} and {{exp5.seed2.grok.p_loop}}. |
-| Subsample the observations and match the reference to the smaller sample size | Fraction retaining a 3D loop above threshold is {{audit.stab.colors.matched:2}} for hues, {{audit.stab.months.matched:2}} for months, {{audit.stab.grok.matched:2}} for residues and {{audit.stab.daystime.matched:2}} for days with times. |
-| Apply the ten-PC loop test to smooth random curves | {{audit4.n_sig}} of {{audit4.n}} exceed their references. This control covers the particular random walks and Gaussian processes generated here. |
-| Vary the noise estimate for Method A | The margin screen admits {{exp5.resolvable.rho_main}} fits with the main estimate, {{exp5.resolvable.rho_median_only}} using the median term alone, and {{exp5.resolvable.rho_coverage_x2}} when doubling the coverage term. |
-
-Seed changes probe Monte Carlo variability. Subsampling probes dependence on the measured observations. Neither supplies new checkpoints or prompt distributions. [Robustness estimates](reports/exp4_exp5.md) · [Subsample analysis](reports/exp7_audit.md) · [Smooth-curve controls](results/exp9_audit4/c1_top10.csv)
 
 ### Read the loops and voids in the figures
 
@@ -189,8 +282,6 @@ Two controls help interpret those scores. At radius 0.30 on unit shapes, the off
 
 ### Accuracy by margin and false positives by outlier flag
 
-![Catalog accuracy with confidence intervals for the persistence estimators and baselines](docs/figures/fig_exp1_estimators.png)
-
 ![Catalog accuracy across bins of the feature-margin to noise ratio](docs/figures/fig_exp1_by_rho.png)
 
 The dashed margin cutoff determines which clouds enter the registered accuracy table. The chart also shows the excluded bins. On the same {{exp1.well.n}} clouds with ρ<sub>A</sub> ≥ 4, equal weighting of families gives P {{exp1.well.P.acc:3}}, Ba {{exp1.well.Ba.acc:3}} and Bb {{exp1.well.Bb.acc:3}}. Equal weighting of clouds gives P {{exp1.rho4.P:3}} and Bb {{exp1.rho4.Bb:3}}, reversing their order. The subset contains {{exp1.well.n_torus}} tori, and {{exp1.well.trivial_frac_pct}}% of its clouds are blobs, disks or paraboloids. The registered H5 score weights families equally. This higher cutoff is exploratory. [Per-cloud predictions and eligibility](results/exp1/per_cloud.csv.gz) · [Margin analysis](results/exp1/summary.json) · [Paired family comparisons](results/science/benchmark.csv)
@@ -203,14 +294,15 @@ For estimator P, {{sci.fpr.all.flag.hits}}/{{sci.fpr.all.flag.n}} proxy-flagged 
 
 ## How the methods work
 
-![Data flow from source clouds to fitted coordinates, persistence, and semantic tests](docs/figures/fig_pipeline.png)
+- **Models.** Llama-3.1-8B hidden states, Pythia-410m hidden states for counting, GPT-2 small positional-embedding rows, the embedding rows of a one-layer transformer grokked on addition modulo 113, toy models of superposition, and random-initialization copies as controls. [Sources of the observations](#sources-of-the-observations-and-fits)
+- **Data.** {{sci.n_real}} point clouds with labels and pinned shape fits, including random walks and Gaussian processes as controls, plus {{exp0.test_clouds}} synthetic test clouds and {{exp0.validation_clouds}} validation clouds from {{exp0.test_families}} families. [Dataset inventory](results/science/dataset_assessment.csv) · [Inputs on Hugging Face](https://huggingface.co/datasets/BurnyCoder/topology-of-neural-geometry)
+- **Training.** None in this study. The source project extracted the activations, trained the grokked network and the toy models, and fitted the shapes. Here only the estimator thresholds and the family-to-target map are tuned, on the validation clouds. [Source project](https://github.com/BurnyCoder/shape-fitting-in-neural-geometry-in-llm-mechanistic-interpretability)
+- **Evaluation.** Registered decisions for H1–H6: loop p-values and Benjamini–Hochberg q, alignment R with label-permutation p and Holm correction, winding, and equal-family exact Betti accuracy with generator-chunk bootstrap intervals. [Registration](reports/preregistration.md) · [Deviations](reports/deviations.md)
 
 1. **Start from the same observations.** Fetch the SHA-256-verified raw inputs and pinned shape fits. Centre the activations or weights, project onto the leading PCs, orient the axes as in the source export and normalize to unit RMS radius. The extra PCs for the robustness test come from the original observations. [Source export and reproduction](docs/reproduce_inputs.md) · [Dataset inventory](results/science/dataset_assessment.csv)
 2. **Method A reads the fitted shape.** Its catalog Betti vector counts connected components, independent loops and enclosed voids. A complete ellipse has vector (1, 1, 0). An open helix has (1, 0, 0), however many turns it makes. The ratio ρ<sub>A</sub> = *m*/(2ν) compares a family-specific geometric margin with a noise and sample-spacing estimate. The eligibility cutoff is a heuristic. A reconstruction theorem also needs assumptions on the space and its sampling. [Family rules and topology references](docs/analytic_topology.md) · [Measured margins](results/exp0/real_topology.csv) · [Sampling theorem](https://doi.org/10.1007/s00454-008-9053-2)
 3. **Method B measures the points across radii.** In three dimensions it builds an alpha complex over the field with two elements. It takes the square root of GUDHI’s stored squared radii before computing death/birth. A component, loop and void count can also be read at a shared characteristic radius. For the loop test, each of 999 simulated clouds contributes its largest ratio. The prompt-cluster reference redraws centres and holds within-concept offsets fixed. The other reference uses a fitted Gaussian covariance. Each draw goes through PCA. Estimating the null parameters makes these reference p-values approximate. [GUDHI filtration units](https://gudhi.inria.fr/python/latest/delaunay_complex_ref.html) · [Methods](docs/methodology.md) · [Nested calibration by design](results/science/calibration.csv)
 4. **Test semantic traversal.** Method A provides an angle when the fit has a suitable circular parameter. Method B uses DREiMac to construct a circle-valued coordinate from a landmark Rips cohomology class over the field with 47 elements. This construction selects by interval length, whereas the alpha loop test selects by death/birth. For each coordinate, average the angles within each label, compare them with the expected phases in either orientation, and sum wrapped angular steps around the semantic order to get winding. Permuting concept labels keeps the prompts for one label together. For residues, each shuffle repeats the search over Fourier frequencies. The registered Method B test also requires alignment and unit winding in ten PCs. [DREiMac theory](https://dreimac.scikit-tda.org/en/latest/theory.html) · [Alignment and frequency search](src/neurotopo/stats/circular.py) · [Registered criteria](reports/preregistration.md) · [Condition-by-condition results](results/science/decisions.csv)
-
-The contribution is the comparison on the same saved representations. A fitted circular parameter, a statistically unusual loop and a once-around semantic traversal each make different predictions. Testing all three, and publishing the conditions that failed, gives a way to evaluate a proposed steering path before an intervention. The explorer lets you select a dataset, vary the radius and click a persistence interval to see the points and labels involved. [Interactive explorer](https://burnycoder.github.io/topology-of-neural-geometry-in-llm-mechanistic-interpretability/) · [Methods and related work](reports/state-of-the-art-review.md) · [Worked example](docs/worked_example.md)
 
 <a id="method-a-exact-topology-of-the-44-fitted-shapes-exp0"></a>
 <a id="topological-similarity-between-clouds-exp4-exploratory"></a>
@@ -231,24 +323,26 @@ The solid curves measure detection of a loop in simulated concept clusters. The 
 
 The exploratory map compares datasets and ideal templates using bottleneck distances in absolute radius units. Clouds with empty retained diagrams coincide. The cyclic group’s exact cohesion test gives p = {{exp4.cohesion_p:3}}. A short interval in absolute units can still have a large death/birth ratio, which helps explain why this comparison added little discrimination. [Similarity method, controls and projection sensitivity](reports/exp4_exp5.md)
 
-<a id="architecture-graph"></a>
+<a id="run-matrix"></a>
 
-### Architecture
+## Run matrix
 
-```mermaid
-flowchart TD
-    input["Pinned fits, activations, weights and labels"] --> A["A · fitted family, margin and angular coordinate"]
-    input --> B["B · alpha persistence, Gaussian reference and Rips coordinate"]
-    A --> order["Compare measured angles with semantic order and winding"]
-    B --> order
-    order --> decision["Registered decisions and ten-PC robustness"]
-    synth["Validation and test clouds with known parameters"] --> bench["Score estimators and baselines under both target conventions"]
-    decision --> publication["Result tables, paper and interactive explorer"]
-    bench --> publication
-    decision -.-> H6["H6 · planned steering experiment"]
-```
+No run trains a model. Each row reads stored activations, weights, fits or synthetic clouds. Status “done” means the run’s outputs are in `results/` and are rebuilt by `run.py science`. [Experiment plan](reports/plan.md) · [Experiment notes](reports/experiments/experiments.md)
 
-[Phase implementation](run.py) · [Experiment plan](reports/plan.md) · [Machine-readable analysis settings](configs/base.yaml)
+| Run | Inputs | Instrument | Baselines and controls | Evaluation | Status |
+|---|---|---|---|---|---|
+| Exp0, fitted-shape topology | {{sci.n_real}} fits; synthetic catalog targets | Method A, θ<sub>A</sub> | dense noise-free shape samples; smooth-process controls | catalog Betti vector, ρ<sub>A</sub>, alignment and winding | done |
+| Power simulations | simulated rings, arcs and random clusters at the observed spread | B loop test and traversal | random cluster positions | pass rates with exact intervals | done |
+| Exp1, synthetic benchmark | {{exp0.test_clouds}} test and {{exp0.validation_clouds}} validation clouds | P | S (ablation), Ba, Bb, Bc, MC on a subset | equal-family exact Betti accuracy, false positives by size, noise and outlier flag | done |
+| Exp2, observed persistence | {{sci.n_real}} clouds | Method B with design-matched references | Gaussian and prompt-cluster references; random walks and Gaussian processes | loop and void p, BH q, subsample stability | done |
+| Exp3, registered traversal (H1–H4) | cyclic, ordinal and control clouds | θ<sub>A</sub>, θ<sub>B</sub> in 3D and ten PCs | ordinal concepts, random-initialization networks, random processes | alignment R, permutation p, Holm, winding | done |
+| Exp3 post hoc | same | relaxed DREiMac coordinate range | same | alignment and winding | done, post hoc |
+| Exp4, diagram similarity | {{sci.n_real}} clouds and ideal templates | bottleneck distances | ideal templates | cyclic-group cohesion test | done, exploratory |
+| Exp5, robustness | key clouds | Rips instead of alpha, top-k PCs, offsets removed, alternate seeds, noise estimates | — | change in loop statistics and margins | done |
+| Audits and scientific replay | all outputs | localisation, RGB stimuli, null specificity, smooth-curve ten-PC test, null replay, calibration, path certificates | analytic shapes with known answers | agreement with the published numbers | done |
+| Exp0b, refit synthetic clouds | synthetic test set | released shape-fitter checkpoint | — | fitted-shape topology accuracy | optional, not run |
+| H6 offline stage | stored activations along candidate paths | held-out decoder | random loops and other paths | ordered decoder output | pending |
+| H6 intervention stage | Llama-3.1-8B forward passes | activation steering along candidate paths | random loops and other paths | ordered model output | pending |
 
 <a id="installation-setup-and-usage"></a>
 
@@ -263,6 +357,8 @@ uv sync --frozen
 uv run --frozen pytest -q
 uv run --frozen python run.py science
 ```
+
+Analysis settings, seeds and group memberships live in [configs/base.yaml](configs/base.yaml). The defaults need no `.env` file. To change the Hugging Face dataset or the maintainer-only source paths, copy [.env.example](.env.example) to `.env` and edit it; reproduction needs no credentials.
 
 ### What happens when you run it
 
@@ -280,14 +376,35 @@ uv run --frozen python run.py science
 | `report`, `site`, `pdf`, `science-verify` | Render the outputs and check the published numbers against the results. The final verification phase runs in `science`. |
 
 <a id="features"></a>
+
+### Features
+
+- **One entry point.** `run.py` runs named phases in order; `science` replays the study and verifies the published numbers, and the synthetic replay resumes after interruption.
+- **Two instruments on the same points.** Exact catalog topology of the fitted shape, and alpha persistent homology with design-matched Monte Carlo references.
+- **Semantic traversal test.** Circular coordinates, alignment with label-permutation p-values, winding numbers, Holm and Benjamini–Hochberg adjustment, and a ten-PC robustness condition.
+- **Benchmark with known answers.** Synthetic clouds with catalog targets, a Rips ablation, tuned-threshold and fitted-family baselines, a majority control, outlier cohorts and two closure conventions.
+- **Controls on real data.** Ordinal concepts, random-initialization networks, random walks and Gaussian processes, and an RGB stimulus baseline for hues.
+- **Generated publication.** Every number, table and figure in this README, the reports and the paper is written by scripts from `results/`. Checks catch unexpanded fields, lost figures or anchors, and published numbers that disagree with the results.
+- **Visual and interactive outputs.** Static figures, animated GIFs, a one-image overview and a browser explorer with a radius slider.
+- **Provenance.** SHA-256-verified inputs on Hugging Face, a pinned source submodule, timestamped logs and a claim ledger.
+
 <a id="technologies"></a>
+
+### Technologies
+
+- Python 3.11 with [uv](https://docs.astral.sh/uv/) and a [pinned lockfile](uv.lock).
+- [NumPy](https://numpy.org/), [SciPy](https://scipy.org/), [scikit-learn](https://scikit-learn.org/) and [pandas](https://pandas.pydata.org/) for numerical work.
+- [GUDHI](https://gudhi.inria.fr/) for alpha complexes and bottleneck distances, [ripser.py](https://ripser.scikit-tda.org/) for Rips persistence and [DREiMac](https://dreimac.scikit-tda.org/) for circular coordinates.
+- [matplotlib](https://matplotlib.org/) for figures and GIFs, [Plotly.js](https://plotly.com/javascript/) for the [explorer](docs/index.html) on GitHub Pages, and LaTeX for the [paper](paper/main.tex).
+- [Hugging Face Hub](https://huggingface.co/docs/huggingface_hub/) for inputs and results, and [pytest](https://docs.pytest.org/) for tests.
+
 <a id="repository-layout"></a>
 
 ### Repository layout and tools
 
 - **Inputs and predictions.** The pinned [shape-fitting source](external/shape-fitting) supplies projections, labels and fits. The [Hugging Face dataset](https://huggingface.co/datasets/BurnyCoder/topology-of-neural-geometry) supplies the raw arrays for reprojecting and scoring. To regenerate the source exports, follow the [input reproduction guide](docs/reproduce_inputs.md).
-- **Analysis.** [Analytic topology](src/neurotopo/analytic), [persistent homology](src/neurotopo/tda), [semantic statistics](src/neurotopo/stats), [experiment phases](src/neurotopo/experiments) and [scientific audit](src/neurotopo/science) implement the calculations. Python uses NumPy, SciPy, scikit-learn and pandas for numerical work, GUDHI for alpha complexes and bottleneck distances, ripser.py for Rips persistence and DREiMac for circular coordinates. [Pinned dependencies](uv.lock)
-- **Results and publication.** [Machine-readable outputs](results/), [timestamped run logs](logs/) and [experiment notes](reports/experiments/experiments.md) document what ran. The [report builder](src/neurotopo/report) populates this [README template](README.template.md), the [report templates](reports/templates) and figures from those outputs. The [static explorer](docs/index.html) uses Plotly.js and the [paper](paper/main.tex) uses LaTeX.
+- **Analysis.** [Analytic topology](src/neurotopo/analytic), [persistent homology](src/neurotopo/tda), [semantic statistics](src/neurotopo/stats), [experiment phases](src/neurotopo/experiments) and [scientific audit](src/neurotopo/science) implement the calculations. [Pinned dependencies](uv.lock)
+- **Results and publication.** [Machine-readable outputs](results/), [timestamped run logs](logs/) and [experiment notes](reports/experiments/experiments.md) document what ran. The [report builder](src/neurotopo/report) populates this [README template](README.template.md), the [report templates](reports/templates) and figures from those outputs.
 - **Steering.** The [intervention code](src/neurotopo/steering) and the [H6 run design](reports/exp6_steering.md) describe the separate decoder and model experiments. The observational reproduction command runs neither stage.
 
 ## Evidence and remaining questions

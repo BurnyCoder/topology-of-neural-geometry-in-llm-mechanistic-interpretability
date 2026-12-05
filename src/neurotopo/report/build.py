@@ -77,24 +77,91 @@ def role_table() -> str:
     preregistered theta_B (Method B, 3D); the same plus the preregistered top-10-PC check (full H1-B conjunction);
     a single traversal in 3D post hoc (DREiMac standard_range=False, D5). Definitions: report/verdicts.py."""
     from neurotopo.report import verdicts as v
-    cfg = config.load()
-    c1 = sorted(d for d in pd.read_csv(res("exp2", "invariants.csv"))["id"] if d.startswith("C1_"))
-    groups = [("test: cyclic, primary (H1)", cfg["groups"]["cyclic_primary"]),
-              ("test: cyclic, secondary (H3)", cfg["groups"]["cyclic_secondary"]),
-              ("test: cyclic, exploratory", ["R7_llama_colors"]),
-              ("negative control: ordinal concepts (H2)", cfg["groups"]["ordinal"]),
-              ("control: random-init networks (H2)", cfg["groups"]["init_controls"]),
-              ("control: random walks / Gaussian processes (H2)", c1)]
-    rows = []
-    for role, ids in groups:
-        cnt = lambda f: f"{sum(bool(f(d)) for d in ids)}/{len(ids)}"
-        rows.append({"role": role, "sets": ", ".join(figures.short(d) for d in ids) if len(ids) < 7 else f"{len(ids)} sets",
-                     "loop in top-3 PCs (MC null, p < 0.05)": cnt(v.loop),
-                     "A: resolvable fitted hole, goes around": cnt(v.method_a),
-                     "B: loop, goes around (θ_B, 3D)": cnt(v.method_b),
-                     "B + top-10 check (full H1-B rule)": cnt(v.method_b10),
-                     "goes around once, post hoc (3D)": cnt(v.posthoc)})
+    rows = [{"role": r["role"], "sets": ", ".join(map(figures.short, r["ids"])) if len(r["ids"]) < 7 else f"{len(r['ids'])} sets",
+             **{s: f"{r[s][0]}/{r[s][1]}" for s in v.STAGES}} for _, r in v.role_counts().iterrows()]
     return tables.md_table(pd.DataFrame(rows), 0)
+
+
+def betti(v) -> str:
+    """A Betti vector (components, loops, voids) as text, e.g. (1, 1, 0)."""
+    return "(" + ", ".join(str(int(x)) for x in v) + ")"
+
+
+# README synthetic examples: one family per catalog topology of interest (loop, void or cap, loop + void, open
+# curve, helix, contractible blob), and one resolvable test cloud of each drawn uniformly at random with the study
+# seed (configs/base.yaml). A first draft took the first cloud in row order, which always came from the smallest
+# size bin (5 to 11 points), so it did not show typical inputs.
+EXAMPLE_FAMILIES = ("ellipse", "sphere", "torus", "arc", "helix", "blob")
+EXAMPLE_ESTIMATORS = {"P_alpha_universal": "P", "S_rips_universal": "S", "Ba_fixed_pi": "Ba",
+                      "Bb_family_implied": "Bb"}
+
+
+def synthetic_examples() -> pd.DataFrame:
+    """Concrete inputs and outputs on the synthetic benchmark: per example cloud, its size and noise, the catalog
+    target and each estimator's predicted Betti vector, marked by the registered exact-match rule
+    (experiments/exp1_synthetic.correct)."""
+    from neurotopo.experiments import exp1_synthetic as e
+    df, t = e.archived_rows()
+    pred = e.predictions(df, t)
+    seed = config.load()["seed"]
+    rows = []
+    for fam in EXAMPLE_FAMILIES:
+        # DataFrame.sample draws without regard to outcomes; the fixed random_state makes the draw reproducible.
+        # https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.sample.html
+        i = df.index.get_loc(df[(df["family_name"] == fam) & df["resolvable"]].sample(1, random_state=seed).index[0])
+        row = df.iloc[i]
+        out = {"family": fam, "sample": row["sample_id"], "points N": int(row["n"]), "noise σ": float(row["sigma"]),
+               "margin ratio ρ_A": float(row["rho_A"]), "catalog target": betti(row[["b0", "b1", "b2"]])}
+        for name, label in EXAMPLE_ESTIMATORS.items():
+            ok = bool(e.correct(df.iloc[[i]], pred[name][[i]])[0])
+            out[label] = betti(pred[name][i]) + (" ✓" if ok else " ✗")
+        rows.append(out)
+    return pd.DataFrame(rows)
+
+
+def synthetic_examples_table() -> str:
+    return tables.md_table(synthetic_examples(), 3)
+
+
+# README real-data examples: the clouds of the README's loop-detection table, in the same order.
+IO_CLOUDS = ("R5a_llama_weekdays", "R5b_llama_months", "R2_grokking_WE", "R5c_llama_days_time", "R7_llama_colors",
+             "R6_llama_years", "R1_gpt2_wpos")
+
+
+def io_examples() -> pd.DataFrame:
+    """Concrete inputs and outputs on the observed clouds: one input as the source project recorded it (its prompt
+    template or weight matrix, data/source.real_results meta), what the cyclic hypothesis predicts for the dataset's
+    role, Method A's fitted family and catalog Betti vector, Method B's 3D loop test and registered circular
+    coordinate, the figure verdict (report/examples.headline, word for word) and the full registered H1-B rule."""
+    from neurotopo.data import source
+    from neurotopo.report import verdicts as v
+    from neurotopo.report.examples import headline
+    groups = config.load()["groups"]
+    cyclic = set(groups["cyclic_primary"] + groups["cyclic_secondary"] + ["R7_llama_colors"])
+    topo, inv = pd.read_csv(res("exp0", "real_topology.csv")).set_index("id"), v._data()["inv"]
+    mb = read_json(res("exp3", "method_b.json"))
+    rows = []
+    for d in IO_CLOUDS:
+        meta = source.real_results()[d]["meta"]
+        if "template" in meta:     # a prompt: the layer and the token position whose hidden state is the point
+            token = f"{meta['token']} token" if "token" in meta else meta["source"].split(", ", 1)[-1]
+            given = f"“{meta['template']}” → {meta['model']}, layer {meta['layer']}, {token}"
+        else:                      # a weight matrix: one row per point
+            given = f"{meta['source']}; {meta['model']}"
+        rec = next((r for r in mb[d]["records3"] if v.concept_record(d, r)), None)
+        rows.append({"id": d, "dataset": figures.short(d), "one input (one point)": given,
+                     "cyclic hypothesis predicts": "a loop the labels wind around once" if d in cyclic
+                     else "no loop the labels wind around (control)",
+                     "A: fitted family, Betti": f"{topo.loc[d, 'family']}, {betti(topo.loc[d, ['b0', 'b1', 'b2']])}",
+                     "B: 3D loop p": f"{inv.loc[d, 'p_top_loop']:.3f}",
+                     "B: 3D alignment R, winding": f"{rec['R']:.2f}, {rec['winding']}" if rec else "no coordinate",
+                     "3D summary (figure verdict)": headline(d)["verdict"].replace("\n", " "),
+                     "full registered rule (H1-B)": "met" if v.method_b10(d) else "not met"})
+    return pd.DataFrame(rows)
+
+
+def io_examples_table() -> str:
+    return tables.md_table(io_examples().drop(columns="id"), 3)
 
 
 def exp1_table() -> str:
@@ -300,6 +367,8 @@ SECTIONS = [("exp0_topology", exp0_table, ("exp0", "real_topology.csv")),
             ("exp0_family_homotopy", exp0_family_homotopy_table, ("exp0", "synth_test_topology.csv.gz")),
             ("exp1", exp1_table, ("exp1", "summary.json")),
             ("readme_roles", role_table, ("exp3", "method_b.json")),
+            ("synthetic_examples", synthetic_examples_table, ("exp1", "pi_top.npz")),
+            ("io_examples", io_examples_table, ("exp3", "method_b.json")),
             ("exp2", exp2_table, ("exp2", "invariants.csv")),
             ("dataset_measurements", dataset_measurements_table, ("science", "dataset_assessment.csv")),
             ("exp3", exp3_tables, ("exp3", "summary.json")),
@@ -351,6 +420,8 @@ def render_documents() -> None:
 def run() -> None:
     render_documents()
     figures.fig_pipeline()
+    if have("exp1", "summary.json") and have("exp3", "method_b.json"):
+        figures.fig_overview()
     if have("exp0", "real_alignment.json"):
         figures.fig_exp0_helix()
         figures.fig_exp0_margin()

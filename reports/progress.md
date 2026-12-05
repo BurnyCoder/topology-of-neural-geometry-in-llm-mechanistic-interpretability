@@ -1,5 +1,22 @@
 # Progress
 
+**5 December 2026.** The README follows the study's writing specification in this order:
+- a summary of the method, motivation, positive and negative findings, and novelty;
+- a one-image overview;
+- the architecture;
+- the plain-language findings with all four animations;
+- side-by-side scores for the method, baselines, controls and ablation;
+- concrete inputs and outputs;
+- an expert summary;
+- the detailed results, methods, run matrix, usage, features, technologies and to-do list.
+
+Everything is generated from `results/`:
+- the new overview figure;
+- the real-data input/output table;
+- the synthetic examples table, which takes one seeded uniform draw per family among eligible clouds.
+
+A first draft of the synthetic examples took the first eligible cloud per family. That always picked the smallest size bin, so the draft was replaced before publication. A new test fails when README.md and README.template.md differ, as they did after an earlier direct README edit. No result changed. [README](../README.md#the-study-in-one-image) · [Format tests](../tests/test_readme_format.py)
+
 **2 December 2026.** The README now shows all study figures inline, with the four animations together near the top. The preservation check verifies visibility in the rendered document and records the animation frame counts. [Animations](../README.md#animated-visualizations) · [Correction to the earlier check](reviews/2026-12-01-content-preservation.md#2-december-2026-correction-to-the-readme-visual-check)
 
 **1 December 2026, follow-up.** A second comparison recovered the equal-family and equal-cloud scores on the same high-margin examples, the outlier cutoff sensitivity, and the adjusted void and subsampling results. It also clarified the two-stage steering protocol and the measurements in the cited intervention study. The publication check now follows existing measurements within individual explorer and result records. [Findings and evidence](reviews/2026-12-01-content-preservation.md#second-pass-through-the-results-and-methods)
