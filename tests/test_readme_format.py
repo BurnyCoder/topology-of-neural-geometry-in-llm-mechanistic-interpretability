@@ -86,7 +86,7 @@ def test_role_table_formats_the_shared_counts():
 
 
 def test_overview_figure_states_the_registered_verdicts(monkeypatch):
-    from neurotopo.report import examples, figures, numbers
+    from neurotopo.report import examples, figures, numbers, verdicts
 
     drawn = {}
     monkeypatch.setattr(figures, "save", lambda fig, name, **kw: drawn.update({name: fig}))
@@ -97,6 +97,10 @@ def test_overview_figure_states_the_registered_verdicts(monkeypatch):
         assert examples.headline(d)["verdict"].replace("\n", " ") in texts.replace("\n", " ")
     nums = numbers.collect()
     assert f"{nums['exp3.H1A']}/3" in texts and f"{nums['exp3.H1B']}/3" in texts
+    grid = next(ax for ax in fig.axes if ax.images)              # panel (c), the only image panel
+    counts = verdicts.role_counts()                              # the same counts as the README role table
+    assert [t.get_text() for t in grid.texts] == [f"{row[s][0]}/{row[s][1]}" for _, row in counts.iterrows()
+                                                  for s in verdicts.STAGES]
     width, height = fig.get_size_inches()
     assert width / height == pytest.approx(16 / 9, rel=0.01)    # the aspect ratio X shows uncropped
     matplotlib.pyplot.close(fig)

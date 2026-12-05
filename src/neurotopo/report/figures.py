@@ -58,16 +58,22 @@ def save(fig, name: str, tight: bool = True) -> None:
 # motivating example; both titles use report/examples.headline word for word.
 OVERVIEW_CLOUDS = ("R2_grokking_WE", "R5a_llama_weekdays")
 OVERVIEW_STAGES = ["3D\nloop", "A: hole,\naround", "B: loop,\naround", "full\nH1-B", "post hoc:\naround"]   # verdicts.STAGES
+# The analysis flow drawn under the title: framed steps, with the joining words left unframed.
+OVERVIEW_JOINS = ("→", "and")
+OVERVIEW_FLOW = ["cloud in top 3 PCs", "→", "A: fitted-shape Betti numbers", "and",
+                 "B: loop persistence vs. design-matched null", "→", "labels wind once? (B: also in 10 PCs)", "→",
+                 "registered decision: all conditions"]
 OVERVIEW_NAMES = {"R2_grokking_WE": "residues", "R7_llama_colors": "hues", "R5b_llama_months": "months",
                   "R5c_llama_days_time": "days with times", "R5a_llama_weekdays": "weekdays"}
 
 
 def fig_overview() -> None:
-    """One-image summary. (a, b) Two clouds in their top three PCs, coloured by position in the semantic cycle and
+    """One-image summary. Under the title, the analysis flow (OVERVIEW_FLOW). (a, b) Two clouds in their top three PCs, coloured by position in the semantic cycle and
     titled with their figure verdicts. (c) Share of datasets per role group meeting each registered stage
     (report/verdicts.role_counts, the README role table). (d) Equal-family catalog accuracy with 95% CIs on the
     synthetic benchmark (Exp1). Footer: the registered H1 outcome and the figure verdicts, read from results/."""
     import textwrap
+    from matplotlib.offsetbox import AnchoredOffsetbox, HPacker, PaddedBox, TextArea
     from neurotopo.experiments import realdata
     from neurotopo.report import numbers, verdicts
     from neurotopo.report.examples import concept_positions, headline
@@ -76,11 +82,18 @@ def fig_overview() -> None:
     fig.text(0.5, 0.965, "Do cyclic concepts in neural networks go around a hole?", ha="center", fontsize=16,
              weight="bold")
     fig.text(0.5, 0.925, f"Topology of {nums['sci.n_real']} point clouds from language models, toy networks and "
-             "controls, in their top three PCs.\nA: exact topology of a fitted shape.  B: persistent homology against "
-             "design-matched nulls.  Then: do the labels wind once around the hole?", ha="center", va="top",
-             fontsize=9.5, color="#333333", linespacing=1.4)
+             "controls, in their top three PCs.", ha="center", va="top", fontsize=9.5, color="#333333")
+    # The analysis flow as framed steps joined by arrows. HPacker lays the pieces out side by side and
+    # AnchoredOffsetbox centres the row on the figure, so no widths are hand-set.
+    # https://matplotlib.org/stable/api/offsetbox_api.html
+    step = lambda s, frame: (PaddedBox(TextArea(s, textprops={"fontsize": 8.5}), pad=3, draw_frame=True,
+                                       patch_attrs={"facecolor": "#eef3f7", "edgecolor": "#30638e"})
+                             if frame else TextArea(s, textprops={"fontsize": 10, "color": "#555555"}))
+    row = HPacker(children=[step(s, s not in OVERVIEW_JOINS) for s in OVERVIEW_FLOW], sep=5, align="center")
+    fig.add_artist(AnchoredOffsetbox("center", child=row, frameon=False, bbox_to_anchor=(0.5, 0.872),
+                                     bbox_transform=fig.transFigure))
     # Fixed panel boxes [left, bottom, width, height] in figure fractions leave room for (c)'s and (d)'s row labels.
-    gs = fig.add_gridspec(1, 2, left=0.035, right=0.39, top=0.76, bottom=0.30, wspace=0.12)
+    gs = fig.add_gridspec(1, 2, left=0.035, right=0.40, top=0.76, bottom=0.30, wspace=0.2)
     names = {"R2_grokking_WE": "Residues mod 113 (toy network)", "R5a_llama_weekdays": "Weekdays (Llama-3.1-8B)"}
     for j, d in enumerate(OVERVIEW_CLOUDS):
         c = realdata.cloud(d)
