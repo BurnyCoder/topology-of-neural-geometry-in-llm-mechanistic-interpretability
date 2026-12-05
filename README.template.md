@@ -38,7 +38,7 @@ Research in mechanistic interpretability is finding that all sorts of concepts i
 
 ![The study in one image: two example clouds with their verdicts, registered results by role group and the synthetic benchmark](docs/figures/fig_overview.png)
 
-Panels (a) and (b) show two clouds in their top three PCs, coloured by position in the semantic cycle and titled with their figure verdicts. Panel (c) shows the role table from the [side-by-side comparison](#side-by-side-method-baselines-controls-and-ablations) as shares, including the post hoc column. Panel (d) shows the synthetic benchmark scores with 95% intervals. The footer repeats the registered outcome, {{exp3.H1A}}/3 by fitted shape and {{exp3.H1B}}/3 by persistent homology. The image is 16:9 for sharing. [Figure code](src/neurotopo/report/figures.py) · [Verdict rules](src/neurotopo/report/examples.py)
+The row under the title is the analysis flow: Method A and Method B, the once-around test, which Method B repeats in ten PCs, and the registered decision. Panels (a) and (b) show two clouds in their top three PCs, coloured by position in the semantic cycle and titled with their figure verdicts. Panel (c) shows the role table from the [side-by-side comparison](#side-by-side-method-baselines-controls-and-ablations) as shares, including the post hoc column. Panel (d) shows the synthetic benchmark scores with 95% intervals. The footer repeats the registered outcome, {{exp3.H1A}}/3 by fitted shape and {{exp3.H1B}}/3 by persistent homology. The image is 16:9 for sharing. [Figure code](src/neurotopo/report/figures.py) · [Verdict rules](src/neurotopo/report/examples.py)
 
 <a id="architecture-graph"></a>
 
