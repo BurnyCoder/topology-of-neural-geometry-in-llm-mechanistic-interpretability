@@ -78,6 +78,7 @@ docs/figures/fig_loop_gallery.png,Rendered measurements or simulation diagrams
 docs/figures/fig_null_tests.png,Rendered measurements or simulation diagrams
 docs/figures/fig_overview.png,Rendered measurements or simulation diagrams
 docs/figures/fig_pipeline.png,Rendered measurements or simulation diagrams
+docs/figures/fig_poster.png,Rendered measurements or simulation diagrams
 docs/figures/fig_power.png,Rendered measurements or simulation diagrams
 docs/figures/fig_real_gallery.png,Rendered measurements or simulation diagrams
 docs/figures/fig_scientific_audit.png,Rendered measurements or simulation diagrams
@@ -257,6 +258,7 @@ logs/report_20261126T134645.log,Dated observations and environment records
 logs/report_20261205T191621.log,Dated observations and environment records
 logs/report_20261205T192534.log,Dated observations and environment records
 logs/report_20261205T194605.log,Dated observations and environment records
+logs/report_20261205T234441.log,Dated observations and environment records
 logs/report_console.txt,Dated observations and environment records
 logs/report_site_console.txt,Dated observations and environment records
 logs/rerun_after_audit_console.txt,Dated observations and environment records
@@ -575,6 +577,7 @@ src/neurotopo/report/figures.py,Implementation or presentation source
 src/neurotopo/report/numbers.py,Implementation or presentation source
 src/neurotopo/report/occurrences.py,Implementation or presentation source
 src/neurotopo/report/pdf.py,Implementation or presentation source
+src/neurotopo/report/poster.py,Implementation or presentation source
 src/neurotopo/report/publish.py,Implementation or presentation source
 src/neurotopo/report/science.py,Implementation or presentation source
 src/neurotopo/report/site.py,Implementation or presentation source
