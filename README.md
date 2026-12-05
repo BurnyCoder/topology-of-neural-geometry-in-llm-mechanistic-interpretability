@@ -2,6 +2,8 @@
 
 <a id="at-a-glance"></a>
 
+Research in mechanistic interpretability is finding that all sorts of concepts in LLMs are internally in activations represented as various shapes, such as days in a week being represented by a circle, as seen in GoodFire’s neural geometry work. Here we count holes in those shapes using topology of top-3-PCA neural activation clouds: exact Betti numbers of fitted shapes, persistent homology, and a test of whether cyclic concepts travel around a hole.
+
 **What it is.** A topological analysis of point clouds from the sibling **shape-fitting** project, whose fitter chooses among 13 geometric shape families. Its main view of each cloud is the **top three principal components (PCs)**, the directions that capture the most variation in the points. For weekdays, one point is Llama-3.1-8B’s residual stream at the weekday token in one prompt. “Two days from Monday” and “five days from Monday” give separate points with the same Monday label. Other clouds contain weights, such as one embedding per residue in a modular-addition network. The 44 datasets include model observations, toy networks and controls. [Sibling shape-fitting project](https://github.com/BurnyCoder/shape-fitting-in-neural-geometry-in-llm-mechanistic-interpretability) · [Pinned calendar extraction](https://github.com/BurnyCoder/shape-fitting-in-neural-geometry-in-llm-mechanistic-interpretability/blob/4c5f3b665381380c81af22827bb3959032dac417/src/neurogeom/realdata/llm_sets.py#L110-L132) · [Dataset inventory](results/science/dataset_assessment.csv)
 
 **Motivation.** Interpretability researchers have found shapes in several kinds of neural representation.
