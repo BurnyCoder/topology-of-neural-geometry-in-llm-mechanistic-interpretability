@@ -15,7 +15,7 @@ Everything is generated from `results/`:
 - the real-data input/output table;
 - the synthetic examples table, which takes one seeded uniform draw per family among eligible clouds.
 
-A first draft of the synthetic examples took the first eligible cloud per family. That always picked the smallest size bin, so the draft was replaced before publication. A new test fails when README.md and README.template.md differ, as they did after an earlier direct README edit. No result changed. [README](../README.md#the-study-in-one-image) · [Format tests](../tests/test_readme_format.py)
+A first draft of the synthetic examples took the first eligible cloud per family. That always picked the smallest size bin, so the draft was replaced before publication. A new test fails when README.md and README.template.md differ, as they did after an earlier direct README edit. Later that day the README gained a poster of the whole study in the NeurIPS 2026 main-conference shape (140 × 90 cm, landscape), drawn with the overview's panel code. The pipeline diagram now reads its cloud counts from the results. No result changed. [README](../README.md#the-study-in-one-image) · [Poster](../README.md#the-study-as-a-neurips-poster) · [Format tests](../tests/test_readme_format.py)
 
 **2 December 2026.** The README now shows all study figures inline, with the four animations together near the top. The preservation check verifies visibility in the rendered document and records the animation frame counts. [Animations](../README.md#animated-visualizations) · [Correction to the earlier check](reviews/2026-12-01-content-preservation.md#2-december-2026-correction-to-the-readme-visual-check)
 

@@ -421,7 +421,9 @@ def run() -> None:
     render_documents()
     figures.fig_pipeline()
     if have("exp1", "summary.json") and have("exp3", "method_b.json"):
+        from neurotopo.report import poster
         figures.fig_overview()
+        poster.fig_poster()
     if have("exp0", "real_alignment.json"):
         figures.fig_exp0_helix()
         figures.fig_exp0_margin()
