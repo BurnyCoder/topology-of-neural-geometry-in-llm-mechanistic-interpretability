@@ -76,6 +76,7 @@ docs/figures/fig_growing_balls.png,Rendered measurements or simulation diagrams
 docs/figures/fig_highlights.png,Rendered measurements or simulation diagrams
 docs/figures/fig_loop_gallery.png,Rendered measurements or simulation diagrams
 docs/figures/fig_null_tests.png,Rendered measurements or simulation diagrams
+docs/figures/fig_overview.png,Rendered measurements or simulation diagrams
 docs/figures/fig_pipeline.png,Rendered measurements or simulation diagrams
 docs/figures/fig_power.png,Rendered measurements or simulation diagrams
 docs/figures/fig_real_gallery.png,Rendered measurements or simulation diagrams
@@ -253,6 +254,8 @@ logs/report_20261122T172228.log,Dated observations and environment records
 logs/report_20261122T174313.log,Dated observations and environment records
 logs/report_20261122T175219.log,Dated observations and environment records
 logs/report_20261126T134645.log,Dated observations and environment records
+logs/report_20261205T191621.log,Dated observations and environment records
+logs/report_20261205T192534.log,Dated observations and environment records
 logs/report_console.txt,Dated observations and environment records
 logs/report_site_console.txt,Dated observations and environment records
 logs/rerun_after_audit_console.txt,Dated observations and environment records
@@ -288,6 +291,7 @@ logs/science-verify_20261126T140855.log,Dated observations and environment recor
 logs/science-verify_20261126T141546.log,Dated observations and environment records
 logs/science-verify_20261126T143209.log,Dated observations and environment records
 logs/science-verify_20261126T160520.log,Dated observations and environment records
+logs/science-verify_20261205T192443.log,Dated observations and environment records
 logs/site_20261115T110404.log,Dated observations and environment records
 logs/site_20261115T110536.log,Dated observations and environment records
 logs/site_20261115T125000.log,Dated observations and environment records
@@ -345,9 +349,11 @@ reports/generated/exp0_topology.md,Report table from results
 reports/generated/exp1.md,Report table from results
 reports/generated/exp2.md,Report table from results
 reports/generated/exp3.md,Report table from results
+reports/generated/io_examples.md,Report table from results
 reports/generated/loops.md,Report table from results
 reports/generated/prereg_addendum_A1.md,Report table from results
 reports/generated/readme_roles.md,Report table from results
+reports/generated/synthetic_examples.md,Report table from results
 reports/generated/voids.md,Report table from results
 reports/literature-review.md,"Study documentation, configuration or release artifact"
 reports/loops.md,"Study documentation, configuration or release artifact"
@@ -606,6 +612,7 @@ tests/test_loop_search.py,Regression and implementation checks
 tests/test_null_specificity.py,Regression and implementation checks
 tests/test_pca.py,Regression and implementation checks
 tests/test_publication_evidence.py,Regression and implementation checks
+tests/test_readme_format.py,Regression and implementation checks
 tests/test_scientific_audit.py,Regression and implementation checks
 tests/test_source_parsing.py,Regression and implementation checks
 tests/test_steering_math.py,Regression and implementation checks

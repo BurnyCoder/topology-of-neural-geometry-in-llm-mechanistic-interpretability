@@ -1,0 +1,20 @@
+2026-12-05 19:25:34 INFO root: phase report, log file C:\Users\Happy\Documents\projects\topology-of-neural-geometry-in-llm-mechanistic-interpretability\logs\report_20261205T192534.log
+2026-12-05 19:25:46 INFO neurotopo.report.build: generated exp0_topology
+2026-12-05 19:25:46 INFO neurotopo.report.build: generated exp0_alignment
+2026-12-05 19:25:46 INFO neurotopo.report.build: generated exp0_family_homotopy
+2026-12-05 19:25:47 INFO neurotopo.report.build: generated exp1
+2026-12-05 19:25:47 INFO neurotopo.report.build: generated readme_roles
+2026-12-05 19:25:47 INFO neurotopo.report.build: generated synthetic_examples
+2026-12-05 19:25:47 INFO neurotopo.report.build: generated io_examples
+2026-12-05 19:25:47 INFO neurotopo.report.build: generated exp2
+2026-12-05 19:25:47 INFO neurotopo.report.build: generated dataset_measurements
+2026-12-05 19:25:47 INFO neurotopo.report.build: generated exp3
+2026-12-05 19:25:47 INFO neurotopo.report.build: generated coords
+2026-12-05 19:25:47 INFO neurotopo.report.build: generated audit
+2026-12-05 19:25:47 INFO neurotopo.report.build: generated audit3
+2026-12-05 19:25:48 INFO neurotopo.report.build: generated voids
+2026-12-05 19:25:48 INFO neurotopo.report.build: generated loops
+2026-12-05 19:26:03 INFO matplotlib.animation: Animation.save using <class 'matplotlib.animation.PillowWriter'>
+2026-12-05 19:26:21 INFO matplotlib.animation: Animation.save using <class 'matplotlib.animation.PillowWriter'>
+2026-12-05 19:27:14 INFO matplotlib.animation: Animation.save using <class 'matplotlib.animation.PillowWriter'>
+2026-12-05 19:28:21 INFO matplotlib.animation: Animation.save using <class 'matplotlib.animation.PillowWriter'>
