@@ -5,7 +5,9 @@
   0.0,
   0.1684334709830855
  ],
+ "exact_rank_rate": 0.045,
  "binom_p_vs_005": 1.0,
+ "binom_p_vs_exact_rank": 1.0,
  "by_kind": {
   "gp": 0,
   "walk": 0
