@@ -45,6 +45,16 @@ def test_top_k_generalisation():
     assert np.isclose(np.sqrt((y ** 2).sum(1).mean()), 1.0)
 
 
+def test_high_dim_small_n_zero_pads_to_k():
+    # Regression (D16): D > 512, N < k (e.g. R5a_llama_weekdays_means with k = 10) must pad basis and y to k columns.
+    rng = np.random.default_rng(3)
+    x = rng.normal(size=(7, 4096))
+    y, fr = fit_frame(x, k=10)
+    assert y.shape == (7, 10)
+    assert fr["basis"].shape == (4096, 10)
+    assert np.allclose(y[:, 7:], 0.0)
+
+
 @pytest.mark.parametrize("dataset_id", ["R5a_llama_weekdays", "R2_grokking_WE", "R3_tms_n6", "R7_llama_colors"])
 def test_reproduces_source_viz_points(dataset_id):
     # The source stores y * scale rounded to 5 decimals in viz/<id>.json; our frame must reproduce it.

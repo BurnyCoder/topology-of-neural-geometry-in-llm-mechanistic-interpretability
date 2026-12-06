@@ -122,3 +122,24 @@ def test_far_points_outlier_proxy():
     a = rng.uniform(0, 2 * np.pi, 5)
     far = np.c_[3 * np.cos(a), 3 * np.sin(a), np.zeros(5)]
     assert far_points(np.r_[noisy, far], shape, 6.0) == 5
+
+
+def test_mst_edges_handles_duplicates_and_large_coplanar_3d():
+    # Regression (D16): coincident points emit zero-length MST edges and coplanar 3D N > 1000 falls back cleanly.
+    dup = np.array([[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [2.0, 0.0, 0.0]])
+    w, ij = invariants.mst_edges(dup)
+    assert len(w) == len(dup) - 1 and np.isclose(w.min(), 0.0)
+    rng = np.random.default_rng(11)
+    coplanar = np.c_[rng.normal(size=(1050, 2)), np.zeros(1050)]
+    w2, ij2 = invariants.mst_edges(coplanar)
+    assert len(w2) == len(coplanar) - 1 and np.all(np.isfinite(w2))
+
+
+def test_margin_ratio_edge_cases():
+    # Regression (D16): zero/negative margin with nu == 0 and NaN inputs.
+    from neurotopo.tda.ground_truth import margin_ratio
+    assert margin_ratio(0.0, 0.0) == 0.0
+    assert math.isinf(margin_ratio(-0.5, 0.0)) and margin_ratio(-0.5, 0.0) < 0
+    assert math.isinf(margin_ratio(0.5, 0.0)) and margin_ratio(0.5, 0.0) > 0
+    assert math.isnan(margin_ratio(float("nan"), 0.0))
+    assert math.isnan(margin_ratio(1.0, float("nan")))

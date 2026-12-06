@@ -1,6 +1,6 @@
 # Exp0 fitted-shape catalog and semantic coordinates (Method A)
 
-Date: 2026-11-15; wording corrected 2026-11-22 (independent audit, D14). Code: `src/neurotopo/analytic/`, `src/neurotopo/experiments/exp0_analytic.py`. Results: `results/exp0/`. Rules and derivations: [docs/analytic_topology.md](../docs/analytic_topology.md). Preregistration: sections 3, 5 and 6 (H1-A, H2-A).
+Date: 2026-11-15; wording corrected 2026-11-22 (independent audit, D14); dense-check spacing fix 2026-12-06 (independent audit, D16). Code: `src/neurotopo/analytic/`, `src/neurotopo/experiments/exp0_analytic.py`. Results: `results/exp0/`. Rules and derivations: [docs/analytic_topology.md](../docs/analytic_topology.md). Preregistration: sections 3, 5 and 6 (H1-A, H2-A).
 
 For synthetic arcs and caps, the target follows the catalog’s 0.98 closure convention. Cluster and polytope targets count centres or vertices. [Raw-domain sensitivity](../results/science/benchmark.csv)
 
@@ -26,9 +26,9 @@ Which catalog topology does the source assign to each fit, and which fits pass t
   - weekdays: R = 0.834, exact p = 0.003, winding 1, closure gap 0.80;
   - months: R = 0.931, winding 1, closure gap 0.04;
   - residues: R = 0.976, winding -1.
-- **Not specific:** 8 of 8 Gaussian-process controls fitted as helices also wind (R = 0.86–0.98), with closure gaps of 0.33–2.20 ([fig_exp0_helix](../docs/figures/fig_exp0_helix.png)).
+- **Not specific:** 8 of 8 Gaussian-process controls fitted as helices also wind (R = 0.86–0.98; 7 of 8 reach the minimum permutation p = 0.003 and one has p = 0.006), with closure gaps of 0.33–2.20 ([fig_exp0_helix](../docs/figures/fig_exp0_helix.png)).
 - **Colours (exploratory):** the cone frustum's azimuth aligns with hue (R = 0.984, winding 1). **Years:** the frustum's azimuth does not wind (winding 0).
-- **Numerical check:** agreement 0.970 over 234 shapes; 0.987 where the margin exceeds 4 sample spacings. The failures are apex cones whose 0.001-unit opening is below sampling resolution, and tori whose void needs more samples: their voids are born below the counting cut, but their persistence ratio (3.4–3.7) stays below the threshold of 4 (checked in the third audit, D9).
+- **Numerical check:** agreement 0.970 (227/234) over all shapes; 0.987 (227/230) where the margin exceeds 4 sample spacings. The failures are 4 near-apex cone frusta (r_bot > 0, catalog b1 = 1) whose narrow opening diameter (0.0025–0.0033) is below sampling resolution, and 3 tori whose void needs more samples: their voids are born below the counting cut, but their persistence ratio (3.4–3.7) stays below the threshold of 4 (checked in the third audit, D9).
 - **Synthetic eligibility.** A fraction 0.772 of the test clouds satisfies the catalog margin criterion. [Ground-truth parameter records](../results/exp0/)
 
 <!-- BEGIN:exp0_topology -->
@@ -61,20 +61,20 @@ Which catalog topology does the source assign to each fit, and which fits pass t
 | C3_llama_months_init | clusters | 6 | 0 | 0 | 6 | - | 6 points | 0.20 | no |
 | C3_llama_weekdays_init | polytope | 4 | 0 | 0 | 4 | - | 4 points | 1.67 | yes |
 | C3_tms_dense | polytope | 4 | 0 | 0 | 4 | - | 4 points | 2.38 | yes |
-| R1_gpt2_wpos | sphere | 1 | 0 | 1 | 2 | 0.00 | sphere | 1.89 | yes |
+| R1_gpt2_wpos | sphere | 1 | 0 | 1 | 2 | 0 | sphere | 1.89 | yes |
 | R2_grokking_WE | helix | 1 | 0 | 0 | 1 | - | point | 0.23 | no |
-| R3_tms_n20 | sphere | 1 | 0 | 0 | 1 | 0.00 | point | 0.16 | no |
+| R3_tms_n20 | sphere | 1 | 0 | 0 | 1 | 0 | point | 0.16 | no |
 | R3_tms_n6 | polytope | 6 | 0 | 0 | 6 | - | 6 points | 128.39 | yes |
 | R3_tms_n8 | polytope | 8 | 0 | 0 | 8 | - | 8 points | 13.47 | yes |
 | R4_llama_counting | ringing | 1 | 0 | 0 | 1 | - | point | 3.60 | yes |
 | R4b_pythia_counting | ringing | 1 | 0 | 0 | 1 | - | point | 6.49 | yes |
 | R5a_llama_weekdays | helix | 1 | 0 | 0 | 1 | - | point | 0.11 | no |
-| R5a_llama_weekdays_means | sphere | 1 | 0 | 0 | 1 | 0.00 | point | 0.09 | no |
+| R5a_llama_weekdays_means | sphere | 1 | 0 | 0 | 1 | 0 | point | 0.09 | no |
 | R5b_llama_months | helix | 1 | 0 | 0 | 1 | - | point | 0.11 | no |
 | R5b_llama_months_means | helix | 1 | 0 | 0 | 1 | - | point | 0.11 | no |
 | R5c_llama_days_time | ringing | 1 | 0 | 0 | 1 | - | point | 2.13 | yes |
-| R6_llama_years | cone | 1 | 1 | 0 | 0 | 0.00 | circle | 0.44 | no |
-| R7_llama_colors | cone | 1 | 1 | 0 | 0 | 0.00 | circle | 1.64 | yes |
+| R6_llama_years | cone | 1 | 1 | 0 | 0 | 0 | circle | 0.44 | no |
+| R7_llama_colors | cone | 1 | 1 | 0 | 0 | 0 | circle | 1.64 | yes |
 | R8a_llama_temperature | ringing | 1 | 0 | 0 | 1 | - | point | 1.79 | yes |
 | R8b_llama_age | clusters | 6 | 0 | 0 | 6 | - | 6 points | 0.47 | no |
 | R9_llama_truth_cities | ringing | 1 | 0 | 0 | 1 | - | point | 3.07 | yes |
@@ -106,7 +106,7 @@ Which catalog topology does the source assign to each fit, and which fits pass t
 | R6_llama_years | theta | hole | value in 7 bins | 0.536 | 0.200 | 0 | - |
 | R6_llama_years | theta | hole | value in 12 bins | 0.494 | 0.034 | 0 | - |
 | R6_llama_years | theta | hole | value mod 10 | 0.561 | 0.002 | 0 | - |
-| R6_llama_years | theta | hole | value mod 100 | 0.351 | 1.0e-05 | 0 | - |
+| R6_llama_years | theta | hole | value mod 100 | 0.365 | 1.0e-05 | 0 | - |
 | R7_llama_colors | theta | hole | hue | 0.984 | 1.0e-05 | 1 | - |
 <!-- END:exp0_alignment -->
 
@@ -138,7 +138,7 @@ Clouds per family and catalog Betti target (in brackets: resolvable, rho_A >= 1)
 
 - A nonzero-pitch helix fit is topologically an open curve. On the primary fits the pitch sets the margin. A small pitch-to-noise ratio flags poor separation under the heuristic. A claim about the topology of its offset requires an actual offset calculation. [Parameters and margins](../results/exp0/real_topology.csv)
 - For prompt-template designs (7 or 12 tight clusters), the coverage term of ν is dominated by the gaps between clusters, so a low ρ_A is largely a property of the design.
-- The concepts sit around the helix axis in cyclic order, but so do the indices of smooth random processes that the fitter also calls helices, with the same minimum permutation p and winding ±1.
+- The concepts sit around the helix axis in cyclic order, but so do the indices of smooth random processes that the fitter also calls helices (7 of 8 reach the same minimum permutation p = 0.003, and all 8 have winding ±1).
 - **Only months stand out by closure:** a gap of 0.04 radii, below the controls' range (0.33–2.20). The weekdays' gap (0.80) lies inside it.
 - Method A therefore cannot by itself establish a semantic hole here.
 

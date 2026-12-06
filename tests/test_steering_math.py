@@ -48,3 +48,17 @@ def test_registered_loop_bins_singleton_radius_and_missing_outcomes():
     assert metrics.cohort_verdict([None,None])=="unmeasured"
     assert metrics.cohort_verdict([True,None])=="incomplete"
     assert metrics.cohort_verdict([True,False])=="partially supported"
+
+
+def test_steering_loops_nan_boundary_and_nonsquare_basis():
+    # Regression (D16): NaNs, (-1e-17) % (2*pi) == 2*pi boundary angles, and non-square basis_k (D, k).
+    t = np.linspace(0, 2 * np.pi, 100, endpoint=False)
+    y = np.c_[np.cos(t), np.sin(t), np.zeros_like(t)]
+    t_edge = t.copy()
+    t_edge[0] = -1e-17
+    t_edge[1] = np.nan
+    lp = loops.loop_from_coordinate(y, t_edge, n_bins=12)
+    assert np.all(np.isfinite(lp(np.linspace(0, 2 * np.pi, 24))))
+    basis_k = np.eye(20)[:, :10]
+    rlp, plane = loops.random_loop(np.zeros(20), 1.5, basis_k, np.random.default_rng(7))
+    assert plane.shape == (2, 20) and abs(rlp.radius - 1.5) < 1e-6

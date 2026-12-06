@@ -88,3 +88,18 @@ def test_cyclic_order_p_is_an_upper_bound():
              for th in (spread, half)]
     assert math.isclose(rates[0], circular.cyclic_order_p(n))
     assert rates[1] == 0.0
+
+
+def test_circular_edge_cases_d16():
+    # Regression (D16): exact (-pi, pi] wrap, antipodal mean cancellation, NaN masking, and n <= 3 order p.
+    assert math.isclose(float(circular.wrap(np.array([-math.pi]))[0]), math.pi)
+    m = circular.concept_means(np.array([0.0, math.pi]), np.array([0, 0]), 1)
+    assert math.isnan(float(m[0]))
+    a = np.arange(113)
+    rng = np.random.default_rng(0)
+    assert math.isnan(circular.max_over_frequency_pvalue(np.full(113, np.nan), a, 113, kmax=56, mc=99, rng=rng))
+    theta_partial_nan = rng.uniform(-math.pi, math.pi, size=113)
+    theta_partial_nan[0] = np.nan
+    p = circular.max_over_frequency_pvalue(theta_partial_nan, a, 113, kmax=56, mc=99, rng=np.random.default_rng(1))
+    assert math.isfinite(p) and p > 0.05
+    assert circular.cyclic_order_p(2) == 1.0 and circular.cyclic_order_p(3) == 1.0

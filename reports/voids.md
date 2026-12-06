@@ -1,6 +1,6 @@
 # Voids: every void scored, the interesting ones shown (post hoc, deviation D10)
 
-Date: 2026-11-16. Author: Libor "Burny" Burian.
+Date: 2026-11-16; updated 2026-12-06 ([deviation D16](deviations.md): toy superposition models report feature counts rather than synthetic concept bins; exact 1-decimal subsample percentage for `C3_gpt2_wpos_init`). Author: Libor "Burny" Burian.
 - Every number is generated from `results/voids/` and `results/exp2/` by `run.py report`.
 - Code: `src/neurotopo/experiments/void_search.py` (`run.py voids`); representative shells and centres: `diagrams.alpha_h2_voids`; figures: `report/figures.py` (`fig_void_gallery`, `fig_void_life`, `fig_detected_voids`).
 - No model inference and no training. Everything uses the stored clouds and the stored Exp2 nulls.
@@ -15,7 +15,7 @@ The independent audit verified the displayed mod-two shell against its paired de
 
 For every void: its bar (birth, death), persistence ratio π = death / birth, representative shell (a closed surface of triangles, present at the birth radius and filled exactly at the death radius) and centre (the circumcentre of the tetrahedron that fills it; no point is closer to it than the death radius).
 - **p:** (1 + the number of null clouds whose largest void π is at least this void's π) / (M + 1), against the cloud's design-matched Exp2 null. For a cloud's most persistent void this is exactly Exp2's p (largest difference over the 44 clouds: 0.000). For other voids it is conservative.
-- **Empty middle:** death − birth, the radius of the ball around the centre that is still uncovered when the void closes.
+- **Empty middle:** death − birth, the radius of the ball around the centre that is still uncovered when the shell forms (at birth).
 - **Span of the cloud:** the bounding-box diagonal of the shell's corners divided by the cloud's.
 - **Concepts on the shell:** how many of the cloud's concepts have a point among the shell's corners.
 
@@ -33,10 +33,10 @@ For every void: its bar (birth, death), persistence ratio π = death / birth, re
 <!-- BEGIN:voids -->
 | id | void # (by pi) | reasons | birth | death | pi | p | empty middle (death - birth) | faces | shell corners | span of cloud | concepts on shell |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| R3_tms_n20 | 1 | significant, large | 0.628 | 0.923 | 1.470 | 0.001 | 0.295 | 30 | 17 of 20 points | 0.999 | 7 of 7 |
-| R3_tms_n6 | 1 | significant, large | 0.817 | 1.000 | 1.224 | 0.001 | 0.183 | 8 | 6 of 6 points | 1.000 | 6 of 7 |
-| R3_tms_n8 | 1 | significant, large | 0.849 | 0.998 | 1.176 | 0.001 | 0.150 | 12 | 8 of 8 points | 1.000 | 7 of 7 |
-| C3_tms_dense | 1 | significant | 0.986 | 0.987 | 1.001 | 0.019 | 7.8e-04 | 4 | 4 of 5 points | 0.959 | 4 of 7 |
+| R3_tms_n20 | 1 | significant, large | 0.628 | 0.923 | 1.470 | 0.001 | 0.295 | 30 | 17 of 20 points | 0.999 | — (feature directions) |
+| R3_tms_n6 | 1 | significant, large | 0.817 | 1.000 | 1.224 | 0.001 | 0.183 | 8 | 6 of 6 points | 1.000 | — (feature directions) |
+| R3_tms_n8 | 1 | significant, large | 0.849 | 0.998 | 1.176 | 0.001 | 0.150 | 12 | 8 of 8 points | 1.000 | — (feature directions) |
+| C3_tms_dense | 1 | significant | 0.986 | 0.987 | 1.001 | 0.019 | 7.8e-04 | 4 | 4 of 5 points | 0.959 | — (feature directions) |
 | C3_gpt2_wpos_init | 1 | significant | 0.137 | 0.198 | 1.437 | 0.020 | 0.060 | 74 | 39 of 1023 points | 0.169 | 7 of 7 |
 | C3_llama_weekdays_init | 1 | significant | 0.033 | 0.034 | 1.030 | 0.045 | 9.8e-04 | 4 | 4 of 49 points | 0.024 | 1 of 7 |
 | R5a_llama_weekdays_means | 1 | shape and meaning | 1.023 | 1.040 | 1.017 | 0.072 | 0.017 | 4 | 4 of 7 points | 0.927 | 4 of 7 |
@@ -49,9 +49,9 @@ For every void: its bar (birth, death), persistence ratio π = death / birth, re
   - Their voids are significant (they survive Benjamini–Hochberg over Exp2's 44 tests, q = 0.015).
   - They are the 3 largest, the shell spans the whole cloud, and every feature (or nearly every one) is a corner.
   - The features sit on or near the corners of a polytope, and nothing lies inside it.
-  - Significant means more void persistence than in Gaussian clouds of the same spread (D9). With so few points, such clouds rarely have any void at all.
+  - Significant means more void persistence than in Gaussian clouds of the same spread ([D9](exp8_audit3.md)). With so few points, such clouds rarely have any void at all.
 - **The other significant voids are what chance and degenerate inputs give:**
-  - GPT-2 positions at random init: p = 0.020, q = 0.18, back in 1% of subsamples;
+  - GPT-2 positions at random init: p = 0.020, q = 0.18, back in 0.5% of subsamples (1 of 200);
   - the dense toy model: with only 5 points, null clouds almost never have a void at all (the null's 95th percentile of the largest void π is 1.000), so a sliver of a void with π = 1.0008 gets p = 0.019;
   - the random-init weekdays: a tiny void inside one day's cluster.
 - **Shape and meaning without significance:** the 7 weekday centres and the 12 month centres each wall in a void spanning most of the cloud, with 4 of 7 days and 7 of 12 months on its shell, but neither is significant.
@@ -74,5 +74,5 @@ For a regular octahedron the void lives from √(2/3) ≈ 0.816 (the faces' circ
 ## Limitations
 
 - The rules are post hoc, and the per-void p-values are not corrected over the 4759 voids. Only the toy models' voids survive a correction (Exp2's BH over the 44 top voids).
-- "Concepts on the shell" for the toy models counts equal-width bins of feature index, which carry no meaning. The features themselves are what matters there: each point is one feature.
+- For the toy models of superposition, each point is one feature direction rather than a semantic concept; since [D16](deviations.md), `concepts on shell` is marked `— (feature directions)` (`n_concepts = 0`) instead of equal-width bins of feature index.
 - The shell and centre are one representative of each void, for display. The statistics never use them.

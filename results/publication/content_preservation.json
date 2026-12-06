@@ -7,13 +7,19 @@
   "original_paper_figures_retained": 21,
   "current_paper_figures": 22,
   "original_paper_citations_retained": 37,
-  "current_paper_citations": 43,
-  "changed_existing_result_json_checked": 13,
+  "current_paper_citations": 44,
+  "changed_existing_result_json_checked": 26,
   "changed_existing_explorer_json_checked": 45,
   "explorer_tables_checked_by_row_meaning": 44,
   "original_explorer_rows_verified": 264,
   "json_checked_per_record": true,
   "changed_existing_tables": {
+    "results/exp0/dense_check.csv": {
+      "rows": 234,
+      "previous_columns": 10,
+      "identity_column": "id",
+      "previous_populated_cells_excluding_identity": 2106
+    },
     "results/exp1/per_cloud.csv.gz": {
       "rows": 39000,
       "previous_columns": 27,
@@ -37,21 +43,40 @@
       "previous_columns": 11,
       "identity_column": "id",
       "previous_populated_cells_excluding_identity": 140
-    }
-  },
-  "changed_existing_arrays": {
-    "results/exp3/theta_B.npz": 2
-  },
-  "existing_array_shapes": {
-    "results/exp3/theta_B.npz": {
-      "R2_grokking_WE": [
-        113
+    },
+    "results/loops/all_loops.csv": {
+      "rows": 10729,
+      "previous_columns": 14,
+      "identity_column": [
+        "id",
+        "k"
       ],
-      "R7_llama_colors": [
-        900
-      ]
+      "previous_populated_cells_excluding_identity": 128748
+    },
+    "results/power/power_v2_simulation.csv": {
+      "rows": 1440,
+      "previous_columns": 10,
+      "identity_column": null,
+      "previous_populated_cells_excluding_identity": 14400
+    },
+    "results/power/power_v2_summary.csv": {
+      "rows": 36,
+      "previous_columns": 10,
+      "identity_column": null,
+      "previous_populated_cells_excluding_identity": 360
+    },
+    "results/voids/all_voids.csv": {
+      "rows": 4759,
+      "previous_columns": 16,
+      "identity_column": [
+        "id",
+        "k"
+      ],
+      "previous_populated_cells_excluding_identity": 66626
     }
   },
+  "changed_existing_arrays": {},
+  "existing_array_shapes": {},
   "readme_visible_figure_files": [
     "docs/figures/anim_clouds.gif",
     "docs/figures/anim_examples.gif",

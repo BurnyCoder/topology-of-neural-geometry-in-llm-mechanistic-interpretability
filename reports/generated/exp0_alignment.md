@@ -23,5 +23,5 @@
 | R6_llama_years | theta | hole | value in 7 bins | 0.536 | 0.200 | 0 | - |
 | R6_llama_years | theta | hole | value in 12 bins | 0.494 | 0.034 | 0 | - |
 | R6_llama_years | theta | hole | value mod 10 | 0.561 | 0.002 | 0 | - |
-| R6_llama_years | theta | hole | value mod 100 | 0.351 | 1.0e-05 | 0 | - |
+| R6_llama_years | theta | hole | value mod 100 | 0.365 | 1.0e-05 | 0 | - |
 | R7_llama_colors | theta | hole | hue | 0.984 | 1.0e-05 | 1 | - |

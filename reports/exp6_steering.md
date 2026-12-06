@@ -16,7 +16,7 @@ Whenever topology detects a hole in a concept cloud, moving the concept token's 
 - **Displacement:** h(Δ) = h + (γ(φ + Δ) − γ(φ)) · basisᵀ.
 - **Step 1, simulated steering** (`steering/offline.py`, `experiments/exp6_sim.py`): cross-validated nearest-centroid decoders and phase probes trained on the other prompts' stored activations. Postponed by the author, deviation D4.
 - **Step 2, model steering** (`steering/models.py`, `tasks.py`, `experiments/exp6_steering.py`):
-  - a forward hook on hidden_states[layer] of meta-llama/Llama-3.1-8B in bf16;
+  - a forward hook on `model.model.layers[layer - 1]` (whose output is `hidden_states[layer]`) of `meta-llama/Llama-3.1-8B` in bf16;
   - readouts over day, month and colour words;
   - the grokked modular-addition model, retrained with the source's recipe.
 - **Decision per dataset.** Compare mean alignment over prompts with random loops of matched centre and radius, using 100 random loops offline or 20 in the model. The observed loop must attain p < 0.05 and unit absolute winding on at least half the prompts. The third criterion differs by stage. Offline, at least half of steered steps on average must fall within the specified training-centroid radius. In the model, mean probability mass on the designated vocabulary must reach 0.5. The initial and memorised modular-addition checkpoints are model-phase controls. [Registered decision rules](preregistration.md) · [Offline folds and proximity rule](../src/neurotopo/steering/offline.py) · [Model intervention and readouts](../src/neurotopo/experiments/exp6_steering.py)

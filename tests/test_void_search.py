@@ -44,3 +44,13 @@ def test_octahedron_void_life():
     assert s4["voids"] == 0 and s4["tetrahedra"] > 0 and s4["pocket"] == 0
     assert life["loops_born"] == life["loops_dead_by_birth"] == 7
     assert len(life["y"]) - s2["edges"] + s2["triangles"] == 2                      # Euler characteristic 1 - 0 + 1
+
+
+def test_void_search_no_concepts_tms_and_truth_cities():
+    # Regression (D16): toy models report n_concepts = 0 (feature directions); truth_cities reports 2 binary classes.
+    df = pd.read_csv(config.path("results") / "voids" / "all_voids.csv")
+    tms = df[df["id"].str.contains("tms")]
+    assert len(tms) > 0 and (tms["n_concepts"] == 0).all() and (tms["shell_concepts"] == 0).all()
+    truth = df[df["id"] == "R9_llama_truth_cities"]
+    if len(truth):
+        assert (truth["n_concepts"] == 2).all()

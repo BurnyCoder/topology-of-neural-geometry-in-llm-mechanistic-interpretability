@@ -1,10 +1,10 @@
 # Worked example: how the loop and ring test works
 
-This page walks through every step behind the plain-language example figure in the [README](../README.md#what-we-found-in-plain-words) (`fig_examples`), on a toy cloud small enough to check by hand. An [interactive version](https://burnycoder.github.io/topology-of-neural-geometry-in-llm-mechanistic-interpretability/worked_example.html) lets you grow the balls yourself.
+This page walks through every step behind the plain-language example figure in the [README](../README.md#concrete-inputs-and-outputs) (`fig_examples`), on a toy cloud small enough to check by hand. An [interactive version](https://burnycoder.github.io/topology-of-neural-geometry-in-llm-mechanistic-interpretability/worked_example.html) lets you grow the balls yourself.
 
 - **Same code as the real data.** The toy is analysed by [`experiments/toy_example.py`](../src/neurotopo/experiments/toy_example.py) with exactly the functions that analyse the 44 real clouds. No model or stored activation is involved.
 - **Checked against closed forms.** [`tests/test_toy_example.py`](../tests/test_toy_example.py) checks the persistence bars, the null's floor, the alignment p-value and the winding number against formulas derived by hand.
-- **No hand-typed numbers.** Every number here comes from `results/toy/summary.json`; `uv run python run.py toy report site` regenerates this page, its figure and the interactive version.
+- **No hand-typed measured numbers.** Design constants (7 concepts, 3 prompts per concept) are fixed in `toy_example.py`; every measured distance, radius, ratio, p-value and angle comes from `results/toy/summary.json`, and `uv run python run.py toy report site` regenerates this page, its figure and the interactive version.
 - **Terms.** Every technical term is defined in [glossary.md](glossary.md); the same steps on the six real example clouds are replayed on the [examples page](https://burnycoder.github.io/topology-of-neural-geometry-in-llm-mechanistic-interpretability/examples.html).
 - **Primary reference for the idea.** Counting holes with persistent homology (grow balls around the points, record when each hole is born and when it is filled, and keep the holes that persist) is explained in the video [What is...persistent homology?](https://www.youtube.com/watch?v=w6Jx1vFp_Gk) (VisualMath). Steps 2–4 apply exactly that idea; watch it first if persistent homology is new to you.
 
@@ -159,7 +159,7 @@ Code: [`stats/circular.py`](../src/neurotopo/stats/circular.py) and `alignment.p
 - Not inside one cluster: 0.9708 > 0.3757.
 - Goes around once in the preregistered analysis: p = 0.0028, w = -1.
 
-The figure would title this cloud "ring: yes, goes around once: yes", in green. If only the relaxed `standard_range=False` traversal passed, the ring would be called "suggestive", as for months.
+The figure would title this cloud "3D alignment and winding" with "goes around once: yes", in green. If only the relaxed `standard_range=False` traversal passed, the title would be "3D loop; alignment only post hoc" in orange, as for months.
 
 ## What the toy does not show
 

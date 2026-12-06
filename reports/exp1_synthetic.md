@@ -1,5 +1,7 @@
 # H5 synthetic instrument comparison
 
+Date: 2026-11-15; audited 2026-11-26 (D15) and 2026-12-06 (D16: polytope excluded from per-dimension b1/b2 accuracy, joint chunk resampling harmonized in `outliers.json`). Code: `src/neurotopo/experiments/exp1_synthetic.py`, `src/neurotopo/science/benchmark.py`. Results: `results/exp1/`, `results/science/`.
+
 The registered target is the source's catalog vector at exported parameters. Eligibility requires ρ_A ≥ 1 and polytopes are scored on components alone. The majority and predicted-family targets and fixed persistence thresholds are determined on validation. The fixed-target sensitivity uses identical predictions and eligible test clouds. A cluster-bootstrap resample draws whole source generator chunks. [Registration](preregistration.md) · [Estimator implementation](../src/neurotopo/experiments/exp1_synthetic.py) · [Independent target reconstruction](../src/neurotopo/science/benchmark.py)
 
 ## Data and estimators
@@ -98,7 +100,7 @@ Resolvable fraction of test clouds: 0.772.
 
 The registered P minus Ba difference is -0.096 [-0.108, -0.084]. P minus Bb is -0.194 [-0.203, -0.185]. P exceeds the majority comparator by 0.063 [0.055, 0.071]. The methods vary in access to generator-specific information, so the comparisons are in-distribution. [Result table](../results/exp1/summary.json)
 
-The pinned generators report closed arcs and spheres at an angular fraction of 0.98. A positive gap remains for 1236 test arcs and 979 sphere-family objects labeled closed. Changing only those targets reverses P versus Bb on both families. The conditional flagged-cloud false-positive rate is 350/4144 with all eligible contractible targets. Flag status measures distance to a sampled shape and can be affected by sample size or family. This false-positive rate leaves the registered distance-to-measure ablation untriggered. The audit reports separate blob calibration by noise and size and exact-domain controls at a specified radius. [Paired intervals](../results/science/benchmark.csv) · [False-positive analysis](../results/science/false_positives.csv) · [Calibration](../results/science/blobs.csv) · [Known-domain controls](../results/science/analytic_controls.csv)
+The pinned generators report closed arcs and spheres at an angular fraction of 0.98. A positive gap remains for 1236 test arcs (1042 eligible) and 979 sphere-family objects (767 eligible) labeled closed. Changing only those targets reverses P versus Bb on both families. The conditional flagged-cloud false-positive rate is 350/4144 with all eligible contractible targets. Flag status measures distance to a sampled shape and can be affected by sample size or family. This false-positive rate leaves the registered distance-to-measure ablation untriggered. The audit reports separate blob calibration by noise and size and exact-domain controls at a specified radius. [Paired intervals](../results/science/benchmark.csv) · [False-positive analysis](../results/science/false_positives.csv) · [Calibration](../results/science/blobs.csv) · [Known-domain controls](../results/science/analytic_controls.csv)
 
 ![Comparison under catalog and unrounded angular labels](../docs/figures/fig_scientific_audit.png)
 
@@ -122,11 +124,11 @@ At the post hoc cutoff ρ_A ≥ 4, 18454 clouds from 12 families qualify. The tw
 
 Bb leads P when families count equally. The paired P minus Bb difference is -0.070 [-0.084, -0.056]. Against Ba the difference is -0.172 [-0.184, -0.160]. P's point estimate is slightly higher than Bb's when clouds count equally. [Paired comparisons on the high-margin subset](../results/exp1/summary.json)
 
-An additional diagnostic counts any detected loop even if the full vector is wrong. On eligible targets with catalog b₁ ≥ 1, P detects a loop in a fraction 0.162. On catalog b₁ = 0 it flags a fraction 0.019. These rates use the catalog convention for closure. [Margin subsets](../results/exp1/summary.json) · [Detection, false loops and their intervals](exp8_audit3.md)
+An additional diagnostic counts any detected loop even if the full vector is wrong. On eligible targets with catalog b₁ ≥ 1, P detects a loop in a fraction 0.162. On catalog b₁ = 0 it flags a fraction 0.018. These rates use the catalog convention for closure. [Margin subsets](../results/exp1/summary.json) · [Detection, false loops and their intervals](exp8_audit3.md)
 
 ![False positives among proxy-flagged and unflagged eligible contractible targets](../docs/figures/fig_exp1_outliers.png)
 
-For P the corrected flagged rate is 0.0845 (95% interval 0.0712 to 0.0977). The corresponding unflagged rate is 0.0445. That interval resamples eligible chunks jointly across both groups. The plotted error bars reproduce the experiment's separate resampling within each flag group. Both use the same point estimates. [Paired interval implementation](../src/neurotopo/science/cohorts.py) · [Plotted intervals](../results/exp1/outliers.json) The earlier cohort omitted eligible open arcs and caps. The proxy uses distances to the generating shape, and a dependence on sampling density can affect both the flag and detection. [Strata and denominators](../results/science/false_positive_strata.csv) · [All-cohort and six-family estimates](../results/science/false_positives.csv)
+For P the corrected flagged rate is 0.0845 (95% interval 0.0712 to 0.0977). The corresponding unflagged rate is 0.0445 (95% interval 0.0383 to 0.0511). Both `results/science/false_positives.csv` and `results/exp1/outliers.json` (since D16) resample eligible generator chunks jointly across both flag groups, so the plotted error bars and audit table agree identically. [Paired interval implementation](../src/neurotopo/science/cohorts.py) · [Plotted intervals](../results/exp1/outliers.json) The earlier cohort omitted eligible open arcs and caps. The proxy uses distances to the generating shape, and a dependence on sampling density can affect both the flag and detection. [Strata and denominators](../results/science/false_positive_strata.csv) · [All-cohort and six-family estimates](../results/science/false_positives.csv)
 
 ## How the outlier flag depends on its cutoff
 
