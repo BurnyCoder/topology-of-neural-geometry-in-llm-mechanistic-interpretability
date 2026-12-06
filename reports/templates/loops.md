@@ -1,6 +1,6 @@
 # Loops: every loop scored, the interesting ones shown (post hoc, deviation D11)
 
-Date: 2026-11-16. Author: Libor "Burny" Burian.
+Date: 2026-11-16; updated 2026-12-06 ([deviation D16](deviations.md): toy superposition models report feature counts rather than synthetic concept bins). Author: Libor "Burny" Burian.
 - Every number is generated from `results/loops/`, `results/exp2/` and `results/exp7_audit/` by `run.py report`.
 - Code: `src/neurotopo/experiments/loop_search.py` (`run.py loops`); representative cycles: `diagrams.alpha_h1_cycles`; figure: `report/figures.py` (`fig_loop_gallery`).
 - No model inference and no training. Everything uses the stored clouds and the stored Exp2 nulls.
@@ -34,15 +34,15 @@ For every loop: its bar (birth, death), persistence ratio π = death / birth, an
 - **The concepts wind once along a significant loop's drawn cycle.**
   - Months and the 12 month centres: {{loops.months.1.loop_concepts}} and {{loops.monthsmeans.1.loop_concepts}} of the 12 months lie on the cycle, and they wind once around it (winding {{loops.months.1.winding}} and {{loops.monthsmeans.1.winding}}).
   - Grokked residues: the {{loops.grok.1.loop_concepts}} residues on the cycle wind once (winding {{loops.grok.1.winding}}) in the order of the Fourier frequency θ_B found.
-  - **This check does not change any verdict.** These are the loops Exp2 found, and their verdicts come from the preregistered traversal (Exp3, θ_B):
-    - residues: "ring: yes", but not significant in 10 dimensions;
-    - colours: "ring: yes, but the RGB stimuli have it too" (D8);
-    - months: "loop: yes; ring: suggestive", because they go around once only with a setting relaxed after the first results (D9).
+  - **This check does not change any verdict.** These are the loops Exp2 found, and their verdicts come from the preregistered traversal (Exp3, θ_B; displayed in `fig_examples` via `report/examples.headline`):
+    - residues: "3D alignment and winding" (strict 3D traversal passes, but lacks the required ten-PC coordinate);
+    - colours: "3D loop; hue-aligned (RGB confound)" (the RGB stimuli have a hue-aligned loop too, [exp7_audit.md](exp7_audit.md), [D8](deviations.md));
+    - months: "3D loop; alignment only post hoc", because they go around once only with a setting relaxed after the first results ([D5/D9](deviations.md)).
   - The strict preregistered test passed for none of weekdays, months and residues ({{exp3.H1B}} of 3).
 - **Colours:** the hue loop is the most persistent loop of all (π = {{exp2.colors.top_pi1:2}}), {{loops.colors.1.loop_concepts}} of the {{loops.colors.1.n_concepts}} hues lie on its cycle, and they wind once ({{loops.colors.1.winding}}). It misses rule 3 only on span: its cycle spans {{loops.colors.1.extent:2}} of the cloud's bounding-box diagonal, which a few far-out points of the cloud stretch.
 - **Significant, but not a ring of concepts:**
-  - The toy models' loops are 4-cycles of their polytopes. With 8 features the cycle is close to a square: π = {{exp2.tmsn8.top_pi1:3}}, against 1/sin(π/4) = √2 ≈ 1.414 for a regular square.
-  - Days with times: a small loop inside one day's cluster ({{loops.daystime.1.loop_concepts}} of {{loops.daystime.1.n_concepts}} days on the cycle; audit D8).
+  - The toy models' loops are 4-cycles of their polytopes (each point is a feature direction, so `concepts on cycle` is marked `— (feature directions)` after D16). With 8 features the cycle is close to a square: π = {{exp2.tmsn8.top_pi1:3}}, against 1/sin(π/4) = √2 ≈ 1.414 for a regular square.
+  - Days with times: a small loop inside one day's cluster ({{loops.daystime.1.loop_concepts}} of {{loops.daystime.1.n_concepts}} days on the cycle; [audit D8](exp7_audit.md)).
   - The random-init grokking embedding: p = {{exp2.grokinit.p_top_loop}}, about what chance gives among 44 clouds.
 - **A second loop in the grokked residues** (p = {{loops.grok.1.p}} for the first, {{loops.grok.2.p}} for the second). In the order of θ_B's frequency its residues do not wind ({{loops.grok.2.winding}}). In the order of the network's five Fourier frequencies (exp7 audit: {{audit.grok.freqs}}), loop 1 winds once for frequencies {{loops.grok.loop1.wind1}} and loop 2 for {{loops.grok.loop2.wind1}}. On cycles this short ({{loops.grok.1.loop_concepts}} and {{loops.grok.2.loop_concepts}} of the 113 residues), several frequencies can give winding ±1, so the winding alone does not tell which frequency a loop belongs to.
 
@@ -50,4 +50,4 @@ For every loop: its bar (birth, death), persistence ratio π = death / birth, an
 
 - The rules are post hoc, and the per-loop p-values are not corrected over the {{loops.n_loops}} loops. The Benjamini–Hochberg correction applies to Exp2's top loops only.
 - Each path uses a shortest route through earlier edges together with its birth edge. {{sci.rep1.failed}} paths carry an older class past the assigned death. All selected gallery paths pass the boundary test. Their semantic winding still depends on the chosen representative. [Every certificate](../results/science/representatives.csv.gz)
-- A significant loop is not by itself a hole: the Gaussian null also flags many hole-free shapes (audit D9).
+- A significant loop is not by itself a hole: the Gaussian null also flags many hole-free shapes ([audit D9](exp8_audit3.md)).

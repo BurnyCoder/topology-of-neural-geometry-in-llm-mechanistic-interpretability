@@ -1,6 +1,6 @@
 # Where the labelled points sit on their fitted shapes (exploratory, deviation D4)
 
-Date: 2026-11-15; wording corrected 2026-11-22 (independent audit, D14). Code: `src/neurotopo/experiments/coords_check.py`. Results: `results/coords/`. No model is run: only the stored clouds and the source fits are used.
+Date: 2026-11-15; wording corrected 2026-11-22 (independent audit, D14); table formatting fixed 2026-12-06 (independent audit, D16). Code: `src/neurotopo/experiments/coords_check.py`. Results: `results/coords/`. No model is run: only the stored clouds and the source fits are used.
 
 ## Question
 
@@ -36,7 +36,8 @@ The author asked: project the original labelled points onto the fitted shape, an
 - **Days with times** (ringing curve): days are ordered *along* the open curve (ρ = {{coords.daystime.curve_parameter_s.day_of_week.rho:2}}, p = {{coords.daystime.curve_parameter_s.day_of_week.p}}); time of day also (ρ = {{coords.daystime.curve_parameter_s.time_of_day.rho:2}}).
 - **Colours** (cone): hue goes around the axis (R = {{coords.colors.azimuth.hue.R:3}}, winding {{coords.colors.azimuth.hue.winding}}). Height follows lightness (ρ = {{coords.colors.height_s.lightness.rho:2}}) more than saturation (ρ = {{coords.colors.height_s.saturation.rho:2}}).
 - **Ordinal sets:**
-  - counting: ρ = {{coords.counting.curve_parameter_s.value.rho:3}} along the curve;
+  - Llama counting: ρ = {{coords.counting.curve_parameter_s.value.rho:3}} along the curve;
+  - Pythia-410m counting: ρ = {{coords.pythia.curve_parameter_s.value.rho:3}} along the curve;
   - temperature: {{coords.temperature.curve_parameter_s.value.rho:3}};
   - GPT-2 positions (sphere fit): ordered from pole to pole, polar height {{coords.wpos.polar_height_z.value.rho:3}}; the positions trace a spiral curve on the fitted sphere;
   - years (cone): height {{coords.years.height_s.value.rho:2}}, no winding;

@@ -1,6 +1,6 @@
 # Exp7: second independent audit (post hoc, deviation D8)
 
-**Historical report · erratum, 26 November 2026.** This records an earlier analysis. Its family and loop comparisons use catalog labels and its Gaussian reference results apply to the simulated designs. The [independent audit](reviews/2026-11-26-scientific-audit.md) supersedes interpretations of raw angular topology, full-vector agreement, open-family false-positive denominators, uniform calibration and representative-cycle identity. The earlier author's tests and decisions remain part of the chronology.
+**Historical report · errata, 26 November & 6 December 2026.** This records an earlier post hoc analysis (D8). Its family and loop comparisons use catalog labels and its Gaussian reference results apply to the simulated designs. The [26 November 2026 audit](reviews/2026-11-26-scientific-audit.md) supersedes interpretations of raw angular topology, full-vector agreement, open-family false-positive denominators, uniform calibration and representative-cycle identity. Under [D16](deviations.md) (6 December 2026), `power2` was rerun with independent per-arrangement RNG seeds, the 3D closure-ratio denominator was aligned to the n − 1 consecutive steps (`steps[:-1]`), and the missing `concept_theta` field for residues is reported explicitly rather than as `0`. The earlier author's tests and decisions remain part of the chronology.
 
 
 Date: 2026-11-15. Author: Libor "Burny" Burian. Every number is generated from `results/exp7_audit/` and earlier results by `run.py report`. Code: `src/neurotopo/experiments/exp7_audit.py` (`run.py audit`). No model inference and no training: everything uses stored activations, stored results, and the colour prompts' RGB values recomputed from the source's prompt builder.
@@ -43,7 +43,7 @@ We ran Method B on the prompts' own RGB values (the hex-code digits), with conce
   - preregistered setting: {{audit.rgb.thetaB.prereg}};
   - relaxed setting: {{audit.rgb.thetaB.relaxed}}. DREiMac's most persistent Rips class on this regular grid is not the hue loop, so the hue winding is read from the hue means instead.
 
-**Reading.** The hue loop and its order are properties of the stimulus set. The activation loop is less persistent than the input's ({{audit.llama_over_rgb:2}} of its π). The colour result therefore shows that layer 19 of Llama-3.1-8B *preserves* the hue circle of its input. It is not evidence that the model *constructs* a cyclic hue code.
+**Reading.** The hue loop and its order are properties of the stimulus design (HLS with saturation ≥ 0.4). The earlier D8 draft compared the activation loop's raw ratio directly against the 3D RGB cloud's ({{audit.llama_over_rgb:2}}×) and referred to "the input"; [D9](exp8_audit3.md) §5 retracted that cross-dimension comparison because the RGB cloud is 3D by construction whereas the activation cloud is a projection of 4,096 dimensions, and the model reads hex-code tokens rather than raw RGB vectors. The colour result therefore shows that layer 19 of Llama-3.1-8B preserves a hue-ordered loop compatible with its stimulus design, not independent evidence that the model constructs a cyclic hue code.
 
 Separating the two needs model inference, which is postponed:
 - a random-init Llama on the same prompts;
@@ -72,7 +72,7 @@ For prompt-template designs the loop statistic is the largest persistence ratio 
 - **Overlap of the relaxed-range θ_B class with the significant alpha bar** (the check of preregistration §4.6, extended to D5):
   - months {{audit.ph.months.3d.overlap}}, residues {{audit.ph.grok.3d.overlap}}, colours {{audit.ph.colors.3d.overlap}};
   - weekdays {{audit.ph.weekdays.3d.overlap}}, days_time {{audit.ph.daystime.3d.overlap}}.
-  - Concepts with a constant coordinate (circular mean exactly 0) in the claimed records: months {{audit.ph.months.3d.constant}}, residues {{audit.ph.grok.3d.constant}}, colours 3D {{audit.ph.colors.3d.constant}}, colours top-10 {{audit.ph.colors.top10.constant}}.
+  - Concepts with a constant coordinate (circular mean exactly 0) in the claimed records: months {{audit.ph.months.3d.constant}}, residues {{audit.ph.grok.3d.constant}} (not applicable: frequency-reordered residue alignment omits per-concept angles; 0 uncovered points), colours 3D {{audit.ph.colors.3d.constant}}, colours top-10 {{audit.ph.colors.top10.constant}}.
 
 ## 3. Residues mod 113: an unstable view, not a weak circle
 
@@ -107,9 +107,9 @@ Exp2 compared subsamples of 80% of the points with the full-size null's 95th per
 
 ## 7. The power argument for weekdays
 
-The README quoted "only 15%" for the simulated cell closest to the weekdays' top-3 variance. More precisely:
+The earlier README quoted "only 15%" for the simulated cell closest to the weekdays' top-3 variance. With the current D16 independent-seed `power2` run:
 - That cell has top-3 share {{audit.power.k7.ring.nearest_top3:3}}, against the real {{audit.power.k7.ring.real_top3:3}}.
-- It passes in {{audit.power.k7.ring.nearest_loop:2}} of 40 replicates, with an exact 95% CI of {{audit.power.k7.ring.ci_lo:2}}–{{audit.power.k7.ring.ci_hi:2}}.
+- It passes in {{audit.power.k7.ring.nearest_count}} of {{audit.power.reps}} replicates ({{audit.power.k7.ring.nearest_loop:2}}), with an exact 95% CI of {{audit.power.k7.ring.ci_lo:2}}–{{audit.power.k7.ring.ci_hi:2}}.
 - Linear interpolation to the real share gives {{audit.power.k7.ring.interp_loop:2}}.
 - The simulated within-cluster noise is isotropic in 4,096 dimensions, so the simulated clusters are much tighter in the top-3 PCs than the real weekday clusters.
 
@@ -137,10 +137,10 @@ Preregistration section 5 defines a descriptive closure ratio: d(last, first) / 
   - But colours, whose loop is the clearest in the top-3 PCs, score {{audit.closure.colors:2}}, and the structureless random-init controls sit near 1 (weekdays init {{audit.closure.weekdaysinit:2}}).
   - A single last-to-first distance in thousands of dimensions does not decide closure.
 
-## What changed in the documentation
+## What changed in the documentation (historical D8 record)
 
-- README, summary, per-dataset findings, the Exp1/2/3 reports and the paper now say:
-  - the colour loop is inherited from the stimuli;
+- Following D8, the README, summary, per-dataset findings, Exp1/2/3 reports and paper were updated to state:
+  - the colour loop is confounded by the stimulus design;
   - weekdays and days with times have no ring of days;
   - months have a significant loop, not necessarily a closed ring;
   - the open-curve controls were never at risk, and the random-init networks give the calibration;
@@ -148,8 +148,8 @@ Preregistration section 5 defines a descriptive closure ratio: d(last, first) / 
   - 10D winding holds for colours only;
   - the power numbers come with CIs;
   - the ρ_A ≥ 4 subset is post hoc and has no tori.
-- "× chance" is now "× the null's 95th percentile".
-- The example figure no longer labels the days_time within-cluster loop as a ring.
+- "× chance" was replaced by "× the null's 95th percentile".
+- The example figure stopped labeling the days_time within-cluster loop as a ring. (Later revisions D9, D15 and D16 further refined figure titles and wording.)
 
 ## Learnings
 

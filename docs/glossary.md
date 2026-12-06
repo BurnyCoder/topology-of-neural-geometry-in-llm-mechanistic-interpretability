@@ -13,7 +13,7 @@ This page explains the method and every technical term used in the [README](../R
    - A loop counts as significant only if it persists longer than the most persistent loop of most random clouds built to match the data's design (a Monte Carlo null).
 4. **Check where the loop lives.** If it dies before any two concepts' balls first touch, its representative lies within a single concept's points.
 5. **Travel around the hole.** Give every point an angle around the loop, then ask whether the concepts sit around it in their natural order (Monday, Tuesday, …) and go around exactly once.
-6. **Say what was found.** The words loop, ring, goes around once and suggestive have the strict meanings defined at the end of this page.
+6. **Say what was found.** The verdict terms (loop, goes around once, and the historical shorthand ring/suggestive) have the strict meanings defined at the end of this page.
 
 ## Data
 
@@ -54,7 +54,7 @@ The source project fitted each cloud with one of 13 parametrised families: blob,
 χ = b0 − b1 + b2 (the Euler–Poincaré formula, [Hatcher 2002](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Thm 2.44). One number that summarises the Betti numbers: 2 for a sphere, 0 for a circle or a torus, 1 for a disc. For Method B this alternating sum uses filtered estimates and is a descriptive summary. Establishing the Euler characteristic of an actual space requires its full Betti numbers.
 
 ### Genus
-For a connected closed orientable surface, χ = 2 − 2g and g counts handles: 0 for a sphere, 1 for a torus. "–" when the space is not a closed surface.
+For a connected compact orientable surface with n_∂ boundary circles, χ = 2 − 2g − n_∂ and g counts handles: 0 for a sphere, disc, cap or frustum/annulus, 1 for a torus ([Hatcher 2002](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), ch. 2; [analytic_topology.md](analytic_topology.md)). For Method B, the surface-conditional formula g = (2 − χ)/2 applies only when the filtered counts match a closed orientable surface (n_∂ = 0). "–" when the space is not an orientable surface.
 
 ### Homotopy type and Betti label
 Two spaces have the same **homotopy type** if one can be continuously deformed into the other, for example a circle, an annulus and a solid torus, or a point and a disc ([Hatcher 2002](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), ch. 0). No homotopy invariant, homology included, can tell such spaces apart.
@@ -108,7 +108,7 @@ For a positive alpha H1 interval the drawing closes its birth edge by an earlier
 
 ### Representative void
 One closed surface of triangles that encloses a given void (an H2 bar). The explorer draws it as a see-through shell in the void's own colour while the void is alive, so each triangle in the persistence diagram can be matched with a shell in the cloud.
-- In ℝ³ a void is an empty region of space walled in by the complex (Alexander duality; Edelsbrunner & Harer 2010, *Computational Topology*, ch. V). The region is found just after the triangle that closes the void enters: start in the tetrahedron whose entry fills the void (both come from GUDHI's persistence pairs) and move to neighbouring tetrahedra through triangles that have not entered yet. The triangles where this stops are the shell.
+- In ℝ³ a void is an empty region of space walled in by the complex (Alexander duality; [Edelsbrunner & Harer 2010](https://doi.org/10.1090/mbk/069), *Computational Topology*, ch. V). The region is found just after the triangle that closes the void enters: start in the tetrahedron whose entry fills the void (both come from GUDHI's persistence pairs) and move to neighbouring tetrahedra through triangles that have not entered yet. The triangles where this stops are the shell.
 - Every shell triangle is in the complex when the void is born, and the shell is filled in exactly when that tetrahedron enters, so it carries the void for its whole bar.
 - **The void's empty middle** (the blue ball in the README's void figure): the centre of the sphere through that tetrahedron's 4 corners. No point lies inside that sphere (a Delaunay property), so no point is closer to the centre than the death radius d. At the birth radius b, a ball of radius d − b around the centre is therefore still uncovered, and that centre is reached at radius d.
 - A void has many such shells; this one is for display, and the statistics never use it.
@@ -178,18 +178,18 @@ The initial registration precedes the recorded analyses. Amendments A1–A2 disc
 ## Verdict words
 
 ### Loop
-The cloud's most persistent loop has p < 0.05 against the design-matched Monte Carlo null. This alone is not evidence of a hole: the null also rejects many hole-free shapes such as curved sheets and caps (deviation D9).
+The cloud's most persistent loop has p < 0.05 against the design-matched Monte Carlo null. This alone is not evidence of a hole: the null also rejects many hole-free shapes such as curved sheets and caps ([deviation D9](../reports/deviations.md)).
 
 ### Ring
-The earlier galleries used this shorthand for a projected loop and aligned labels. Neither measurement determines whether the underlying full-dimensional concept space is a closed continuous curve.
+Earlier galleries used this shorthand for a projected loop and aligned labels. Neither measurement determines whether the underlying full-dimensional concept space is a closed continuous curve.
 
 ### Goes around once
 Alignment p < 0.05 and winding number ±1 for the concept variable.
 
 ### Suggestive
-A loop through the clusters that the concept goes around once only in a post hoc analysis (as for months).
+Earlier versions used this shorthand for a loop through the clusters that the concept goes around once only in a post hoc analysis (as for months; now labelled "3D loop; alignment only post hoc").
 
 ## Statistics
 
 ### Holm and Benjamini-Hochberg
-Corrections for testing many hypotheses with valid marginal p-values. Holm controls the chance of any false positive among the primary tests. Benjamini–Hochberg controls the expected share of false positives among the exploratory tests (its adjusted values are called q), for independent tests or tests with positive regression dependence ([Benjamini & Yekutieli 2001](https://doi.org/10.1214/aos/1013699998)).
+Corrections for testing many hypotheses with valid marginal p-values. The step-down [Holm (1979)](https://www.jstor.org/stable/4615733) procedure controls the family-wise error rate (the chance of any false positive) among the primary tests. The [Benjamini & Hochberg (1995)](https://doi.org/10.1111/j.2517-6161.1995.tb02031.x) procedure controls the expected share of false positives among the rejected hypotheses (false discovery rate; its adjusted values are called q), for independent tests or tests with positive regression dependence ([Benjamini & Yekutieli 2001](https://doi.org/10.1214/aos/1013699998)).

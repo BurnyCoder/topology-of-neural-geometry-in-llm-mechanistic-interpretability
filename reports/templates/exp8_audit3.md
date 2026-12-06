@@ -1,6 +1,6 @@
 # Exp8: third independent audit (post hoc, deviation D9)
 
-**Historical report · erratum, 26 November 2026.** This records an earlier analysis. Its family and loop comparisons use catalog labels and its Gaussian reference results apply to the simulated designs. The [independent audit](reviews/2026-11-26-scientific-audit.md) supersedes interpretations of raw angular topology, full-vector agreement, open-family false-positive denominators, uniform calibration and representative-cycle identity. The earlier author's tests and decisions remain part of the chronology.
+**Historical report · errata, 26 November & 6 December 2026.** This records an earlier post hoc analysis (D9). Its family and loop comparisons use catalog labels and its Gaussian reference results apply to the simulated designs. The [26 November 2026 audit](reviews/2026-11-26-scientific-audit.md) supersedes interpretations of raw angular topology, full-vector agreement, open-family false-positive denominators, uniform calibration and representative-cycle identity. Under [D16](deviations.md) (6 December 2026), `polytope` was excluded from `false_loop` (matching H5) with contractible-only `false_loop_contractible` reported alongside it, cluster-null `top3` matching became per-arrangement, and the 2D centre closure-ratio median uses the n − 1 consecutive steps (`steps[:-1]`). The earlier author's tests and decisions remain part of the chronology.
 
 
 Date: 2026-11-15. Author: Libor "Burny" Burian.
@@ -61,6 +61,8 @@ Results on resolvable clouds, with cluster-bootstrap 95% CIs over generator chun
 | S (Rips universal; all) | {{audit3.S.sens:3}} [{{audit3.S.sens_lo:3}}, {{audit3.S.sens_hi:3}}] | {{audit3.S.fpr:3}} [{{audit3.S.fpr_lo:3}}, {{audit3.S.fpr_hi:3}}] |
 | Ba (tuned threshold; all) | {{audit3.Ba.sens:3}} [{{audit3.Ba.sens_lo:3}}, {{audit3.Ba.sens_hi:3}}] | {{audit3.Ba.fpr:3}} [{{audit3.Ba.fpr_lo:3}}, {{audit3.Ba.fpr_hi:3}}] |
 
+*(D16 breakdown: the table excludes `polytope` from `false_loop` to match H5. Restricting further to contractible catalog targets with `(b0, b1, b2) = (1, 0, 0)` gives `false_loop_contractible` = {{audit3.mc.fpr_contr:3}} [{{audit3.mc.fpr_contr_lo:3}}, {{audit3.mc.fpr_contr_hi:3}}] (n = {{audit3.mc.fpr_contr_n}}) for MC and {{audit3.P.fpr_contr:3}} (n = {{audit3.P.fpr_contr_n}}) for P.)*
+
 - **Which hole-free shapes MC flags:**
   - observed rates for blobs {{audit3.mc.fam.blob_b0:2}}, lines {{audit3.mc.fam.line_b0:2}} and open curves {{audit3.mc.fam.ringing_b0:2}}. The fitted covariance precludes assuming exact calibration.
   - open arcs {{audit3.mc.fam.arc_b0:2}}, polytopes {{audit3.mc.fam.polytope_b0:2}}, discs {{audit3.mc.fam.disc_b0:2}}, helices {{audit3.mc.fam.helix_b0:2}};
@@ -80,7 +82,7 @@ Results on resolvable clouds, with cluster-bootstrap 95% CIs over generator chun
 
 Months, weekdays, days_time and colours use the cluster-centre null (design a): concept means are redrawn from a Gaussian with their covariance, and residuals are kept. Is it fooled by evenly spread centres without a hole?
 
-**Design.** The corrected power simulation (power2, D6), with five arrangements of the k concept centres in 3D:
+**Design.** A fresh five-arrangement simulation in `exp8_null_specificity.py` (modeled on `power2`, D6, using independent seeds in D16), placing the k concept centres in 3D:
 - a ring (positive control);
 - an open 300° arc;
 - a hemisphere cap (evenly spread, Fibonacci lattice);
@@ -111,7 +113,7 @@ The tables are at the end of this report. At the cell nearest the real top-3 sha
 
 - **Colours.** The loop (π = {{exp2.colors.top_pi1:2}}, cluster-centre null) is far beyond the false-loop range of section 1, the 36 hue centres alone have π = {{audit.loc.colors.means_pi:2}}, and hue winds once in the preregistered θ_B. **Stands,** with the stimulus confounder of D8.
 - **Residues mod 113.** The loop test alone (π = {{exp2.grok.top_pi1:2}}, design b) is inside the false-loop range, so it is not evidence of a hole by itself. The residues go around it once at frequency {{exp3.grok.thetaB.k}} (R = {{exp3.grok.thetaB.R:2}}, Holm p = {{exp3.grok.B.holm}}), against a null that shuffles residues. That matches the known Fourier circles of grokked networks. **Stands,** on the traversal.
-- **Months.** A loop through the month centres (π = {{exp2.months.top_pi1:2}}). Section 2 makes hole-free centres an unlikely source of it. But ring vs nearly closed arc is undecided, and the months go around it only post hoc. **"Ring: suggestive"** (the README and figure said "ring: yes").
+- **Months.** A loop through the month centres (π = {{exp2.months.top_pi1:2}}). Section 2 makes hole-free centres an unlikely source of it. But ring vs nearly closed arc is undecided, and the months go around it only post hoc. (In D9 this was downgraded from "ring: yes" to "ring: suggestive"; later display revisions replaced both labels with "3D loop; alignment only post hoc".)
 - **Days with times, weekdays:** unchanged. There is no ring of days.
 - **Controls.** Unchanged. Open curves (ordinal sets, random processes) are almost never flagged even by the design-(b) null (open curves {{audit3.mc.fam.ringing_b0:2}}, lines {{audit3.mc.fam.line_b0:2}}).
 - **Exploratory loops in small sets** (toy-model polytopes, the 12 month means): read them with section 1 in mind. Polytopes are flagged {{audit3.mc.fam.polytope_b0:2}} of the time.
@@ -127,7 +129,7 @@ The tables are at the end of this report. At the cell nearest the real top-3 sha
 
 - **Wording.** The model reads hex codes, not RGB vectors. The hole around the grey axis belongs to the stimulus design (HLS with saturation ≥ 0.4), not literally to "the input". The accurate statement: any continuous encoding of the stimulus colour would have this loop, so the loop does not show a hue circle beyond the stimuli's.
 - **Statistic.** "The 36 hue means wind once around the RGB loop" uses their angle in PC1–PC2 (R = {{audit.rgb.means_R:2}}), not θ_B. DREiMac builds no usable coordinate on the RGB cloud: {{audit.rgb.thetaB.prereg}} (preregistered), {{audit.rgb.thetaB.relaxed}} (relaxed). The RGB loop is the strongest in the study (alpha π = {{audit.rgb.pi:2}}), but 200 landmarks raise its Rips birth. So "no coordinate" in condition (b) cannot be read as "no loop".
-- **Comparing persistence.** The D8 text called the activation loop "weaker than the input's" ({{audit.llama_over_rgb:2}} of its π). One cloud is 3D by construction and the other a projection of 4,096 dimensions, so that ratio is not a measure of information loss. The sentence is removed.
+- **Comparing persistence.** The earlier D8 draft called the activation loop "weaker than the input's" ({{audit.llama_over_rgb:2}} of its π). One cloud is 3D by construction and the other a projection of 4,096 dimensions, so that ratio is not a measure of information loss. That claim was retracted from active summaries (and marked superseded in [exp7_audit.md](exp7_audit.md) §1).
 
 ## 6. Exp1: the family comparison
 
@@ -142,32 +144,21 @@ All are now listed.
 - **Hypothesis.** Exp0's dense check misses the void of {{audit3.tori.n}} ground-truth tori. The audit suspected the counting cut (bars born above margin/4), which would fail for fat tori whose margin is 2(R − r).
 - **Result.** Refuted. The margin of all three is set by {{audit3.tori.terms}}. The voids are born at {{audit3.tori.birth_over_cut_min:2}}–{{audit3.tori.birth_over_cut_max:2}} of the cut ({{audit3.tori.n_above_cut}} above it), but their persistence ratio is {{audit3.tori.pi_min:1}}–{{audit3.tori.pi_max:1}}, below the counting threshold of 4.
 - This is what the Exp0 report already said: these tori need more samples.
-- One remaining diagnostic detail: `margin_over_spacing` estimates the sample spacing on the first 2,000 of the 10,000 points, which overstates the spacing.
+- One diagnostic detail identified here — `margin_over_spacing` previously estimating surface spacing on only the first 2,000 of 10,000 points — was fixed in [D16](deviations.md) (`exp0_analytic.py`), raising resolved dense-check agreement from 225/228 to {{exp0.dense_agree_resolved_n}}/{{exp0.dense_n_resolved}}.
 
-## 8. Minor fixes
+## 8. Minor fixes (historical D9 record)
 
-- "A ring passes the loop test in 0.15 of 40 replicates" now reads "in {{audit.power.k7.ring.nearest_count}} of 40 replicates ({{audit.power.k7.ring.nearest_loop:2}})".
-- "Random placements pass at most 0.07" was 0.075 rounded down. It now shows {{power2.weekdays.random_loop_max:3}}.
+- "A ring passes the loop test in 0.15 of 40 replicates" was corrected to state exact replicate counts (currently {{audit.power.k7.ring.nearest_count}} of {{audit.power.reps}} replicates, {{audit.power.k7.ring.nearest_loop:2}}, under D16 independent-seed `power2`).
+- "Random placements pass at most 0.07" (previously 0.075 rounded down) was corrected to 3 decimals (currently {{power2.weekdays.random_loop_max:3}}).
 
 ## Tables
 
 <!-- BEGIN:audit3 -->
 <!-- END:audit3 -->
 
-## What changed in the documentation
+## What changed in the documentation (historical D9 record)
 
-- **README:**
-  - The two questions now say "loop" and define "ring" as a loop that the concept also goes around.
-  - Months: "ring: suggestive". Residues: the ring rests on the traversal.
-  - Instrument check: MC null false-loop rate.
-  - Exp1 family comparison complete.
-  - Colour confounder wording; weekday caption; power wording.
-  - New to-do: a hole-specific null.
-- **Example figure:** "ring: yes" only where the concept goes around the loop in the preregistered analysis. The months panel now reads "loop: yes; ring: suggestive".
-- **Other documents:**
-  - findings per dataset, summary, Exp1 report and paper: the same corrections;
-  - the paper adds a specificity paragraph and a limitation;
-  - deviations: D9.
+- Following D9, the README, example figure, summary, per-dataset findings, Exp1 report, paper and deviations log were updated to define "loop" vs "ring" explicitly, add the MC null false-loop rate, complete the Exp1 family comparison, refine the colour confounder wording and weekday caption, and add a hole-specific null to the to-do list. (Later revisions D15 and D16 further replaced "ring"/"suggestive" shorthand in figure verdicts with explicit 3D alignment labels.)
 
 ## Learnings
 

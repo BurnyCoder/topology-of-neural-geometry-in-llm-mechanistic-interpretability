@@ -1,11 +1,11 @@
 # Exp2: persistent-homology invariants of the 44 real clouds (Method B)
 
-Date: 2026-11-15; wording corrected 2026-11-22 (independent audit, D14). Code: `src/neurotopo/experiments/exp2_invariants.py`, `realdata.py`. Results: `results/exp2/`, with nulls cached in `results/nulls/`.
+Date: 2026-11-15; wording corrected 2026-11-22 (independent audit, D14) and 2026-12-06 (independent audit, D16). Code: `src/neurotopo/experiments/exp2_invariants.py`, `realdata.py`. Results: `results/exp2/`, with nulls cached in `results/nulls/`. Rules: [preregistration](preregistration.md) · [validation tuning](../results/power/val_tuning.json).
 
 ## Method
 
-- **Alpha diagrams** (H0–H2, radius units) of each source-identical, RMS-normalised top-3 PCA cloud. The recomputed clouds match the source's stored points to better than 1e-3 of their scale.
-- **Significance:** the maximum persistence ratio π = death/birth is compared with 999 draws of a design-matched null.
+- **Alpha diagrams** (H0–H2, radius units) of each source-identical, RMS-normalised top-3 PCA cloud. The recomputed clouds match the source's stored points within the 1e-3 guard (`tests/test_pca.py` enforces 1e-4; largest measured coordinate deviation across all 44 clouds: {{exp2.source_dev_max}}).
+- **Significance:** the maximum persistence ratio π = death/birth ([Bobrowski & Skraba 2023](https://doi.org/10.1038/s41598-023-37842-2)) is compared with 999 draws of a design-matched null.
   - Cluster-centre null for prompt-template designs: weekdays, months, days_time, colours (concept = hue), and the random-init weekday and month controls.
   - Full-dimensional matched-covariance Gaussian for everything else.
   - Every null draw passes through the same top-3 PCA normalisation.
@@ -27,7 +27,7 @@ The fitted Gaussian or cluster-centre reference preserves specified covariance o
 
 ## Where the features occur
 
-![Observed projections and their alpha persistence diagrams](../docs/figures/fig_real_gallery.png)
+![Observed projections and their alpha persistence-ratio strip plots](../docs/figures/fig_real_gallery.png)
 
 ![Leading loop statistics against fitted null draws](../docs/figures/fig_null_tests.png)
 
