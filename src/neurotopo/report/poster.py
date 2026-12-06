@@ -48,8 +48,9 @@ DATA = [
     "principal components (PCs). A point is a hidden state from one prompt (or a class mean), or one row or "
     "column of a weight matrix.",
     "• Language models: Llama-3.1-8B hidden states (weekdays, months, days with times, colours, years, counting, "
-    "temperature, age, true/false city statements), Pythia-410M counting, GPT-2 positional embeddings.",
-    "• Toy networks: grokked modular addition (one embedding per residue mod 113), toy models of superposition.",
+    "temperature, age, true/false city statements), Pythia-410M counting, GPT-2 positional weight rows.",
+    "• Toy networks: grokked modular addition (one embedding per residue mod 113), toy models of superposition "
+    "(feature weight directions).",
     "• Controls: random-initialization and memorization checkpoints, a dense toy model, and {{poster.n_c1}} random "
     "walks and Gaussian processes."]
 METHOD_A = [
@@ -58,8 +59,8 @@ METHOD_A = [
     "at the noise level (margin ratio ρ_A ≥ 1)."]
 METHOD_B = [
     "Alpha-complex persistent homology over 𝔽₂ (GUDHI) scores the most persistent loop by its death/birth ratio. It "
-    "is ranked against Monte Carlo clouds that share the sampling design, with Benjamini–Hochberg adjustment "
-    "across datasets."]
+    "is ranked against design-matched Monte Carlo clouds (registered gate: nominal p < 0.05; Benjamini–Hochberg "
+    "q < 0.05 is reported post hoc across all 44 clouds)."]
 TRAVERSAL = [
     "A circular coordinate θ (DREiMac, cohomology over 𝔽₄₇) is averaged per concept. The concepts must align with "
     "the semantic order (alignment R, label-permutation p, Holm over the six registered alignments) and wind once "
@@ -89,9 +90,9 @@ RESULTS = [
     "• The registered H1-B criteria tell cyclic from ordinal sets with balanced accuracy {{exp3.H4.conj_B:2}}, the "
     "chance level. Methods A and B agree on the full Betti vector for {{sci.h4_full}}/{{sci.n_real}} clouds."]
 BENCHMARK = [
-    "{{exp0.test_clouds}} test clouds from {{exp0.test_families}} shape families with known Betti numbers, scored on "
-    "the {{exp1.n}} resolvable ones: exact Betti-vector accuracy averaged over families, with 95% generator-chunk "
-    "bootstrap intervals."]
+    "{{poster.test_clouds_comma}} test clouds from {{exp0.test_families}} shape families with known Betti numbers, "
+    "scored on the {{poster.n_eligible_comma}} resolvable ones: exact Betti-vector accuracy averaged over families, "
+    "with 95% generator-chunk bootstrap intervals."]
 BENCHMARK_FINDINGS = [
     "• P beats the majority control Bc (P − Bc = {{exp1.diff.Bc:3}}) but trails the tuned threshold Ba "
     "({{exp1.diff.Ba:3}}) and the fitted-family baseline Bb ({{exp1.diff.Bb:3}}).",
@@ -183,7 +184,7 @@ def fig_poster() -> None:
         "homology (B)."], nums, weight="bold")
     ax = fig.add_axes([X[2] + 0.07, y - 0.205, WIDTH - 0.07, 0.17])
     figures.role_grid(ax, k=1.45)
-    ax.set_xlabel("datasets meeting each stage\n(tests: higher is support; controls: lower is better)", fontsize=11)
+    ax.set_xlabel("34 registered & exploratory-cyclic sets meeting each stage\n(tests: higher is support; controls: lower is better)", fontsize=10.5)
     _block(fig, X[2], y - 0.245, None, RESULTS, nums)
     # Column 4: synthetic benchmark, conclusions, references.
     y = _block(fig, X[3], TOP, "6  Synthetic benchmark", BENCHMARK, nums)

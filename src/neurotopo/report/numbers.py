@@ -51,6 +51,7 @@ def collect() -> dict:
         n["exp0.dense_agree"] = dc["dense_check_agreement_all"]
         n["exp0.dense_agree_resolved"] = dc["dense_check_agreement_margin_ge_4_spacings"]
         n["exp0.dense_n"] = dc["dense_check_n"]
+        n["exp0.dense_n_resolved"] = dc.get("dense_check_n_resolved", dc["dense_check_n"])
         recs = read_json(_res("exp0", "real_alignment.json"))
         for r in recs:
             s = SHORT.get(r["id"])
@@ -64,11 +65,27 @@ def collect() -> dict:
         n["exp0.gp_wind1"] = sum(abs(r["winding"]) == 1 for r in gp)
         n["exp0.gp_R_min"] = min(r["R"] for r in gp) if gp else float("nan")
         n["exp0.gp_R_max"] = max(r["R"] for r in gp) if gp else float("nan")
+        n["exp0.gp_p_min"] = min(r["p"] for r in gp) if gp else float("nan")
+        n["exp0.gp_p_max"] = max(r["p"] for r in gp) if gp else float("nan")
+        n["exp0.gp_p_min_count"] = int(sum(np.isclose(r["p"], n["exp0.gp_p_min"]) for r in gp)) if gp else 0
         n["exp0.gp_gap_min"] = min(r["closure_gap"] for r in gp) if gp else float("nan")
         n["exp0.gp_gap_max"] = max(r["closure_gap"] for r in gp) if gp else float("nan")
         st = pd.read_csv(_res("exp0", "synth_test_topology.csv.gz"))
         n["exp0.test_clouds"] = len(st)
         n["exp0.test_families"] = st["family_name"].nunique()
+        if _res("exp0", "dense_check.csv").exists():
+            dc_df = pd.read_csv(_res("exp0", "dense_check.csv"))
+            n["exp0.dense_agree_n"] = int(dc_df["agree"].sum())
+            res_mask = dc_df["margin_over_spacing"] >= 4.0
+            n["exp0.dense_n_resolved"] = int(res_mask.sum())
+            n["exp0.dense_agree_resolved_n"] = int((res_mask & dc_df["agree"]).sum())
+            cone_fails = dc_df[(~dc_df["agree"]) & (dc_df["family"] == "cone")]
+            n["exp0.dense_cone_fail_n"] = int(len(cone_fails))
+            n["exp0.dense_torus_fail_n"] = int(((~dc_df["agree"]) & (dc_df["family"] == "torus")).sum())
+            if len(cone_fails):
+                cone_m = cone_fails.merge(st[["sample_id", "margin"]], left_on="id", right_on="sample_id", how="left")["margin"]
+                n["exp0.dense_cone_diam_min"] = float(cone_m.min())
+                n["exp0.dense_cone_diam_max"] = float(cone_m.max())
         val_table = _res("exp0", "synth_val_topology.csv.gz")
         if val_table.exists():
             n["exp0.validation_clouds"] = len(pd.read_csv(val_table, usecols=["sample_id"]))
@@ -139,6 +156,11 @@ def collect() -> dict:
                 for fam, acc in v.get("per_family", {}).items():
                     n[f"exp1.{a}.{fam}"] = acc
         n["exp1.n"] = s["table"]["P_alpha_universal"]["n"]
+        if "MC_gaussian3d (subset)" in s["table"]:
+            n["exp1.MC.n"] = s["table"]["MC_gaussian3d (subset)"]["n"]
+        if "P_alpha_universal (subset)" in s["table"]:
+            psub = s["table"]["P_alpha_universal (subset)"]
+            n["exp1.P_subset.acc"], n["exp1.P_subset.lo"], n["exp1.P_subset.hi"] = psub["macro_exact"], psub["ci"][0], psub["ci"][1]
         for k, v in s["paired_differences"].items():
             a = ab[k.replace("P - ", "")]
             n[f"exp1.diff.{a}"], n[f"exp1.diff.{a}.lo"], n[f"exp1.diff.{a}.hi"] = v["estimate"], v["ci"][0], v["ci"][1]
@@ -182,6 +204,8 @@ def collect() -> dict:
                 n[f"exp1.out.bin{b}.range"] = f"{v['n_min']}–{v['n_max']}"
             fs = sorted(o["sensitivity"], key=float)
             n["exp1.out.sens.factors"] = " and ".join(f"{float(f):g}" for f in fs)
+            n["exp1.out.factor_lo"], n["exp1.out.factor_hi"] = float(fs[0]), float(fs[-1])
+            n["exp1.out.thr_pct"] = int(round(100 * o["threshold"]))
             n["exp1.out.sens.P.min"] = min([o["sensitivity"][f]["P_alpha_universal"] for f in fs] + [o["P_outlier_fpr"]])
             n["exp1.out.sens.P.max"] = max([o["sensitivity"][f]["P_alpha_universal"] for f in fs] + [o["P_outlier_fpr"]])
         # The high-margin micro-average includes infinite-margin catalog objects in the final bin.
@@ -276,11 +300,28 @@ def collect() -> dict:
             n[f"exp3.H3.{m}"] = "pass" if s["H3"][m]["pass"] else "fail"
         for k, v in s["H4"]["balanced_accuracy"].items():
             n[f"exp3.H4.{k}"] = v
+        mc_p = list(s["H4"]["mcnemar"].values())
+        if mc_p:
+            n["exp3.H4.mcnemar.min"], n["exp3.H4.mcnemar.max"] = float(min(mc_p)), float(max(mc_p))
+        expl = s.get("exploratory", [])
+        n["exp3.expl.n_planned"] = len(expl)
+        n["exp3.expl.n_available"] = sum(1 for r in expl if r.get("available", True))
+        n["exp3.expl.n_measured_align"] = sum(
+            1 for r in expl if r.get("available", True) and r.get("id") != "Exp4_cyclic_cohesion")
+        for r in expl:
+            sh = SHORT.get(r.get("id", ""))
+            if sh and r.get("available", True):
+                vslug = re.sub(r"[^a-z0-9]+", "", r.get("variable", "").lower())
+                ekey = f"exp3.expl.{sh}.{r['method']}.{vslug}"
+                n[ekey + ".q_bh"] = r["q_bh"]
+                if r.get("q_bh_available") is not None:
+                    n[ekey + ".q_avail"] = r["q_bh_available"]
+        from neurotopo.report import verdicts
         mb = read_json(_res("exp3", "method_b.json"))
         for d, v in mb.items():
             sh = SHORT.get(d)
             if sh and v["records3"]:
-                r = v["records3"][0]
+                r = next((rec for rec in v["records3"] if verdicts.concept_record(d, rec)), v["records3"][0])
                 n[f"exp3.{sh}.thetaB.R"], n[f"exp3.{sh}.thetaB.p"], n[f"exp3.{sh}.thetaB.w"] = r["R"], r["p"], r["winding"]
                 if "k" in r:
                     n[f"exp3.{sh}.thetaB.k"] = r["k"]
@@ -290,6 +331,7 @@ def collect() -> dict:
                     n[f"exp3.{sh}.overlap"] = "yes" if v["rips_alpha_overlap"] else "no"
     # Exp3 post hoc (relaxed DREiMac range).
     if _res("exp3", "posthoc_relaxed_range.json").exists():
+        from neurotopo.report import verdicts
         ph = read_json(_res("exp3", "posthoc_relaxed_range.json"))
         for d, v in ph.items():
             sh = SHORT.get(d)
@@ -298,7 +340,7 @@ def collect() -> dict:
             for dim in ("3d", "top10"):
                 recs = v[dim]["records"]
                 if recs:
-                    r = recs[0]
+                    r = next((rec for rec in recs if verdicts.concept_record(d, rec)), recs[0])
                     n[f"exp3ph.{sh}.{dim}.R"], n[f"exp3ph.{sh}.{dim}.p"], n[f"exp3ph.{sh}.{dim}.w"] = r["R"], r["p"], r["winding"]
         non = [d for d in ph if d.startswith("C1_") or d in ("R1_gpt2_wpos", "R4_llama_counting", "R4b_pythia_counting",
                                                              "R6_llama_years", "R8a_llama_temperature", "R8b_llama_age")]
@@ -317,6 +359,8 @@ def collect() -> dict:
     if _res("exp4", "summary.json").exists():
         s4 = read_json(_res("exp4", "summary.json"))
         n["exp4.cohesion_p"] = s4["cyclic_cohesion"]["p_exact"]
+        n["exp4.cohesion_within"] = s4["cyclic_cohesion"]["mean_within"]
+        n["exp4.cohesion_subsets"] = s4["cyclic_cohesion"]["n_subsets"]
     if _res("exp5", "summary.json").exists():
         s5 = read_json(_res("exp5", "summary.json"))
         for r in s5["offset_removed"]:
@@ -396,11 +440,17 @@ def collect() -> dict:
             if v["rips_bar"] is not None:
                 n[f"audit.ph.{sh}.{dim}.bar"] = f"[{fmt(v['rips_bar'][0], 2)}, {fmt(v['rips_bar'][1], 2)}]"
             n[f"audit.ph.{sh}.{dim}.constant"] = v["constant_concepts"]
+        n_reps = int(a.get("power_reps") or 0)
+        if not n_reps and _res("power", "power_v2_simulation.csv").exists():
+            sim2 = pd.read_csv(_res("power", "power_v2_simulation.csv"))
+            n_reps = int(sim2.groupby(["k", "fring", "arrangement"]).size().iloc[0])
+        n_reps = n_reps or 40
+        n["audit.power.reps"] = n_reps
         for r in a["power"]:
             key = f"audit.power.k{r['k']}.{r['arrangement']}"
             for c in ("nearest_loop", "ci_lo", "ci_hi", "interp_loop", "loop_min", "loop_max", "nearest_top3", "real_top3"):
                 n[f"{key}.{c}"] = r[c]
-            n[f"{key}.nearest_count"] = int(round(40 * r["nearest_loop"]))   # replicates passing (exp7_audit.POWER_REPS)
+            n[f"{key}.nearest_count"] = int(round(n_reps * r["nearest_loop"]))
     # Exp8 audit (post hoc, D9): specificity of the loop test's Gaussian nulls to holes.
     if _res("exp8_audit3", "summary.json").exists():
         a3 = read_json(_res("exp8_audit3", "summary.json"))
@@ -411,6 +461,13 @@ def collect() -> dict:
             n[f"audit3.{est}.sens_lo"], n[f"audit3.{est}.sens_hi"] = v["sensitivity"]["ci"]
             n[f"audit3.{est}.fpr_lo"], n[f"audit3.{est}.fpr_hi"] = v["false_loop"]["ci"]
             n[f"audit3.{est}.n_hole"], n[f"audit3.{est}.n_free"] = v["sensitivity"]["n"], v["false_loop"]["n"]
+            if "false_loop_contractible" in v:
+                fc = v["false_loop_contractible"]
+                n[f"audit3.{est}.fpr_contr"], n[f"audit3.{est}.fpr_contr_n"] = fc["rate"], fc["n"]
+                n[f"audit3.{est}.fpr_contr_lo"], n[f"audit3.{est}.fpr_contr_hi"] = fc["ci"]
+            if "false_loop_all_b1_0" in v:
+                fa = v["false_loop_all_b1_0"]
+                n[f"audit3.{est}.fpr_all_b1_0"], n[f"audit3.{est}.fpr_all_b1_0_n"] = fa["rate"], fa["n"]
             for b, r in v["false_loop_by_n_bin"].items():
                 n[f"audit3.{est}.fpr_bin{b}"] = r
         fam = pd.read_csv(_res("exp8_audit3", "synthetic_by_family.csv"))
@@ -433,6 +490,8 @@ def collect() -> dict:
                 p = f"audit3.{k}.{arr}"
                 n[f"{p}.pass"], n[f"{p}.n_pass"], n[f"{p}.n"] = r["pass"], r["n_pass"], r["n"]
                 n[f"{p}.ci_lo"], n[f"{p}.ci_hi"] = r["ci"]
+                if "fs_nearest" in r:
+                    n[f"{p}.fs"], n[f"{p}.sim_top3"] = r["fs_nearest"], r["sim_top3_nearest"]
                 n[f"{p}.pass_max"], n[f"{p}.frac_pi_ge_real"] = r["pass_max_over_cells"], r["frac_pi_ge_real"]
                 n[f"{p}.median_pi"], n[f"{p}.median_means_pi"] = r["median_pi1"], r["median_means_pi1"]
                 n[f"{p}.n_pi_ge_real_all"], n[f"{p}.n_all"] = r["n_pi_ge_real_all_cells"], r["n_all_cells"]
@@ -460,23 +519,50 @@ def collect() -> dict:
         n["audit4.n"], n["audit4.n_sig"], n["audit4.decision"] = a4["n"], a4["n_significant"], a4["decision"]
         n["audit4.pi_max"], n["audit4.q95_min"], n["audit4.q95_max"] = a4["pi_max"], a4["q95_min"], a4["q95_max"]
         n["audit4.ci_hi"] = a4["rate_ci"][1]
+        if "exact_rank_rate" in a4:
+            n["audit4.exact_rank_rate"] = a4["exact_rank_rate"]
+        if "binom_p_vs_005" in a4:
+            n["audit4.binom_p_vs_005"] = a4["binom_p_vs_005"]
+        if "binom_p_vs_exact_rank" in a4:
+            n["audit4.binom_p_vs_exact_rank"] = a4["binom_p_vs_exact_rank"]
     # Worked example (experiments/toy_example.py): every number of docs/worked_example.md, keys "toy.<name>".
     if _res("toy", "summary.json").exists():
         n.update({f"toy.{k}": v for k, v in read_json(_res("toy", "summary.json"))["numbers"].items()})
-    # Percent versions of fractions quoted in the README's plain-language section.
+        if "toy.step_deg" in n:
+            n["toy.abs_step_deg"] = abs(float(n["toy.step_deg"]))
+    # Percent versions of fractions quoted in plain-language sections (round-half-to-even, consistent with fmt(..., 2)).
     for k in [k for k in list(n) if k.endswith((".loop_freq", ".void_freq"))] + ["power2.weekdays.loop", "exp1.P.acc", "exp1.Bb.acc",
                                                                  "exp1.well.Ba.acc", "exp1.well.Bb.acc",
                                                                  "audit.power.k7.ring.interp_loop", "audit.power.k7.ring.ci_lo",
                                                                  "audit.power.k7.ring.ci_hi", "audit.stab.grok.matched",
                                                                  "audit.rgb.freq", "exp1.well.trivial_frac"] + \
             [k for k in list(n) if k.startswith("audit3.") and (".fam." in k or k.split(".")[-1] in
-                                                               ("sens", "fpr", "fpr_lo", "fpr_hi", "pass", "ci_hi", "ci_lo",
+                                                               ("sens", "fpr", "fpr_lo", "fpr_hi", "fpr_contr", "pass", "ci_hi", "ci_lo",
                                                                 "fpr_bin0", "fpr_bin3", "fpr_outlier", "fpr_clean"))]:
         if isinstance(n.get(k), float):
-            n[k + "_pct"] = int(np.floor(100 * n[k] + 0.5))         # half-up, consistent with the 2-digit text
+            n[k + "_pct"] = int(round(100 * n[k]))
+    if isinstance(n.get("exp2.wposinit.void_freq"), float):
+        n["exp2.wposinit.void_freq_pct1"] = 100.0 * n["exp2.wposinit.void_freq"]
+    if "exp0.test_clouds" in n:
+        n["poster.test_clouds_comma"] = f"{int(n['exp0.test_clouds']):,}"
+    if "exp1.n" in n:
+        n["poster.n_eligible_comma"] = f"{int(n['exp1.n']):,}"
     from neurotopo.report.science import scalars
     n.update(scalars())
     return n
+
+
+def _escape_latex(val: str) -> str:
+    """Escape plain-text values for LaTeX macro bodies."""
+    if val == "inf":
+        return r"$\infty$"
+    if val == "-inf":
+        return r"$-\infty$"
+    out = val.replace("\\", r"\textbackslash{}")
+    for ch, rep in (("%", r"\%"), ("&", r"\&"), ("#", r"\#"), ("$", r"\$"), ("_", r"\_"),
+                    ("–", "--"), ("—", "---"), ("−", r"$-$"), ("≥", r"$\ge$"), ("≤", r"$\le$"), ("±", r"$\pm$")):
+        out = out.replace(ch, rep)
+    return out
 
 
 def render(text: str, nums: dict, latex: bool = False) -> str:
@@ -493,11 +579,23 @@ def render(text: str, nums: dict, latex: bool = False) -> str:
 
 
 def latex_macros(nums: dict) -> str:
-    """\\newcommand macros for the paper (letters only in names: dots/digits mapped to words)."""
-    out = []
+    """\\newcommand macros for the paper (letters only in names: dots/digits mapped to words; strictly unique)."""
+    out, seen = [], {}
     digits = {str(i): w for i, w in enumerate(["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"])}
     for k, v in nums.items():
+        # Preserve explicit uppercase collisions such as toy.n vs toy.N so every key maps to a unique TeX command.
         name = "".join(digits.get(ch, ch) for ch in re.sub(r"[^A-Za-z0-9]", "", k.title()))
+        if name in seen:
+            suffix = "Upper" if any(part.isupper() for part in re.split(r"[^A-Za-z0-9]+", k) if part) else "Alt"
+            candidate = name + suffix
+            idx = 2
+            while candidate in seen:
+                candidate = f"{name}{suffix}{digits.get(str(idx), 'x')}"
+                idx += 1
+            name = candidate
+        if name in seen:
+            raise ValueError(f"Duplicate LaTeX macro \\N{name} for {seen[name]} and {k}")
+        seen[name] = k
         val = fmt(v, 3) if not isinstance(v, str) else v
-        out.append(f"\\newcommand{{\\N{name}}}{{{val.replace('_', ' ')}}}")
+        out.append(f"\\newcommand{{\\N{name}}}{{{_escape_latex(val)}}}")
     return "\n".join(out)

@@ -50,15 +50,17 @@ def method_a(d: str) -> bool:
 
 def method_b(d: str) -> bool:
     """Significant loop that the concept goes around in the preregistered theta_B, 3D (Exp3)."""
-    m = _data()["mb"][d]
-    return bool(m["loop"] and _around(d, m["records3"]))
+    m = _data()["mb"].get(d)
+    return bool(m and m["loop"] and _around(d, m["records3"]))
 
 
 def method_b10(d: str) -> bool:
     """method_b plus the preregistered top-10-PC check (d): the full H1-B rule."""
     if d in config.load()["groups"]["cyclic_primary"]:
         return bool(read_json(config.path("results") / "exp3/summary.json")["H1"][d]["B"]["pass"])
-    m = _data()["mb"][d]
+    m = _data()["mb"].get(d)
+    if not m:
+        return False
     good = {r["variable"] for r in m["records3"] if concept_record(d, r) and passes(r)}
     return bool(m["loop"] and any(r["variable"] in good and passes(r) for r in m.get("records10", [])))
 
