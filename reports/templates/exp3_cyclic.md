@@ -1,6 +1,6 @@
 # Exp3: do semantically cyclic concepts travel around a hole? (H1–H4; post hoc D5)
 
-Date: 2026-11-15. Code: `src/neurotopo/experiments/exp3_cyclic.py`, `exp3_posthoc.py`, `alignment.py`. Results: `results/exp3/`. Inspired by manifold steering ([Wurgaft et al. 2026](https://arxiv.org/abs/2605.05115)).
+Date: 2026-11-15; updated 2026-12-06 (independent audit, D16: full {{exp3.expl.n_planned}}-item planned exploratory BH list including Exp4 cohesion). Code: `src/neurotopo/experiments/exp3_cyclic.py`, `exp3_posthoc.py`, `alignment.py`. Results: `results/exp3/`. Inspired by manifold steering ([Wurgaft et al. 2026](https://arxiv.org/abs/2605.05115)).
 
 ## Preregistered tests
 
@@ -36,7 +36,8 @@ This changes no verdict.
 - **Days with times (day):** 3D R = {{exp3ph.daystime.3d.R:2}}, winding {{exp3ph.daystime.3d.w}}. The chosen Rips interval is {{audit.ph.daystime.3d.bar}}. Its range and that of the significant alpha interval have no scale in common under the audit's radius conversion. The alpha representative lies inside one day's cluster. [Range comparison and localisation](exp7_audit.md)
 - **Overlap of the relaxed-range class with the significant alpha bar (audit D8):** months {{audit.ph.months.3d.overlap}}, residues {{audit.ph.grok.3d.overlap}}, colours {{audit.ph.colors.3d.overlap}}, weekdays {{audit.ph.weekdays.3d.overlap}}, days_time {{audit.ph.daystime.3d.overlap}}.
 - **Month means (12 points):** 3D R = {{exp3ph.monthsmeans.3d.R:2}}, winding {{exp3ph.monthsmeans.3d.w}}; top-10 winding {{exp3ph.monthsmeans.top10.w}}.
-- **Non-cyclic records with |winding| = 1** (ordinal sets and random-process controls, counting each dataset once over 3D and ten PCs): {{exp3ph.noncyclic_wind1}} ({{exp3ph.noncyclic_wind1_ids}}). [Exploratory coordinates](../results/exp3/posthoc_relaxed_range.json)
+- **Non-cyclic records with |winding| = 1** (ordinal sets and random-process controls, counting each dataset once over 3D and ten PCs): {{exp3ph.noncyclic_wind1}} ({{exp3ph.noncyclic_wind1_ids}}). Among random-initialization controls (`C3_*`), |winding| = 1 appears for: {{exp3ph.init_wind1_ids}}. [Exploratory coordinates](../results/exp3/posthoc_relaxed_range.json)
+- **Exploratory Benjamini–Hochberg denominator (D16):** the table below includes all {{exp3.expl.n_planned}} planned exploratory tests (including unavailable coordinates at conservative p = 1.0 and Exp4 cyclic cohesion), reporting both `q_bh` across the full planned list and `q_bh_available` across the {{exp3.expl.n_available}} available tests ({{exp3.expl.n_measured_align}} measured alignments plus Exp4 cohesion).
 
 <!-- BEGIN:exp3 -->
 <!-- END:exp3 -->
@@ -47,7 +48,7 @@ Each dot is one concept, placed at the circular mean of its points' hole angle a
 
 ## Interpretation
 
-The weekday loop fails in 3D. Months pass that gate but lack a strict Rips coordinate. Residues align in a frequency-reordered circle in 3D, then lack a strict coordinate in ten PCs. H3 also fails. Hue has strict 3D alignment and relaxed ten-PC alignment. A separate RGB baseline shares the 3D pattern. Equating the input and activation mechanisms requires interventions. Label permutation uses a conditional exchangeability assumption. The reported winding closes the semantic sequence by a final principal-angle step. [All gates and denominators](../results/science/decisions.csv) · [Coordinate and wavelength search](../results/exp3/method_b.json) · [Projection evidence](../results/science/dataset_assessment.csv) · [Independent scientific audit](reviews/2026-11-26-scientific-audit.md)
+The weekday loop fails in 3D. Months pass that gate but lack a strict Rips coordinate. Residues align in a frequency-reordered circle in 3D, then lack a strict coordinate in ten PCs. H3 also fails. Hue has strict 3D alignment and relaxed ten-PC alignment. A separate RGB baseline shares the 3D pattern. Equating the input and activation mechanisms requires interventions. Label permutation uses a conditional exchangeability assumption. The reported winding closes the semantic sequence by a final principal-angle step. [All gates and denominators](../results/science/decisions.csv) · [Coordinate and Fourier frequency search](../results/exp3/method_b.json) · [Projection evidence](../results/science/dataset_assessment.csv) · [26 Nov 2026 scientific audit](reviews/2026-11-26-scientific-audit.md) · [6 Dec 2026 independent audit](reviews/2026-12-06-independent-audit.md)
 
 ## What the controls contribute
 

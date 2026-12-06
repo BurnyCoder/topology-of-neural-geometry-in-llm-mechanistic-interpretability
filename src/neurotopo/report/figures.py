@@ -525,7 +525,8 @@ def fig_exp4() -> None:
     # so they share one MDS point: draw it once with a group label instead of overlapping labels.
     empty = np.flatnonzero(np.linalg.norm(mds - mds[names.index("template: line")], axis=1) < 1e-6)
     fig, (a, b) = plt.subplots(1, 2, figsize=(14.4, 5.6), gridspec_kw={"width_ratios": [1.05, 1.4]})
-    placed = []
+    labelled = [mds[i] for i, d in enumerate(names)
+                if i not in empty and i not in tmpl and group_of(d) in ("cyclic", "colours", "ordinal")]
     for i, d in enumerate(names):
         if i in empty:
             continue
@@ -535,11 +536,10 @@ def fig_exp4() -> None:
         else:
             a.scatter(*mds[i], c=COL[group_of(d)], s=32, edgecolor="k", lw=0.3, zorder=3)
             if group_of(d) in ("cyclic", "colours", "ordinal"):
-                dx, dy = 4, -8
-                for px, py in placed:
-                    if abs(mds[i, 0] - px) < 0.08 and abs(mds[i, 1] - py) < 0.06:
-                        dy = 7
-                placed.append((mds[i, 0], mds[i, 1]))
+                dx, dy = 5, -8
+                for px, py in labelled:
+                    if 1e-9 < abs(mds[i, 0] - px) < 0.08 and abs(mds[i, 1] - py) < 0.06:
+                        dy = 5 if mds[i, 1] >= py else -10
                 a.annotate(short(d), mds[i], fontsize=6.5, xytext=(dx, dy), textcoords="offset points")
     n_cl = sum(i not in tmpl for i in empty)
     a.scatter(*mds[empty[0]], marker="X", s=90, c="#555555", zorder=4)
@@ -1410,9 +1410,9 @@ def fig_void_life(d: str = "R3_tms_n6") -> None:
     life = void_life(d)
     y, cx = life["y"], life["complex"]
     q95 = float(pd.read_csv(config.path("results") / "exp2" / "invariants.csv").set_index("id").loc[d, "null_q95_pi2"])
-    names = ["loops, no void yet", "the shell has just closed (void born)", "the void is shrinking", "the void is filled"]
+    names = ["loops, no void yet", "shell just closed (void born)", "the void is shrinking", "the void is filled"]
     fig = plt.figure(figsize=(16, 4.6))
-    gs = fig.add_gridspec(1, 5, width_ratios=[1, 1, 1, 1, 1.05], wspace=0.12, top=0.78, bottom=0.12)
+    gs = fig.add_gridspec(1, 5, width_ratios=[1, 1, 1, 1, 1.05], wspace=0.16, top=0.78, bottom=0.12)
     lim = float(np.linalg.norm(y, axis=1).max())
     for j, s in enumerate(life["stages"]):
         here = [np.array(sx) for sx, x in cx if x <= s["r"]]
@@ -1438,7 +1438,7 @@ def fig_void_life(d: str = "R3_tms_n6") -> None:
         a3.set_axis_off()
         a3.set_title(f"({j + 1}) r = {s['r']:.3f}: {names[j]}\n{s['edges']} edges, {s['triangles']} triangles, "
                      f"{s['tetrahedra']} tetrahedra\n{s['loops']} loops, {s['voids']} void{'' if s['voids'] == 1 else 's'}" +
-                     (f"; empty ball radius {s['pocket']:.3f}" if s["pocket"] > 0 else ""), fontsize=8.5)
+                     (f"; empty ball radius {s['pocket']:.3f}" if s["pocket"] > 0 else ""), fontsize=8.0)
     ap = fig.add_subplot(gs[0, 4])
     lo, hi = 0.65, 1.1
     ap.plot([lo, hi], [lo, hi], color="#999", lw=0.8)

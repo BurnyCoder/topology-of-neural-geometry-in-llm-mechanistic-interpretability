@@ -98,9 +98,12 @@ docs/worked_example.md,"Study documentation, configuration or release artifact"
 external/shape-fitting,Pinned upstream checkout
 logs/audit3_20261115T195441.log,Dated observations and environment records
 logs/audit3_20261115T200251.log,Dated observations and environment records
+logs/audit3_20261206T214743.log,Dated observations and environment records
 logs/audit3_console.txt,Dated observations and environment records
 logs/audit4_20261122T173246.log,Dated observations and environment records
+logs/audit4_20261206T213009.log,Dated observations and environment records
 logs/audit_20261115T191129.log,Dated observations and environment records
+logs/audit_20261206T213549.log,Dated observations and environment records
 logs/coords_20261115T095757.log,Dated observations and environment records
 logs/coords_20261115T100302.log,Dated observations and environment records
 logs/coords_20261115T100833.log,Dated observations and environment records
@@ -110,6 +113,7 @@ logs/exp0_20261115T085831.log,Dated observations and environment records
 logs/exp0_20261115T091139.log,Dated observations and environment records
 logs/exp0_20261115T091837.log,Dated observations and environment records
 logs/exp0_20261115T112739.log,Dated observations and environment records
+logs/exp0_20261206T212320.log,Dated observations and environment records
 logs/exp0_console.txt,Dated observations and environment records
 logs/exp1_20261115T093150.log,Dated observations and environment records
 logs/exp1_20261115T114057.log,Dated observations and environment records
@@ -120,6 +124,7 @@ logs/exp1outliers_20261115T164003.log,Dated observations and environment records
 logs/exp1outliers_20261115T164757.log,Dated observations and environment records
 logs/exp1outliers_20261115T165834.log,Dated observations and environment records
 logs/exp1outliers_20261126T134016.log,Dated observations and environment records
+logs/exp1outliers_20261206T212512.log,Dated observations and environment records
 logs/exp2_20261115T094213.log,Dated observations and environment records
 logs/exp2_20261115T115712.log,Dated observations and environment records
 logs/exp2_20261120T054026.log,Dated observations and environment records
@@ -128,6 +133,7 @@ logs/exp2_console.txt,Dated observations and environment records
 logs/exp345_console.txt,Dated observations and environment records
 logs/exp3_20261115T103552.log,Dated observations and environment records
 logs/exp3_20261115T123416.log,Dated observations and environment records
+logs/exp3_20261206T212531.log,Dated observations and environment records
 logs/exp3posthoc_20261115T103936.log,Dated observations and environment records
 logs/exp3posthoc_20261115T123601.log,Dated observations and environment records
 logs/exp3posthoc_console.txt,Dated observations and environment records
@@ -135,6 +141,7 @@ logs/exp4_20261115T103730.log,Dated observations and environment records
 logs/exp4_20261115T105110.log,Dated observations and environment records
 logs/exp4_20261115T124410.log,Dated observations and environment records
 logs/exp4_20261126T134411.log,Dated observations and environment records
+logs/exp4_20261206T212224.log,Dated observations and environment records
 logs/exp4_console.txt,Dated observations and environment records
 logs/exp5_20261115T103800.log,Dated observations and environment records
 logs/exp5_20261115T124436.log,Dated observations and environment records
@@ -179,12 +186,16 @@ logs/independent-replay-2026-11-26/voids_20261126T140941.log,Dated observations 
 logs/latex_build.txt,Dated observations and environment records
 logs/loops_20261116T060023.log,Dated observations and environment records
 logs/loops_20261116T060156.log,Dated observations and environment records
+logs/loops_20261206T215808.log,Dated observations and environment records
 logs/pdf_20261126T135513.log,Dated observations and environment records
 logs/pdf_20261126T140845.log,Dated observations and environment records
 logs/pdf_20261126T143157.log,Dated observations and environment records
 logs/pdf_20261126T160512.log,Dated observations and environment records
+logs/pdf_20261206T222945.log,Dated observations and environment records
+logs/pdf_20261206T223217.log,Dated observations and environment records
 logs/pdflatex_console.txt,Dated observations and environment records
 logs/power2_20261115T113614.log,Dated observations and environment records
+logs/power2_20261206T213050.log,Dated observations and environment records
 logs/power_20261115T092131.log,Dated observations and environment records
 logs/power_console.txt,Dated observations and environment records
 logs/publish-inputs_20261115T084910.log,Dated observations and environment records
@@ -259,6 +270,7 @@ logs/report_20261205T191621.log,Dated observations and environment records
 logs/report_20261205T192534.log,Dated observations and environment records
 logs/report_20261205T194605.log,Dated observations and environment records
 logs/report_20261205T234441.log,Dated observations and environment records
+logs/report_20261206T222310.log,Dated observations and environment records
 logs/report_console.txt,Dated observations and environment records
 logs/report_site_console.txt,Dated observations and environment records
 logs/rerun_after_audit_console.txt,Dated observations and environment records
@@ -267,17 +279,22 @@ logs/science-benchmark_20261126T132706.log,Dated observations and environment re
 logs/science-benchmark_20261126T134048.log,Dated observations and environment records
 logs/science-benchmark_20261126T141428.log,Dated observations and environment records
 logs/science-benchmark_20261126T142726.log,Dated observations and environment records
+logs/science-benchmark_20261206T215857.log,Dated observations and environment records
 logs/science-calibration_20261126T123811.log,Dated observations and environment records
 logs/science-cohorts_20261126T124748.log,Dated observations and environment records
 logs/science-cohorts_20261126T133309.log,Dated observations and environment records
 logs/science-cohorts_20261126T141448.log,Dated observations and environment records
 logs/science-cohorts_20261126T142103.log,Dated observations and environment records
+logs/science-cohorts_20261206T215902.log,Dated observations and environment records
 logs/science-controls_20261126T134247.log,Dated observations and environment records
+logs/science-controls_20261206T215832.log,Dated observations and environment records
 logs/science-cycles_20261126T123937.log,Dated observations and environment records
+logs/science-cycles_20261206T215834.log,Dated observations and environment records
 logs/science-decisions_20261126T124808.log,Dated observations and environment records
 logs/science-decisions_20261126T131226.log,Dated observations and environment records
 logs/science-decisions_20261126T132818.log,Dated observations and environment records
 logs/science-decisions_20261126T140652.log,Dated observations and environment records
+logs/science-decisions_20261206T215939.log,Dated observations and environment records
 logs/science-nulls_20261126T123147.log,Dated observations and environment records
 logs/science-real_20261126T123735.log,Dated observations and environment records
 logs/science-real_20261126T130812.log,Dated observations and environment records
@@ -288,6 +305,7 @@ logs/science-summary_20261126T141518.log,Dated observations and environment reco
 logs/science-summary_20261126T142224.log,Dated observations and environment records
 logs/science-summary_20261126T142752.log,Dated observations and environment records
 logs/science-summary_20261126T155239.log,Dated observations and environment records
+logs/science-summary_20261206T215940.log,Dated observations and environment records
 logs/science-verify_20261126T135520.log,Dated observations and environment records
 logs/science-verify_20261126T140149.log,Dated observations and environment records
 logs/science-verify_20261126T140855.log,Dated observations and environment records
@@ -295,6 +313,7 @@ logs/science-verify_20261126T141546.log,Dated observations and environment recor
 logs/science-verify_20261126T143209.log,Dated observations and environment records
 logs/science-verify_20261126T160520.log,Dated observations and environment records
 logs/science-verify_20261205T192443.log,Dated observations and environment records
+logs/science-verify_20261206T223010.log,Dated observations and environment records
 logs/site_20261115T110404.log,Dated observations and environment records
 logs/site_20261115T110536.log,Dated observations and environment records
 logs/site_20261115T125000.log,Dated observations and environment records
@@ -317,10 +336,12 @@ logs/site_20261120T064931.log,Dated observations and environment records
 logs/site_20261122T180211.log,Dated observations and environment records
 logs/site_20261126T131621.log,Dated observations and environment records
 logs/site_20261126T135446.log,Dated observations and environment records
+logs/site_20261206T222910.log,Dated observations and environment records
 logs/site_console.txt,Dated observations and environment records
 logs/toy_20261116T020738.log,Dated observations and environment records
 logs/voids_20261116T054127.log,Dated observations and environment records
 logs/voids_20261116T060626.log,Dated observations and environment records
+logs/voids_20261206T215828.log,Dated observations and environment records
 paper/generated/numbers.tex,Publication scalars from results
 paper/main.pdf,"Study documentation, configuration or release artifact"
 paper/main.template.tex,"Study documentation, configuration or release artifact"
@@ -368,6 +389,7 @@ reports/reviews/2026-11-26-claims.tsv,Dated scientific review or erratum
 reports/reviews/2026-11-26-protocol.md,Dated scientific review or erratum
 reports/reviews/2026-11-26-scientific-audit.md,Dated scientific review or erratum
 reports/reviews/2026-12-01-content-preservation.md,Dated scientific review or erratum
+reports/reviews/2026-12-06-independent-audit.md,Dated scientific review or erratum
 reports/reviews/independent-audit.md,Dated scientific review or erratum
 reports/reviews/math-fact-check-2.md,Dated scientific review or erratum
 reports/reviews/math-fact-check.md,Dated scientific review or erratum
@@ -508,6 +530,7 @@ results/science/claims.csv,Measured or computed artifact
 results/science/closure_counts.csv,Measured or computed artifact
 results/science/dataset_assessment.csv,Measured or computed artifact
 results/science/decisions.csv,Measured or computed artifact
+results/science/env.json,Measured or computed artifact
 results/science/false_positive_rows.csv.gz,Measured or computed artifact
 results/science/false_positive_strata.csv,Measured or computed artifact
 results/science/false_positives.csv,Measured or computed artifact

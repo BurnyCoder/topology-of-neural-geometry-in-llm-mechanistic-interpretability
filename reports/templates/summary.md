@@ -1,6 +1,6 @@
 # Summary of the neural geometry study
 
-**Libor “Burny” Burian · scientific results audited 26 November 2026 · guide revised 1 December 2026**
+**Libor “Burny” Burian · Hypercurious Lab · scientific results audited 26 November & 6 December 2026**
 
 Weekdays, months and modular residues all fail the complete registered observational test by both methods. In three PCs the months have a significant alpha loop, and residues also align and wind once in a strict Rips coordinate. Months lack a usable registered coordinate and residues lose theirs in ten PCs. Hue has a 3D alignment in both activation and input RGB data. These are observational results in specific projections. The amended primary H6 steering experiment is untested. [Conditions and Holm adjustments](../results/science/decisions.csv) · [RGB control](../results/exp7_audit/summary.json) · [Steering readouts](../results/science/h6_datasets.csv)
 
@@ -10,7 +10,7 @@ For H5 the registered catalog macro accuracies are {{exp1.P.acc:3}} for the alph
 
 Within the exploratory high-margin subset, the fitter leads persistence when each family counts equally. Persistence has the slightly higher point estimate when each cloud counts equally. In the observed corpus, {{exp2.n_void}} leading voids pass a nominal 3D test and {{exp2.n_void_q05}} pass the across-dataset BH adjustment, all in toy superposition networks. [Weighting and paired intervals](exp1_synthetic.md) · [Nominal and adjusted per-dataset results](findings_per_dataset.md)
 
-The fresh Monte Carlo replay reproduces every reference rank. The chain audit finds {{sci.rep1.failed}} shortest birth paths that survive their paired death. Every selected gallery loop and every displayed shell passes the boundary check. The explorer identifies uncertified paths. [Certificates](../results/science/representatives.csv.gz) · [Audit report and sources](reviews/2026-11-26-scientific-audit.md) · [Paper](../paper/main.pdf) · [Dataset-by-dataset findings](findings_per_dataset.md)
+The fresh Monte Carlo replay reproduces every reference rank. The chain audit finds {{sci.rep1.failed}} shortest birth paths that survive their paired death. Every selected gallery loop and every displayed shell passes the boundary check. The explorer identifies uncertified paths. [Certificates](../results/science/representatives.csv.gz) · [26 Nov 2026 audit](reviews/2026-11-26-scientific-audit.md) · [6 Dec 2026 independent audit](reviews/2026-12-06-independent-audit.md) · [Paper](../paper/main.pdf) · [Dataset-by-dataset findings](findings_per_dataset.md)
 
 ## Experiments overview
 

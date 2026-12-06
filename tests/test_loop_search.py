@@ -39,3 +39,14 @@ def test_interesting_rules(monkeypatch):
 def test_top_loop_p_equals_exp2():
     s = pd.read_json(config.path("results") / "loops" / "summary.json", typ="series")
     assert s["max_abs_p_gap_vs_exp2"] == 0 and s["n_loops"] > 0
+
+
+def test_no_concepts_datasets_report_zero_or_binary_concepts():
+    # Regression (D16): toy models of superposition have 0 semantic concepts; truth_cities has 2 binary classes.
+    df = pd.read_csv(config.path("results") / "loops" / "all_loops.csv")
+    tms = df[df["id"].str.contains("tms")]
+    if len(tms):
+        assert (tms["n_concepts"] == 0).all() and (tms["loop_concepts"] == 0).all()
+    truth = df[df["id"] == "R9_llama_truth_cities"]
+    if len(truth):
+        assert (truth["n_concepts"] == 2).all()

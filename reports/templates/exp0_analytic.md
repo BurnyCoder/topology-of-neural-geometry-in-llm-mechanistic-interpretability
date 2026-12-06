@@ -1,6 +1,6 @@
 # Exp0 fitted-shape catalog and semantic coordinates (Method A)
 
-Date: 2026-11-15; wording corrected 2026-11-22 (independent audit, D14). Code: `src/neurotopo/analytic/`, `src/neurotopo/experiments/exp0_analytic.py`. Results: `results/exp0/`. Rules and derivations: [docs/analytic_topology.md](../docs/analytic_topology.md). Preregistration: sections 3, 5 and 6 (H1-A, H2-A).
+Date: 2026-11-15; wording corrected 2026-11-22 (independent audit, D14); dense-check spacing fix 2026-12-06 (independent audit, D16). Code: `src/neurotopo/analytic/`, `src/neurotopo/experiments/exp0_analytic.py`. Results: `results/exp0/`. Rules and derivations: [docs/analytic_topology.md](../docs/analytic_topology.md). Preregistration: sections 3, 5 and 6 (H1-A, H2-A).
 
 For synthetic arcs and caps, the target follows the catalog’s 0.98 closure convention. Cluster and polytope targets count centres or vertices. [Raw-domain sensitivity](../results/science/benchmark.csv)
 
@@ -26,9 +26,9 @@ Which catalog topology does the source assign to each fit, and which fits pass t
   - weekdays: R = {{exp0.weekdays.azimuth.R:3}}, exact p = {{exp0.weekdays.azimuth.p}}, winding {{exp0.weekdays.azimuth.w}}, closure gap {{exp0.weekdays.azimuth.gap:2}};
   - months: R = {{exp0.months.azimuth.R:3}}, winding {{exp0.months.azimuth.w}}, closure gap {{exp0.months.azimuth.gap:2}};
   - residues: R = {{exp0.grok.azimuth.R:3}}, winding {{exp0.grok.azimuth.w}}.
-- **Not specific:** {{exp0.gp_wind1}} of {{exp0.gp_helix_n}} Gaussian-process controls fitted as helices also wind (R = {{exp0.gp_R_min:2}}–{{exp0.gp_R_max:2}}), with closure gaps of {{exp0.gp_gap_min:2}}–{{exp0.gp_gap_max:2}} ([fig_exp0_helix](../docs/figures/fig_exp0_helix.png)).
+- **Not specific:** {{exp0.gp_wind1}} of {{exp0.gp_helix_n}} Gaussian-process controls fitted as helices also wind (R = {{exp0.gp_R_min:2}}–{{exp0.gp_R_max:2}}; {{exp0.gp_p_min_count}} of {{exp0.gp_helix_n}} reach the minimum permutation p = {{exp0.gp_p_min:3}} and one has p = {{exp0.gp_p_max:3}}), with closure gaps of {{exp0.gp_gap_min:2}}–{{exp0.gp_gap_max:2}} ([fig_exp0_helix](../docs/figures/fig_exp0_helix.png)).
 - **Colours (exploratory):** the cone frustum's azimuth aligns with hue (R = {{exp0.colors.theta.R:3}}, winding {{exp0.colors.theta.w}}). **Years:** the frustum's azimuth does not wind (winding {{exp0.years.theta.w}}).
-- **Numerical check:** agreement {{exp0.dense_agree:3}} over {{exp0.dense_n}} shapes; {{exp0.dense_agree_resolved:3}} where the margin exceeds 4 sample spacings. The failures are apex cones whose 0.001-unit opening is below sampling resolution, and tori whose void needs more samples: their voids are born below the counting cut, but their persistence ratio ({{audit3.tori.pi_min:1}}–{{audit3.tori.pi_max:1}}) stays below the threshold of 4 (checked in the third audit, D9).
+- **Numerical check:** agreement {{exp0.dense_agree:3}} ({{exp0.dense_agree_n}}/{{exp0.dense_n}}) over all shapes; {{exp0.dense_agree_resolved:3}} ({{exp0.dense_agree_resolved_n}}/{{exp0.dense_n_resolved}}) where the margin exceeds 4 sample spacings. The failures are {{exp0.dense_cone_fail_n}} near-apex cone frusta (r_bot > 0, catalog b1 = 1) whose narrow opening diameter ({{exp0.dense_cone_diam_min:4}}–{{exp0.dense_cone_diam_max:4}}) is below sampling resolution, and {{exp0.dense_torus_fail_n}} tori whose void needs more samples: their voids are born below the counting cut, but their persistence ratio ({{audit3.tori.pi_min:1}}–{{audit3.tori.pi_max:1}}) stays below the threshold of 4 (checked in the third audit, D9).
 - **Synthetic eligibility.** A fraction {{exp0.synth_resolvable:3}} of the test clouds satisfies the catalog margin criterion. [Ground-truth parameter records](../results/exp0/)
 
 <!-- BEGIN:exp0_topology -->
@@ -48,7 +48,7 @@ Which catalog topology does the source assign to each fit, and which fits pass t
 
 - A nonzero-pitch helix fit is topologically an open curve. On the primary fits the pitch sets the margin. A small pitch-to-noise ratio flags poor separation under the heuristic. A claim about the topology of its offset requires an actual offset calculation. [Parameters and margins](../results/exp0/real_topology.csv)
 - For prompt-template designs (7 or 12 tight clusters), the coverage term of ν is dominated by the gaps between clusters, so a low ρ_A is largely a property of the design.
-- The concepts sit around the helix axis in cyclic order, but so do the indices of smooth random processes that the fitter also calls helices, with the same minimum permutation p and winding ±1.
+- The concepts sit around the helix axis in cyclic order, but so do the indices of smooth random processes that the fitter also calls helices ({{exp0.gp_p_min_count}} of {{exp0.gp_helix_n}} reach the same minimum permutation p = {{exp0.gp_p_min:3}}, and all {{exp0.gp_wind1}} have winding ±1).
 - **Only months stand out by closure:** a gap of {{exp0.months.azimuth.gap:2}} radii, below the controls' range ({{exp0.gp_gap_min:2}}–{{exp0.gp_gap_max:2}}). The weekdays' gap ({{exp0.weekdays.azimuth.gap:2}}) lies inside it.
 - Method A therefore cannot by itself establish a semantic hole here.
 

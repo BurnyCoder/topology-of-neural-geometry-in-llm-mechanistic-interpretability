@@ -1,6 +1,6 @@
 # Exp8: third independent audit (post hoc, deviation D9)
 
-**Historical report · erratum, 26 November 2026.** This records an earlier analysis. Its family and loop comparisons use catalog labels and its Gaussian reference results apply to the simulated designs. The [independent audit](reviews/2026-11-26-scientific-audit.md) supersedes interpretations of raw angular topology, full-vector agreement, open-family false-positive denominators, uniform calibration and representative-cycle identity. The earlier author's tests and decisions remain part of the chronology.
+**Historical report · errata, 26 November & 6 December 2026.** This records an earlier post hoc analysis (D9). Its family and loop comparisons use catalog labels and its Gaussian reference results apply to the simulated designs. The [26 November 2026 audit](reviews/2026-11-26-scientific-audit.md) supersedes interpretations of raw angular topology, full-vector agreement, open-family false-positive denominators, uniform calibration and representative-cycle identity. Under [D16](deviations.md) (6 December 2026), `polytope` was excluded from `false_loop` (matching H5) with contractible-only `false_loop_contractible` reported alongside it, cluster-null `top3` matching became per-arrangement, and the 2D centre closure-ratio median uses the n − 1 consecutive steps (`steps[:-1]`). The earlier author's tests and decisions remain part of the chronology.
 
 
 Date: 2026-11-15. Author: Libor "Burny" Burian.
@@ -22,7 +22,7 @@ A third audit ignored the earlier audits (D6, D8). It re-read the code, the prer
 - **The closing step** (Sunday → Monday, December → January, last day → first) is the largest of all steps for weekdays, months and days_time.
 
 **What it found:**
-1. **The loop test does not test for a hole** (substantive). Both Monte Carlo nulls are Gaussian. On synthetic clouds of known topology, the design-(b) null flags loops on 0.17 of hole-free clouds. The instrument validated on 39,000 clouds (P) is not the test used for the real loops.
+1. **The loop test does not test for a hole** (substantive). Both Monte Carlo nulls are Gaussian. On synthetic clouds of known topology, the design-(b) null flags loops on 0.18 of hole-free clouds. The instrument validated on 39,000 clouds (P) is not the test used for the real loops.
 2. **Instrument reporting.** Exact-vector accuracy hid that P finds few true holes (0.16).
 3. **Minor wording and statistics issues:**
    - the colour confounder, its statistic, and the weekday caption;
@@ -56,19 +56,21 @@ Results on resolvable clouds, with cluster-bootstrap 95% CIs over generator chun
 
 | Estimator | true holes detected | hole-free clouds flagged |
 |---|---|---|
-| MC (design-(b) null; subset) | 0.845 [0.774, 0.909] (n = 445) | **0.174** [0.126, 0.225] (n = 1982) |
-| P (preregistered; all) | 0.162 [0.132, 0.194] | 0.019 [0.015, 0.023] |
-| S (Rips universal; all) | 0.452 [0.415, 0.491] | 0.038 [0.032, 0.043] |
-| Ba (tuned threshold; all) | 0.566 [0.524, 0.609] | 0.016 [0.013, 0.018] |
+| MC (design-(b) null; subset) | 0.845 [0.774, 0.909] (n = 445) | **0.183** [0.132, 0.242] (n = 1751) |
+| P (preregistered; all) | 0.162 [0.132, 0.194] | 0.018 [0.014, 0.023] |
+| S (Rips universal; all) | 0.452 [0.415, 0.491] | 0.038 [0.032, 0.044] |
+| Ba (tuned threshold; all) | 0.566 [0.524, 0.609] | 0.018 [0.015, 0.021] |
+
+*(D16 breakdown: the table excludes `polytope` from `false_loop` to match H5. Restricting further to contractible catalog targets with `(b0, b1, b2) = (1, 0, 0)` gives `false_loop_contractible` = 0.177 [0.129, 0.231] (n = 1540) for MC and 0.020 (n = 19230) for P.)*
 
 - **Which hole-free shapes MC flags:**
   - observed rates for blobs 0.06, lines 0.04 and open curves 0.00. The fitted covariance precludes assuming exact calibration.
   - open arcs 0.08, polytopes 0.10, discs 0.19, helices 0.20;
   - **paraboloids 0.37, spheres and caps 0.73.**
   - The false loops come from surfaces and helices, not from open curves or open arcs. Closed arcs (true b1 = 1) are detected in 0.82.
-- **It rises with N:** 0.11 in the smallest N bin, 0.26 in the largest.
-- **Outliers do not cause it:** 0.21 [0.14, 0.28] on outlier clouds vs 0.16 [0.12, 0.21] on clean ones (D7 proxy).
-- **The false loops are not small.** The flagged hole-free clouds have top π 1.39–2.81 (10th–90th percentile; median 2.17). The real loops of residues (2.45), days_time (2.01) and months (1.72) fall inside that range; only colours (5.02) is far above it. N differs between these clouds, so this comparison is a rough guide.
+- **It rises with N:** 0.07 in the smallest N bin, 0.29 in the largest.
+- **Outliers do not cause it:** 0.22 [0.15, 0.30] on outlier clouds vs 0.17 [0.12, 0.23] on clean ones (D7 proxy).
+- **The false loops are not small.** The flagged hole-free clouds have top π 1.68–2.89 (10th–90th percentile; median 2.21). The real loops of residues (2.45), days_time (2.01) and months (1.72) fall inside that range; only colours (5.02) is far above it. N differs between these clouds, so this comparison is a rough guide.
 - **Why.** A Gaussian null matches the covariance, not the intrinsic dimension or the shape.
   - Hypotheses consistent with the per-family rates (not tested directly): noise cycles on a 2D surface may live longer than in a 3D blob of the same spread, and a helix's adjacent turns can enclose a tube-like loop at scales above the pitch.
   - The largest multiplicative persistence of noise cycles grows with the number of points as (log n / log log n)^{1/k}, with constants that depend on the dimension ([Bobrowski, Kahle & Skraba 2017](https://doi.org/10.1214/16-AAP1232), Thm 3.1). That is consistent with the rise with N and the dependence on shape. The theorem is proven for a homogeneous Poisson process in the unit cube (densities bounded above and below on a compact support are only remarked), so it does not prove the pattern for these clouds.
@@ -80,7 +82,7 @@ Results on resolvable clouds, with cluster-bootstrap 95% CIs over generator chun
 
 Months, weekdays, days_time and colours use the cluster-centre null (design a): concept means are redrawn from a Gaussian with their covariance, and residuals are kept. Is it fooled by evenly spread centres without a hole?
 
-**Design.** The corrected power simulation (power2, D6), with five arrangements of the k concept centres in 3D:
+**Design.** A fresh five-arrangement simulation in `exp8_null_specificity.py` (modeled on `power2`, D6, using independent seeds in D16), placing the k concept centres in 3D:
 - a ring (positive control);
 - an open 300° arc;
 - a hemisphere cap (evenly spread, Fibonacci lattice);
@@ -96,8 +98,8 @@ The tables are at the end of this report. At the cell nearest the real top-3 sha
 
 | design | ring | open arc | cap | lattice | Gaussian | verdict (pre-specified) |
 |---|---|---|---|---|---|---|
-| 7 clusters (weekdays-like; top-3 0.648 vs real 0.659) | 4/40 | 12/40 | 2/40 [0.01, 0.17] | 5/40 [0.04, 0.27] | 1/40 | undetermined |
-| 12 clusters (months-like; top-3 0.550 vs real 0.549) | 5/40 | 6/40 | 4/40 [0.03, 0.24] | 1/40 [0.00, 0.13] | 1/40 | undetermined |
+| 7 clusters (weekdays-like; top-3 0.654 vs real 0.659) | 4/40 | 12/40 | 2/40 [0.01, 0.17] | 5/40 [0.04, 0.27] | 1/40 | undetermined |
+| 12 clusters (months-like; top-3 0.561 vs real 0.549) | 5/40 | 6/40 | 4/40 [0.03, 0.24] | 1/40 [0.00, 0.13] | 1/40 | undetermined |
 
 - **Pre-specified verdict: undetermined for both designs.** At the real sets' variance structure, rings themselves rarely pass, so nothing is told apart there.
 - **Across all cells:**
@@ -111,7 +113,7 @@ The tables are at the end of this report. At the cell nearest the real top-3 sha
 
 - **Colours.** The loop (π = 5.02, cluster-centre null) is far beyond the false-loop range of section 1, the 36 hue centres alone have π = 4.33, and hue winds once in the preregistered θ_B. **Stands,** with the stimulus confounder of D8.
 - **Residues mod 113.** The loop test alone (π = 2.45, design b) is inside the false-loop range, so it is not evidence of a hole by itself. The residues go around it once at frequency 20 (R = 0.97, Holm p = 6.0e-05), against a null that shuffles residues. That matches the known Fourier circles of grokked networks. **Stands,** on the traversal.
-- **Months.** A loop through the month centres (π = 1.72). Section 2 makes hole-free centres an unlikely source of it. But ring vs nearly closed arc is undecided, and the months go around it only post hoc. **"Ring: suggestive"** (the README and figure said "ring: yes").
+- **Months.** A loop through the month centres (π = 1.72). Section 2 makes hole-free centres an unlikely source of it. But ring vs nearly closed arc is undecided, and the months go around it only post hoc. (In D9 this was downgraded from "ring: yes" to "ring: suggestive"; later display revisions replaced both labels with "3D loop; alignment only post hoc".)
 - **Days with times, weekdays:** unchanged. There is no ring of days.
 - **Controls.** Unchanged. Open curves (ordinal sets, random processes) are almost never flagged even by the design-(b) null (open curves 0.00, lines 0.04).
 - **Exploratory loops in small sets** (toy-model polytopes, the 12 month means): read them with section 1 in mind. Polytopes are flagged 0.10 of the time.
@@ -119,7 +121,7 @@ The tables are at the end of this report. At the cell nearest the real top-3 sha
 ## 4. Weekday centres in other projections
 
 - The weekdays' third PC carries almost the same variance as the fourth (ratio 1.09), so the top-3 view could depend on an arbitrary axis.
-- It does not. The 7 day centres have π = 1.19 in the cloud's PC1–PC2 plane, with Sunday → Monday 2.5× the median step. They have 1.05 in 3D, and at most 1.04 in their own top-3 to top-6 PCs (Rips).
+- It does not. The 7 day centres have π = 1.19 in the cloud's PC1–PC2 plane, with Sunday → Monday 2.8× the median step. They have 1.05 in 3D, and at most 1.04 in their own top-3 to top-6 PCs (Rips).
 - The flat picture looks round, but even there the loop is weak. A regular 7-gon gives 2.30.
 - The month centres keep their loop in their own top-2 (1.55) and top-3 (1.57) PCs and lose it by the top-5 (1.01).
 
@@ -127,7 +129,7 @@ The tables are at the end of this report. At the cell nearest the real top-3 sha
 
 - **Wording.** The model reads hex codes, not RGB vectors. The hole around the grey axis belongs to the stimulus design (HLS with saturation ≥ 0.4), not literally to "the input". The accurate statement: any continuous encoding of the stimulus colour would have this loop, so the loop does not show a hue circle beyond the stimuli's.
 - **Statistic.** "The 36 hue means wind once around the RGB loop" uses their angle in PC1–PC2 (R = 0.70), not θ_B. DREiMac builds no usable coordinate on the RGB cloud: no coordinate (preregistered), R = 0.03, winding 0 (relaxed). The RGB loop is the strongest in the study (alpha π = 8.01), but 200 landmarks raise its Rips birth. So "no coordinate" in condition (b) cannot be read as "no loop".
-- **Comparing persistence.** The D8 text called the activation loop "weaker than the input's" (0.63 of its π). One cloud is 3D by construction and the other a projection of 4,096 dimensions, so that ratio is not a measure of information loss. The sentence is removed.
+- **Comparing persistence.** The earlier D8 draft called the activation loop "weaker than the input's" (0.63 of its π). One cloud is 3D by construction and the other a projection of 4,096 dimensions, so that ratio is not a measure of information loss. That claim was retracted from active summaries (and marked superseded in [exp7_audit.md](exp7_audit.md) §1).
 
 ## 6. Exp1: the family comparison
 
@@ -142,12 +144,12 @@ All are now listed.
 - **Hypothesis.** Exp0's dense check misses the void of 3 ground-truth tori. The audit suspected the counting cut (bars born above margin/4), which would fail for fat tori whose margin is 2(R − r).
 - **Result.** Refuted. The margin of all three is set by 2r. The voids are born at 0.54–0.60 of the cut (0 above it), but their persistence ratio is 3.4–3.7, below the counting threshold of 4.
 - This is what the Exp0 report already said: these tori need more samples.
-- One remaining diagnostic detail: `margin_over_spacing` estimates the sample spacing on the first 2,000 of the 10,000 points, which overstates the spacing.
+- One diagnostic detail identified here — `margin_over_spacing` previously estimating surface spacing on only the first 2,000 of 10,000 points — was fixed in [D16](deviations.md) (`exp0_analytic.py`), raising resolved dense-check agreement from 225/228 to 227/230.
 
-## 8. Minor fixes
+## 8. Minor fixes (historical D9 record)
 
-- "A ring passes the loop test in 0.15 of 40 replicates" now reads "in 6 of 40 replicates (0.15)".
-- "Random placements pass at most 0.07" was 0.075 rounded down. It now shows 0.075.
+- "A ring passes the loop test in 0.15 of 40 replicates" was corrected to state exact replicate counts (currently 7 of 40 replicates, 0.17, under D16 independent-seed `power2`).
+- "Random placements pass at most 0.07" (previously 0.075 rounded down) was corrected to 3 decimals (currently 0.050).
 
 ## Tables
 
@@ -156,13 +158,13 @@ Loop detection on synthetic clouds of known topology (resolvable clouds; >= 1 si
 
 | estimator | clouds | hole sensitivity | sens. 95% CI | n (true b1 >= 1) | false-loop rate | FPR 95% CI | n (true b1 = 0) |
 |---|---|---|---|---|---|---|---|
-| P | all | 0.162 | [0.132, 0.194] | 5342 | 0.019 | [0.015, 0.023] | 24772 |
-| P | subset | 0.146 | [0.058, 0.246] | 445 | 0.021 | [0.011, 0.034] | 1982 |
-| S | all | 0.452 | [0.415, 0.491] | 5342 | 0.038 | [0.032, 0.043] | 24772 |
-| S | subset | 0.501 | [0.384, 0.616] | 445 | 0.040 | [0.025, 0.058] | 1982 |
-| Ba | all | 0.566 | [0.524, 0.609] | 5342 | 0.016 | [0.013, 0.018] | 24772 |
-| Ba | subset | 0.560 | [0.425, 0.690] | 445 | 0.013 | [0.006, 0.021] | 1982 |
-| MC | subset | 0.845 | [0.774, 0.909] | 445 | 0.174 | [0.126, 0.225] | 1982 |
+| P | all | 0.162 | [0.132, 0.194] | 5342 | 0.018 | [0.014, 0.023] | 21840 |
+| P | subset | 0.146 | [0.058, 0.246] | 445 | 0.022 | [0.011, 0.036] | 1751 |
+| S | all | 0.452 | [0.415, 0.491] | 5342 | 0.038 | [0.032, 0.044] | 21840 |
+| S | subset | 0.501 | [0.384, 0.616] | 445 | 0.041 | [0.024, 0.061] | 1751 |
+| Ba | all | 0.566 | [0.524, 0.609] | 5342 | 0.018 | [0.015, 0.021] | 21840 |
+| Ba | subset | 0.560 | [0.425, 0.690] | 445 | 0.015 | [0.007, 0.023] | 1751 |
+| MC | subset | 0.845 | [0.774, 0.909] | 445 | 0.183 | [0.132, 0.242] | 1751 |
 
 Fraction of clouds with >= 1 significant H1 bar, per family (resolvable clouds of the 3,120-cloud subset; true_b1 = 0 rows are false loops):
 
@@ -215,20 +217,9 @@ Dense-check tori without a counted void:
 | 3-0-3000 | 0.987 | 0.202 | 0.403 | 2r | 0.101 | 0.054 | 0.202 | 3.738 | no |
 <!-- END:audit3 -->
 
-## What changed in the documentation
+## What changed in the documentation (historical D9 record)
 
-- **README:**
-  - The two questions now say "loop" and define "ring" as a loop that the concept also goes around.
-  - Months: "ring: suggestive". Residues: the ring rests on the traversal.
-  - Instrument check: MC null false-loop rate.
-  - Exp1 family comparison complete.
-  - Colour confounder wording; weekday caption; power wording.
-  - New to-do: a hole-specific null.
-- **Example figure:** "ring: yes" only where the concept goes around the loop in the preregistered analysis. The months panel now reads "loop: yes; ring: suggestive".
-- **Other documents:**
-  - findings per dataset, summary, Exp1 report and paper: the same corrections;
-  - the paper adds a specificity paragraph and a limitation;
-  - deviations: D9.
+- Following D9, the README, example figure, summary, per-dataset findings, Exp1 report, paper and deviations log were updated to define "loop" vs "ring" explicitly, add the MC null false-loop rate, complete the Exp1 family comparison, refine the colour confounder wording and weekday caption, and add a hole-specific null to the to-do list. (Later revisions D15 and D16 further replaced "ring"/"suggestive" shorthand in figure verdicts with explicit 3D alignment labels.)
 
 ## Learnings
 

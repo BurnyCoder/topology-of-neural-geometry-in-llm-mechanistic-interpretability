@@ -1,10 +1,10 @@
 # Worked example: how the loop and ring test works
 
-This page walks through every step behind the plain-language example figure in the [README](../README.md#what-we-found-in-plain-words) (`fig_examples`), on a toy cloud small enough to check by hand. An [interactive version](https://burnycoder.github.io/topology-of-neural-geometry-in-llm-mechanistic-interpretability/worked_example.html) lets you grow the balls yourself.
+This page walks through every step behind the plain-language example figure in the [README](../README.md#concrete-inputs-and-outputs) (`fig_examples`), on a toy cloud small enough to check by hand. An [interactive version](https://burnycoder.github.io/topology-of-neural-geometry-in-llm-mechanistic-interpretability/worked_example.html) lets you grow the balls yourself.
 
 - **Same code as the real data.** The toy is analysed by [`experiments/toy_example.py`](../src/neurotopo/experiments/toy_example.py) with exactly the functions that analyse the 44 real clouds. No model or stored activation is involved.
 - **Checked against closed forms.** [`tests/test_toy_example.py`](../tests/test_toy_example.py) checks the persistence bars, the null's floor, the alignment p-value and the winding number against formulas derived by hand.
-- **No hand-typed numbers.** Every number here comes from `results/toy/summary.json`; `uv run python run.py toy report site` regenerates this page, its figure and the interactive version.
+- **No hand-typed measured numbers.** Design constants (7 concepts, 3 prompts per concept) are fixed in `toy_example.py`; every measured distance, radius, ratio, p-value and angle comes from `results/toy/summary.json`, and `uv run python run.py toy report site` regenerates this page, its figure and the interactive version.
 - **Terms.** Every technical term is defined in [glossary.md](glossary.md); the same steps on the six real example clouds are replayed on the [examples page](https://burnycoder.github.io/topology-of-neural-geometry-in-llm-mechanistic-interpretability/examples.html).
 - **Primary reference for the idea.** Counting holes with persistent homology (grow balls around the points, record when each hole is born and when it is filled, and keep the holes that persist) is explained in the video [What is...persistent homology?](https://www.youtube.com/watch?v=w6Jx1vFp_Gk) (VisualMath). Steps 2–4 apply exactly that idea; watch it first if persistent homology is new to you.
 
@@ -135,14 +135,14 @@ Code: [`circular_coordinates`](../src/neurotopo/tda/circular.py), using [DREiMac
 - the Sun → Mon edge gets f_Mon − f_Sun = −Σg, so we minimise Σ_c g_c² + (1 + Σ_c g_c)²;
 - setting the derivative to zero gives g_c = −(1 + Σg) for every c, so 7g = −1 and g = −1/7.
 
-The single cut is smeared into 7 equal steps of 1/7 turn = 51.4°. On the full toy, DREiMac gives exactly this pattern. The concept mean angles are Mon {{toy.theta_c0:1}}°, Tue {{toy.theta_c1:1}}°, Wed {{toy.theta_c2:1}}°, Thu {{toy.theta_c3:1}}°, Fri {{toy.theta_c4:1}}°, Sat {{toy.theta_c5:1}}°, Sun {{toy.theta_c6:1}}°, a step of {{toy.step_deg:1}}° per day. The zero point and direction are arbitrary.
+The single cut is smeared into 7 equal steps of 1/7 turn = {{toy.abs_step_deg:1}}°. On the full toy, DREiMac gives exactly this pattern. The concept mean angles are Mon {{toy.theta_c0:1}}°, Tue {{toy.theta_c1:1}}°, Wed {{toy.theta_c2:1}}°, Thu {{toy.theta_c3:1}}°, Fri {{toy.theta_c4:1}}°, Sat {{toy.theta_c5:1}}°, Sun {{toy.theta_c6:1}}°, a step of {{toy.step_deg:1}}° per day. The zero point and direction are arbitrary.
 
 ## 7. Does the concept go around once?
 
 Code: [`stats/circular.py`](../src/neurotopo/stats/circular.py) and `alignment.passes`.
 
 - **Circular mean** per concept: θ̄_c = arg Σ_{i∈c} e^{iθ_i}. An arithmetic mean would be wrong: 359° and 1° average to 180°, but their circular mean is 0°.
-- **Semantic phase** φ_c = 2πc/7: each concept's place in its cycle (Mon = 0°, Tue = 51.4°, …). For residues mod 113 it is 2π·k·r/113, maximised over the frequency k.
+- **Semantic phase** φ_c = 2πc/7: each concept's place in its cycle (Mon = 0°, Tue = {{toy.abs_step_deg:1}}°, …). For residues mod 113 it is 2π·k·r/113, maximised over the frequency k.
 - **Alignment.** R = max over s ∈ {+1, −1} of |(1/7) Σ_c e^{i(θ̄_c − s·φ_c)}|. R = 1 means the angles equal the phases up to a rotation (any zero point) and a reflection (s); R near 0 means no relation.
   - Toy: θ̄_c = θ̄_0 − φ_c.
   - With s = +1 the terms are the 7th roots of unity, which sum to 0.
@@ -159,7 +159,7 @@ Code: [`stats/circular.py`](../src/neurotopo/stats/circular.py) and `alignment.p
 - Not inside one cluster: {{toy.big_d:4}} > {{toy.connect_r:4}}.
 - Goes around once in the preregistered analysis: p = {{toy.p_align:4}}, w = {{toy.w}}.
 
-The figure would title this cloud "ring: yes, goes around once: yes", in green. If only the relaxed `standard_range=False` traversal passed, the ring would be called "suggestive", as for months.
+The figure would title this cloud "3D alignment and winding" with "goes around once: yes", in green. If only the relaxed `standard_range=False` traversal passed, the title would be "3D loop; alignment only post hoc" in orange, as for months.
 
 ## What the toy does not show
 
@@ -178,5 +178,5 @@ The figure would title this cloud "ring: yes, goes around once: yes", in green. 
 | Z, M | standard-normal matrix of one null draw, number of draws | 7×7, {{toy.null_m}} |
 | p, q95 | Monte Carlo p-value, null 95th percentile | {{toy.null_p:3}}, {{toy.null_q95:3}} |
 | r_conn | connect radius | {{toy.connect_r:4}} |
-| θ_i, θ̄_c, φ_c | point angle, concept mean angle, semantic phase | steps of {{toy.step_deg:1}}° and 51.4° |
+| θ_i, θ̄_c, φ_c | point angle, concept mean angle, semantic phase | steps of {{toy.step_deg:1}}° and {{toy.abs_step_deg:1}}° |
 | R, s, w | alignment, orientation, winding number | {{toy.R:3}}, {{toy.orient}}, {{toy.w}} |

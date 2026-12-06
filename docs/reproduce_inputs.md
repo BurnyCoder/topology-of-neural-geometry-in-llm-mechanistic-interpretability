@@ -24,6 +24,7 @@ The following sections describe how to regenerate the inputs themselves from the
 | File | Produced by | In the source repo's git? |
 |---|---|---|
 | `real/<id>.npz` (44 raw activation / weight matrices) | source `run.py extract-real` (GPT-2, Llama-3.1-8B in bf16, Pythia-410m, the grokking model, toy models) | no (`data_cache/` is gitignored) |
+| `real/extract_status.json` (1 extraction log, completing the 52 manifest files) | source `run.py extract-real` | no |
 | `synth/test_cells.npz`, `synth/val_cells.npz` | source `build_test_set` (seed streams `test` and `val`, `data_seed` 0) | no |
 | `synth/*_gt_params.jsonl` | `scripts/export_source_artifacts.py`, re-running the source generator on CUDA | no; regenerated |
 | `synth/per_sample.csv`, `probs.npz`, `meta.json` | source `run.py eval-synth` with the checkpoint [BurnyCoder/neurogeom-shape-fitter-main-s0](https://huggingface.co/BurnyCoder/neurogeom-shape-fitter-main-s0) | no |
@@ -53,8 +54,16 @@ uv run python run.py extract-real eval-synth --config main.yaml
 
 Export the inputs from the topology repository's root, using the source venv's interpreter:
 
+POSIX (Linux / macOS / WSL):
+
 ```bash
-cd ../.. && external/shape-fitting/.venv/Scripts/python.exe -I scripts/export_source_artifacts.py --source-dir external/shape-fitting --out data/source
+cd ../.. && external/shape-fitting/.venv/bin/python -I scripts/export_source_artifacts.py --source-dir external/shape-fitting --out data/source
+```
+
+Windows PowerShell:
+
+```powershell
+Set-Location ../..; external\shape-fitting\.venv\Scripts\python.exe -I scripts/export_source_artifacts.py --source-dir external/shape-fitting --out data/source
 ```
 
 **Expected results:**

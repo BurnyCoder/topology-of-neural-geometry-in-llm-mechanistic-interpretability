@@ -1,11 +1,11 @@
 # Exp2: persistent-homology invariants of the 44 real clouds (Method B)
 
-Date: 2026-11-15; wording corrected 2026-11-22 (independent audit, D14). Code: `src/neurotopo/experiments/exp2_invariants.py`, `realdata.py`. Results: `results/exp2/`, with nulls cached in `results/nulls/`.
+Date: 2026-11-15; wording corrected 2026-11-22 (independent audit, D14) and 2026-12-06 (independent audit, D16). Code: `src/neurotopo/experiments/exp2_invariants.py`, `realdata.py`. Results: `results/exp2/`, with nulls cached in `results/nulls/`. Rules: [preregistration](preregistration.md) · [validation tuning](../results/power/val_tuning.json).
 
 ## Method
 
-- **Alpha diagrams** (H0–H2, radius units) of each source-identical, RMS-normalised top-3 PCA cloud. The recomputed clouds match the source's stored points to better than 1e-3 of their scale.
-- **Significance:** the maximum persistence ratio π = death/birth is compared with 999 draws of a design-matched null.
+- **Alpha diagrams** (H0–H2, radius units) of each source-identical, RMS-normalised top-3 PCA cloud. The recomputed clouds match the source's stored points within the 1e-3 guard (`tests/test_pca.py` enforces 1e-4; largest measured coordinate deviation across all 44 clouds: 5.0e-06).
+- **Significance:** the maximum persistence ratio π = death/birth ([Bobrowski & Skraba 2023](https://doi.org/10.1038/s41598-023-37842-2)) is compared with 999 draws of a design-matched null.
   - Cluster-centre null for prompt-template designs: weekdays, months, days_time, colours (concept = hue), and the random-init weekday and month controls.
   - Full-dimensional matched-covariance Gaussian for everything else.
   - Every null draw passes through the same top-3 PCA normalisation.
@@ -43,7 +43,7 @@ The full estimated vector agrees with the fitted catalog vector on 27/44 clouds.
 | C1_walk_7 | 200 | gaussian | 1.074 | 1.932 | 1.000 | 1.000 | 1.220 | 1.000 | 1 | 0 | 0 | 1 | - | acyclic | 0 | 0 | 0.000 | ringing | 0 | 0 |
 | C1_walk_8 | 200 | gaussian | 1.086 | 1.904 | 1.000 | 1.000 | 1.216 | 1.000 | 1 | 0 | 0 | 1 | - | acyclic | 0 | 0 | 0.000 | ringing | 0 | 0 |
 | C1_walk_9 | 200 | gaussian | 1.352 | 1.923 | 1.000 | 1.000 | 1.213 | 1.000 | 1 | 0 | 0 | 1 | - | acyclic | 0 | 0 | 0.000 | ringing | 0 | 0 |
-| C3_gpt2_wpos_init | 1023 | gaussian | 2.028 | 2.169 | 0.299 | 1.437 | 1.397 | 0.020 | 1 | 0 | 1 | 2 | 0.000 | sphere-like | 0 | 0 | 0.060 | blob | 0 | 0 |
+| C3_gpt2_wpos_init | 1023 | gaussian | 2.028 | 2.169 | 0.299 | 1.437 | 1.397 | 0.020 | 1 | 0 | 1 | 2 | 0 | sphere-like | 0 | 0 | 0.060 | blob | 0 | 0 |
 | C3_grokking_WE_init | 113 | gaussian | 1.841 | 1.830 | 0.046 | 1.149 | 1.192 | 0.191 | 2 | 1 | 0 | 1 | - | other (2,1,0) | 0 | 0 | 0.015 | blob | 0 | 0 |
 | C3_grokking_WE_memorised | 113 | gaussian | 1.502 | 1.829 | 0.831 | 1.098 | 1.188 | 0.612 | 1 | 0 | 0 | 1 | - | acyclic | 0 | 0 | 0.050 | blob | 0 | 0 |
 | C3_llama_counting_init | 150 | gaussian | 1.536 | 1.871 | 0.881 | 1.033 | 1.208 | 1.000 | 1 | 0 | 0 | 1 | - | acyclic | 0 | 0 | 0.005 | clusters | 0 | 0 |
@@ -52,9 +52,9 @@ The full estimated vector agrees with the fitted catalog vector on 27/44 clouds.
 | C3_tms_dense | 5 | gaussian | 1.235 | 1.118 | 0.001 | 1.001 | 1.000 | 0.019 | 1 | 1 | 0 | 0 | - | circle-like | 0 | 0 | 0.410 | polytope | 0 | 0 |
 | R1_gpt2_wpos | 1023 | gaussian | 1.217 | 2.163 | 1.000 | 1.025 | 1.393 | 1.000 | 1 | 0 | 0 | 1 | - | acyclic | 2 | 1 | 0.000 | sphere | 0 | 1 |
 | R2_grokking_WE | 113 | gaussian | 2.446 | 1.830 | 0.001 | 1.049 | 1.199 | 0.990 | 1 | 2 | 0 | -1 | - | other (1,2,0) | 0 | 0 | 0.260 | helix | 0 | 0 |
-| R3_tms_n20 | 20 | gaussian | 1.339 | 1.437 | 0.191 | 1.470 | 1.062 | 0.001 | 1 | 0 | 1 | 2 | 0.000 | sphere-like | 0 | 0 | 0.350 | sphere | 0 | 0 |
-| R3_tms_n6 | 6 | gaussian | 1.155 | 1.183 | 0.087 | 1.224 | 1.013 | 0.001 | 1 | 0 | 1 | 2 | 0.000 | sphere-like | 0 | 0 | 0.000 | polytope | 0 | 0 |
-| R3_tms_n8 | 8 | gaussian | 1.409 | 1.244 | 0.004 | 1.176 | 1.021 | 0.001 | 1 | 0 | 1 | 2 | 0.000 | sphere-like | 0 | 1 | 0.735 | polytope | 0 | 0 |
+| R3_tms_n20 | 20 | gaussian | 1.339 | 1.437 | 0.191 | 1.470 | 1.062 | 0.001 | 1 | 0 | 1 | 2 | 0 | sphere-like | 0 | 0 | 0.350 | sphere | 0 | 0 |
+| R3_tms_n6 | 6 | gaussian | 1.155 | 1.183 | 0.087 | 1.224 | 1.013 | 0.001 | 1 | 0 | 1 | 2 | 0 | sphere-like | 0 | 0 | 0.000 | polytope | 0 | 0 |
+| R3_tms_n8 | 8 | gaussian | 1.409 | 1.244 | 0.004 | 1.176 | 1.021 | 0.001 | 1 | 0 | 1 | 2 | 0 | sphere-like | 0 | 1 | 0.735 | polytope | 0 | 0 |
 | R4_llama_counting | 150 | gaussian | 1.285 | 1.888 | 1.000 | 1.018 | 1.192 | 1.000 | 1 | 0 | 0 | 1 | - | acyclic | 0 | 0 | 0.000 | ringing | 0 | 0 |
 | R4b_pythia_counting | 150 | gaussian | 1.323 | 1.869 | 1.000 | 1.026 | 1.184 | 1.000 | 1 | 0 | 0 | 1 | - | acyclic | 0 | 0 | 0.000 | ringing | 0 | 0 |
 | R5a_llama_weekdays | 49 | cluster | 1.324 | 1.356 | 0.094 | 1.006 | 1.054 | 0.518 | 5 | 0 | 0 | 5 | - | 5 components | 0 | 0 | 0.010 | helix | 0 | 0 |
@@ -73,7 +73,7 @@ The fitted Gaussian or cluster-centre reference preserves specified covariance o
 
 ## Where the features occur
 
-![Observed projections and their alpha persistence diagrams](../docs/figures/fig_real_gallery.png)
+![Observed projections and their alpha persistence-ratio strip plots](../docs/figures/fig_real_gallery.png)
 
 ![Leading loop statistics against fitted null draws](../docs/figures/fig_null_tests.png)
 

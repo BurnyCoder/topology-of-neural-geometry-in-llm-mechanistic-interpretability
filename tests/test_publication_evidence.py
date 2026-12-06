@@ -347,3 +347,59 @@ def test_claim_index_points_to_the_final_rendered_audit_pages():
             if matches:
                 expected[claim] = ",".join(matches)
         assert entries[entries.path == path].set_index("claim").line_numbers.to_dict() == expected
+
+
+def test_latex_macros_are_unique_and_escaped():
+    # Regression (D16): toy.n vs toy.N must produce distinct LaTeX macro names with valid LaTeX escaping.
+    from neurotopo.report import numbers
+
+    nums = numbers.collect()
+    tex = numbers.latex_macros(nums)
+    names = re.findall(r"\\newcommand\{\\([A-Za-z]+)\}", tex)
+    assert len(names) == len(nums) == len(set(names))
+    assert r"$\infty$" in tex
+
+
+def test_verdicts_handle_all_44_datasets_without_keyerror():
+    # Regression (D16): method_b and method_b10 must return booleans for every dataset including NO_CONCEPTS/controls.
+    from neurotopo.data import source
+    from neurotopo.report import verdicts
+
+    ids = source.dataset_ids()
+    assert len(ids) == 44
+    for d in ids:
+        assert isinstance(verdicts.method_b(d), bool)
+        assert isinstance(verdicts.method_b10(d), bool)
+
+
+def test_explorer_dynamic_rmax_covers_all_bars():
+    # Regression (D16): dynamic rMax(d) = max(1.5, maxDeath * 1.15) must exceed every finite bar including C3_llama_counting_init.
+    docs = config.ROOT / "docs"
+    page = (docs / "index.html").read_text(encoding="utf-8")
+    assert "function rMax(" in page
+    inventory = json.loads((docs / "data/manifest.json").read_bytes())
+    max_seen = 0.0
+    for group in inventory.values():
+        for item in group:
+            data = json.loads((docs / "data" / (item["id"] + ".json")).read_bytes())
+            deaths = [b[1] for arr in (data["h1"], data["h2"]) for b in arr if isinstance(b[1], (int, float))]
+            rm = max(1.5, (max(deaths) if deaths else 0.0) * 1.15)
+            for b in data["h1"] + data["h2"]:
+                assert b[1] < rm
+            if deaths:
+                max_seen = max(max_seen, max(deaths))
+    assert max_seen > 4.5  # C3_llama_counting_init has death ~4.542
+
+
+def test_hf_dataset_card_lists_all_dirs_and_places_audit_before_licences():
+    # Regression (D16): hub.dataset_card lists all results dirs and places audit summary above Licences.
+    from neurotopo.data import hub
+
+    manifest = {"source_commit": "4c5f3b665381380c81af22827bb3959032dac417",
+                "test_params": {"max_abs_diff_vs_cache": 0.0}}
+    card = hub.dataset_card(manifest, include_results=True)
+    for token in ("exp3_posthoc", "exp9_audit4", "toy", "loops", "voids", "publication", "reports/reviews/"):
+        assert token in card
+    assert card.index("## Independent audits") < card.index("## Licences")
+    card_inputs = hub.dataset_card(manifest, include_results=False)
+    assert "## Independent audits" not in card_inputs

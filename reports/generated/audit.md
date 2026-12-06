@@ -2,12 +2,12 @@ Where the most persistent loop lives (normalised top-3 cloud, radius units):
 
 | dataset | top bar birth | top bar death | clusters first touch (radius) | mean within-concept radius | loop inside one cluster | top pi of concept means alone | last->first step / median step |
 |---|---|---|---|---|---|---|---|
-| weekdays | 0.025 | 0.032 | 0.192 | 0.062 | yes | 1.052 | 1.946 |
-| months | 0.502 | 0.861 | 0.171 | 0.032 | no | 1.713 | 1.919 |
-| days_time | 0.022 | 0.045 | 0.160 | 0.124 | yes | 1.108 | 1.568 |
-| colors | 0.087 | 0.438 | 0.008 | 0.426 | no | 4.327 | 1.797 |
-| C3_weekdays_init | 0.022 | 0.024 | 0.140 | 0.075 | yes | 1.029 | 1.000 |
-| C3_months_init | 0.091 | 0.130 | 0.023 | 0.095 | no | 1.069 | 0.384 |
+| weekdays | 0.025 | 0.032 | 0.192 | 0.062 | yes | 1.052 | 1.972 |
+| months | 0.502 | 0.861 | 0.171 | 0.032 | no | 1.713 | 1.985 |
+| days_time | 0.022 | 0.045 | 0.160 | 0.124 | yes | 1.108 | 1.730 |
+| colors | 0.087 | 0.438 | 0.008 | 0.426 | no | 4.327 | 1.861 |
+| C3_weekdays_init | 0.022 | 0.024 | 0.140 | 0.075 | yes | 1.029 | 1.307 |
+| C3_months_init | 0.091 | 0.130 | 0.023 | 0.095 | no | 1.069 | 0.350 |
 
 Subsample stability (200 subsamples of 80%):
 
@@ -22,12 +22,12 @@ Corrected power simulation (power2), loop condition (a) with exact 95% CIs (40 r
 
 | k | arrangement | real_top3 | nearest_top3 | loop pass (nearest cell) | 95% CI low | 95% CI high | loop pass (interpolated) | loop_min | loop_max |
 |---|---|---|---|---|---|---|---|---|---|
-| 7 | ring | 0.659 | 0.646 | 0.150 | 0.057 | 0.298 | 0.212 | 0.075 | 1.000 |
-| 7 | arc300 | 0.659 | 0.646 | 0.150 | 0.057 | 0.298 | 0.212 | 0.050 | 0.975 |
-| 7 | random | 0.659 | 0.654 | 0.050 | 0.006 | 0.169 | 0.052 | 0.000 | 0.075 |
-| 12 | ring | 0.549 | 0.558 | 0.250 | 0.127 | 0.412 | 0.207 | 0.050 | 1.000 |
-| 12 | arc300 | 0.549 | 0.558 | 0.200 | 0.091 | 0.356 | 0.160 | 0.025 | 0.925 |
-| 12 | random | 0.549 | 0.562 | 0.050 | 0.006 | 0.169 | 0.050 | 0.050 | 0.075 |
+| 7 | ring | 0.659 | 0.654 | 0.175 | 0.073 | 0.328 | 0.190 | 0.075 | 0.975 |
+| 7 | arc300 | 0.659 | 0.654 | 0.200 | 0.091 | 0.356 | 0.223 | 0.075 | 1.000 |
+| 7 | random | 0.659 | 0.650 | 0.050 | 0.006 | 0.169 | 0.046 | 0.025 | 0.050 |
+| 12 | ring | 0.549 | 0.558 | 0.225 | 0.108 | 0.385 | 0.187 | 0.050 | 1.000 |
+| 12 | arc300 | 0.549 | 0.557 | 0.275 | 0.146 | 0.439 | 0.224 | 0.000 | 0.850 |
+| 12 | random | 0.549 | 0.558 | 0.025 | 6.3e-04 | 0.132 | 0.032 | 0.025 | 0.075 |
 
 Preregistered closure ratio (section 5; full activation space, cosine): d(last, first) / median d(c, c+1):
 

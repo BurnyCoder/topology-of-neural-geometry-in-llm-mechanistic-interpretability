@@ -238,3 +238,16 @@ def test_cluster_centre_null_keeps_within_cluster_residuals():
     resid_in = x - np.array([x[groups == g].mean(0) for g in range(7)])[groups]
     resid_out = y - np.array([y[groups == g].mean(0) for g in range(7)])[groups]
     assert np.allclose(resid_in, resid_out)
+
+
+def test_exp4_significant_diagrams_enforces_b0_minfrac():
+    # Regression (D16): Exp4 H0 bars must enforce b0_minfrac = 0.02 so singleton outliers produce 0 H0 bars.
+    from neurotopo import config
+    from neurotopo.experiments import exp4_similarity as e4, realdata
+    from neurotopo.experiments.common import read_json
+    val_path = config.path("results") / "power" / "val_tuning.json"
+    if not val_path.exists():
+        pytest.skip("validation tuning results not present")
+    y = realdata.cloud("C3_llama_counting_init")["y"]
+    d = e4.significant_diagrams(y, np.empty(0, dtype=int), np.empty(0, dtype=int), read_json(val_path))
+    assert len(d[0]) == 0
