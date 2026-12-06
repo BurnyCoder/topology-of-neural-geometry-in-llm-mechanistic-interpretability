@@ -92,20 +92,9 @@ def _topk_scores(y: np.ndarray, rng: np.random.Generator, k: int) -> np.ndarray:
 
 
 def _top3_scores(y: np.ndarray, rng: np.random.Generator) -> np.ndarray:
-    """Top-3 principal scores of a centred matrix y (N x q): dense SVD for small matrices, ARPACK otherwise.
+    """Top-3 principal scores of a centred matrix y (N x q): delegates to _topk_scores(..., k=3).
     Rotations and sign flips of the scores do not change homology, so only the subspace matters."""
-    yc = y - y.mean(0)
-    if min(yc.shape) <= 400:
-        u, s, _ = np.linalg.svd(yc, full_matrices=False)
-        k = min(3, s.size)
-        sc = u[:, :k] * s[:k]
-    else:
-        v0 = rng.normal(size=min(yc.shape))                   # deterministic ARPACK start vector
-        u, s, _ = svds(yc, k=3, v0=v0)
-        sc = u * s
-    if sc.shape[1] < 3:
-        sc = np.concatenate([sc, np.zeros((sc.shape[0], 3 - sc.shape[1]))], 1)
-    return sc
+    return _topk_scores(y, rng, k=3)
 
 
 class GaussianNull:
@@ -168,7 +157,7 @@ def cluster_centre_draw(x: np.ndarray, groups: np.ndarray, rng: np.random.Genera
     means = np.stack([x[idx == j].mean(0) for j in range(labels.size)])
     mc = means - means.mean(0)
     z = rng.standard_normal((labels.size, labels.size))
-    return (means.mean(0) + z @ mc / np.sqrt(labels.size - 1))[idx] + (x - means[idx])
+    return (means.mean(0) + z @ mc / np.sqrt(max(labels.size - 1, 1)))[idx] + (x - means[idx])
 
 
 def _chunk_max_ratios(sampler, seeds: list[np.random.SeedSequence], maxdim: int) -> np.ndarray:

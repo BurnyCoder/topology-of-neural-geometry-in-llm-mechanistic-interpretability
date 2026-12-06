@@ -36,9 +36,9 @@ def fit_frame(x: np.ndarray, k: int = 3) -> tuple[np.ndarray, dict]:
         # Source branch for D > 512: SVD of the centred data (cheaper than a D x D eigh).
         _, s, vh = np.linalg.svd(xc, full_matrices=False)
         evals, evecs = s ** 2 / n, vh.T
-    kk = min(k, d)
+    kk = min(k, evecs.shape[1])
     basis = evecs[:, :kk].copy()
-    if kk < k:                                          # degenerate D < k: pad with zero directions
+    if kk < k:                                          # degenerate D < k or N < k (SVD): pad with zero directions
         basis = np.concatenate([basis, np.zeros((d, k - kk))], 1)
     scores = xc @ basis
     # Skewness sign rule (source `_sign_fix`): sign of the third moment of each axis, ties -> +1.

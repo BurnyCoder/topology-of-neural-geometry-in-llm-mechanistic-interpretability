@@ -88,11 +88,15 @@ def check_readme_visuals(root):
     folder = root / "docs/figures"
     image_types = {".png", ".gif", ".svg", ".jpg", ".jpeg", ".webp", ".apng", ".avif"}
     figures = sorted(p.relative_to(root).as_posix() for p in folder.iterdir() if p.suffix.lower() in image_types)
+    mermaid_counts = {}
     for name in ("README.template.md", "README.md"):
         view = readme_visuals((root / name).read_text(encoding="utf-8"))
         required(figures, view.images, f"Visible figures in {name}")
         if not view.mermaid:
             raise ValueError(f"{name} lost its visible architecture diagram")
+        mermaid_counts[name] = view.mermaid
+    if mermaid_counts["README.template.md"] != mermaid_counts["README.md"]:
+        raise ValueError(f"Mermaid count mismatch: {mermaid_counts}")
 
     frames = {}
     for path in figures:
@@ -102,7 +106,7 @@ def check_readme_visuals(root):
                     raise ValueError(f"{path} lost its animation")
                 frames[path] = gif.n_frames
     return {"readme_visible_figure_files": figures, "readme_animated_gif_frames": frames,
-            "readme_visible_mermaid_diagrams": view.mermaid}
+            "readme_visible_mermaid_diagrams": mermaid_counts["README.md"]}
 
 
 def check_records(before, after, path):

@@ -22,16 +22,21 @@ from scipy.spatial.distance import cdist
 
 
 def wrap(a: np.ndarray) -> np.ndarray:
-    """Wrap angles to (-pi, pi]."""
-    return np.angle(np.exp(1j * np.asarray(a, dtype=np.float64)))
+    """Wrap angles strictly to (-pi, pi] (mapping -pi to +pi)."""
+    r = np.angle(np.exp(1j * np.asarray(a, dtype=np.float64)))
+    return np.where(r <= -np.pi, np.pi, r)
 
 
 def concept_means(theta: np.ndarray, idx: np.ndarray, n: int) -> np.ndarray:
-    """Circular mean arg(sum_{i in c} e^{i theta_i}) of each concept c = 0..n-1 (NaN if a concept is empty)."""
+    """Circular mean arg(sum_{i in c} e^{i theta_i}) of each concept c = 0..n-1 (NaN if a concept is empty,
+    has no finite angles, or cancels antipodally with |sum| <= 1e-12)."""
+    th = np.asarray(theta, dtype=np.float64)
+    ci = np.asarray(idx)
+    ok = np.isfinite(th)
     z = np.zeros(n, dtype=complex)
-    np.add.at(z, np.asarray(idx), np.exp(1j * np.asarray(theta, dtype=np.float64)))
+    np.add.at(z, ci[ok], np.exp(1j * th[ok]))
     out = np.angle(z)
-    out[np.abs(z) == 0] = np.nan
+    out[np.abs(z) <= 1e-12] = np.nan
     return out
 
 
@@ -91,10 +96,14 @@ def max_over_frequency(theta: np.ndarray, a: np.ndarray, modulus: int, kmax: int
 def max_over_frequency_pvalue(theta: np.ndarray, a: np.ndarray, modulus: int, kmax: int, mc: int,
                               rng: np.random.Generator) -> float:
     """Max-statistic permutation p-value: residues are permuted and the max over k recomputed each time."""
-    a = np.asarray(a)
-    r_obs = max_over_frequency(theta, a, modulus, kmax)[0]
+    th = np.asarray(theta, dtype=np.float64)
+    ok = np.isfinite(th)
+    th, a = th[ok], np.asarray(a)[ok]
+    if th.size == 0:
+        return float("nan")
+    r_obs = max_over_frequency(th, a, modulus, kmax)[0]
     # Fourier coefficients give the resultant at each k and orientation. Preserve the RNG permutations.
-    u = np.exp(1j * np.asarray(theta))
+    u = np.exp(1j * th)
     frequencies = np.r_[np.arange(1, kmax + 1), -np.arange(1, kmax + 1)] % modulus
     count, done = 0, 0
     while done < mc:
@@ -135,12 +144,15 @@ def cyclic_order_matches(theta_c: np.ndarray) -> bool:
 
 
 def cyclic_order_p(n: int) -> float:
-    """Probability that a random labelling reproduces the cyclic order up to rotation/reflection: 2n / n! = 2/(n-1)!.
+    """Probability that a random labelling reproduces the cyclic order up to rotation/reflection: 2n / n! = 2/(n-1)!
+    (1.0 for n <= 3, since any 3 distinct points on a circle are in cyclic order up to reflection).
 
     This is an upper bound on the null probability of `cyclic_order_matches`, which also needs every wrapped step
     to go the same way: for a fixed set of concept angles, a random labelling matches with probability 2/(n-1)!
     if every circular gap between neighbouring angles is below pi, and with probability 0 otherwise
     (tests/test_circular_stats.py::test_cyclic_order_p_is_an_upper_bound)."""
+    if n <= 3:
+        return 1.0
     return 2.0 / math.factorial(n - 1)
 
 

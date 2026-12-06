@@ -128,9 +128,9 @@ def dense_samples(family: str, p: dict, n: int = 4000) -> np.ndarray:
 
 
 def _area_weight(family: str, p: dict, u: np.ndarray, v: np.ndarray) -> np.ndarray:
-    """Area element of the parametrisation up to a constant (source `local()` weights): the sphere and disc
-    parametrisations are already area-uniform; the cone's element is r(s), the torus's R + r cos v. The
-    paraboloid keeps weight 1 (uniform over its projected disc; its true element sqrt(1 + |grad z|^2) is not used)."""
+    """Area element of the parametrisation up to a constant: sphere and disc parametrisations are already
+    area-uniform; cone (r(s)) and torus (R + r cos v) match source `local()` weights. Paraboloid intentionally
+    uses weight 1 (uniform over its projected disc) rather than source `Paraboloid.local()`'s sqrt(1 + |grad z|^2)."""
     if family == "cone":
         return float(p["r_bot"]) + float(p["dr"]) * v + 1e-9
     if family == "torus":

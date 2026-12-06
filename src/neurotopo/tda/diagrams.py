@@ -47,20 +47,20 @@ def alpha_diagrams(points: np.ndarray, maxdim: int = 2, precision: str = "safe")
     return out
 
 
-def alpha_filtration(points: np.ndarray, maxdim: int = 2) -> list[tuple[tuple[int, ...], float]]:
+def alpha_filtration(points: np.ndarray, maxdim: int = 2, precision: str = "safe") -> list[tuple[tuple[int, ...], float]]:
     """Every simplex of the alpha complex (up to dimension maxdim) with the radius at which it enters, in
     filtration order. GUDHI stores squared radii, hence the square root. Used to show the complex growing."""
-    st = gudhi.AlphaComplex(points=np.asarray(points, dtype=np.float64)).create_simplex_tree()
+    st = gudhi.AlphaComplex(points=np.asarray(points, dtype=np.float64), precision=precision).create_simplex_tree()
     return [(tuple(sx), float(np.sqrt(max(f, 0.0)))) for sx, f in st.get_filtration() if len(sx) - 1 <= maxdim]
 
 
-def alpha_edges(points: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+def alpha_edges(points: np.ndarray, precision: str = "safe") -> tuple[np.ndarray, np.ndarray]:
     """Edges (E, 2) of the alpha complex and their entry radii (E,), sorted by radius."""
-    e = [(sx, r) for sx, r in alpha_filtration(points, maxdim=1) if len(sx) == 2]
+    e = [(sx, r) for sx, r in alpha_filtration(points, maxdim=1, precision=precision) if len(sx) == 2]
     return np.array([sx for sx, _ in e], dtype=int).reshape(-1, 2), np.array([r for _, r in e], dtype=np.float64)
 
 
-def alpha_h1_cycles(points: np.ndarray) -> tuple[np.ndarray, list[np.ndarray]]:
+def alpha_h1_cycles(points: np.ndarray, precision: str = "safe") -> tuple[np.ndarray, list[np.ndarray]]:
     """Loops (H1 bars in radius units, zero-length bars dropped) of the alpha complex, each with one representative
     cycle for display: the edge whose entry creates the loop (its birth simplex in GUDHI's persistence_pairs), closed
     by the shortest path between its two ends through edges that entered earlier (Dijkstra, scipy.sparse.csgraph).
@@ -69,7 +69,7 @@ def alpha_h1_cycles(points: np.ndarray) -> tuple[np.ndarray, list[np.ndarray]]:
     from scipy.sparse import csr_matrix
     from scipy.sparse.csgraph import dijkstra
     pts = np.asarray(points, dtype=np.float64)
-    st = gudhi.AlphaComplex(points=pts).create_simplex_tree()
+    st = gudhi.AlphaComplex(points=pts, precision=precision).create_simplex_tree()
     st.compute_persistence(homology_coeff_field=2, min_persistence=0.0)
     rank, edges = {}, []
     for sx, _ in st.get_filtration():                       # edges in filtration order (ties as GUDHI orders them)
@@ -77,7 +77,7 @@ def alpha_h1_cycles(points: np.ndarray) -> tuple[np.ndarray, list[np.ndarray]]:
             rank[tuple(sorted(sx))] = len(edges)
             edges.append(sx)
     e = np.array(edges, dtype=int).reshape(-1, 2)
-    w = np.linalg.norm(pts[e[:, 0]] - pts[e[:, 1]], axis=1)
+    w = np.maximum(np.linalg.norm(pts[e[:, 0]] - pts[e[:, 1]], axis=1), 1e-15)   # keep zero-length edges in CSR
     bars, cycles = [], []
     for birth, death in st.persistence_pairs():
         if len(birth) != 2 or len(death) != 3:              # H1 pairs: an edge creates the loop, a triangle fills it
@@ -96,24 +96,25 @@ def alpha_h1_cycles(points: np.ndarray) -> tuple[np.ndarray, list[np.ndarray]]:
     return np.array(bars, dtype=np.float64).reshape(-1, 2), cycles
 
 
-def alpha_h2_voids(points: np.ndarray) -> tuple[np.ndarray, list[np.ndarray], np.ndarray]:
+def alpha_h2_voids(points: np.ndarray, precision: str = "safe") -> tuple[np.ndarray, list[np.ndarray], np.ndarray]:
     """Voids (H2 bars in radius units, zero-length bars dropped) of the alpha complex, each with one representative
     shell for display: the closed surface of triangles around the empty region the void encloses when it is born.
 
     In R^3 a void of the complex is a bounded region of its complement (Alexander duality; Edelsbrunner & Harer 2010,
-    Computational Topology, ch. V; GUDHI's alpha complex holds every Delaunay tetrahedron and triangle). Right after
-    the void's birth triangle enters (GUDHI's filtration order, ties as GUDHI orders them), the region is found by a
-    flood fill from the void's death tetrahedron (both from persistence_pairs) through triangles that have not entered
-    yet; the triangles where the fill stops are the shell. The shell holds the birth triangle and only triangles that
-    entered before it, so it exists at the birth radius but not just before; it is the boundary of tetrahedra that all
-    enter by the death tetrahedron, so it is filled in exactly at the death radius. Representatives are not unique.
-    Shells are (F, 3) arrays of vertex indices, one row per triangle. Centres (V, 3) are the death tetrahedra's
-    circumcentres: a tetrahedron's alpha value is its circumradius and its circumsphere holds no point (Delaunay), so
-    no point is closer to the centre than the death radius d, and at the birth radius b a ball of radius d - b around
-    it is still uncovered: the void's empty middle, the last place the growing balls reach."""
+    Computational Topology, ch. V, https://doi.org/10.1090/mbk/069; GUDHI's alpha complex holds every Delaunay
+    tetrahedron and triangle). Right after the void's birth triangle enters (GUDHI's filtration order, ties as GUDHI
+    orders them), the region is found by a flood fill from the void's death tetrahedron (both from persistence_pairs)
+    through triangles that have not entered yet; the triangles where the fill stops are the shell. The shell holds
+    the birth triangle and only triangles that entered before it, so it exists at the birth radius but not just before;
+    it is the boundary of tetrahedra that all enter by the death tetrahedron, so it is filled in exactly at the death
+    radius. Representatives are not unique. Shells are (F, 3) arrays of vertex indices, one row per triangle.
+    Centres (V, 3) are the death tetrahedra's circumcentres: a tetrahedron's alpha value is its circumradius and its
+    circumsphere holds no point (Delaunay), so no point is closer to the centre than the death radius d, and at the
+    birth radius b a ball of radius d - b around it is still uncovered: the void's empty middle, the last place the
+    growing balls reach."""
     from itertools import combinations
     pts = np.asarray(points, dtype=np.float64)
-    st = gudhi.AlphaComplex(points=pts).create_simplex_tree()
+    st = gudhi.AlphaComplex(points=pts, precision=precision).create_simplex_tree()
     st.compute_persistence(homology_coeff_field=2, min_persistence=0.0)
     rank, cofaces = {}, {}                                  # simplex -> filtration position; triangle -> its 1-2 tetrahedra
     for i, (sx, _) in enumerate(st.get_filtration()):
@@ -160,8 +161,10 @@ def rips_diagrams(x: np.ndarray, maxdim: int = 1, metric: str = "euclidean", coe
                   distance_matrix: bool = False, n_perm: int | None = None) -> list[np.ndarray]:
     """Vietoris-Rips persistence diagrams via ripser.py, converted to radius units (ripser uses diameters).
 
-    The Rips filtration value of an edge is the pairwise distance, i.e. twice the ball radius at which the
-    balls touch; dividing by 2 makes Rips bars comparable to alpha (Cech) radii.
+    For Euclidean points, the Rips filtration value of an edge is the pairwise distance (twice the ball radius at
+    which two balls touch), so dividing by 2 puts Rips bars on the same radius scale as alpha/Cech complexes. For
+    non-Euclidean metrics such as cosine dissimilarity (1 - cos), halving is only a scale convention (multiplicative
+    persistence ratios pi = death / birth are scale-invariant).
     """
     kw = {"maxdim": maxdim, "coeff": coeff, "distance_matrix": distance_matrix}
     if not distance_matrix:

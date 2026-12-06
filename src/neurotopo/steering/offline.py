@@ -9,7 +9,8 @@ not a causal test of the model's behaviour, which is step 2 (postponed).
 - Primary decoder: nearest concept centroid in the full activation space (Euclidean).
 - Secondary decoder: ridge probe to (cos phi_c, sin phi_c); used alone for grokking residues (one point each).
 - On-manifold: the steered activation lies within the 95th percentile of training points' distances to their
-  own concept centroid (residues: of nearest-neighbour distances among the other embeddings).
+  own concept centroid (for singleton residue classes, CentroidDecoder yields radius95 = 0 and the caller
+  exp6_sim.py computes the nearest-neighbour radius among training embeddings separately).
 """
 
 from __future__ import annotations
@@ -63,7 +64,7 @@ class PhaseProbe:
         xt = x[train]
         self.mu = xt.mean(0)
         xc = xt - self.mu
-        alpha = float((xc ** 2).sum(1).mean())                  # alpha = 1 x mean squared row norm (amendment A2)
+        alpha = float((xc ** 2).sum(1).mean())                  # alpha = 1 x mean squared centred row norm (amendment A2)
         y = np.c_[np.cos(phase[train]), np.sin(phase[train])]
         # Dual ridge (N < D): W = Xc^T (Xc Xc^T + alpha I)^-1 Y
         self.w = xc.T @ np.linalg.solve(xc @ xc.T + alpha * np.eye(len(xc)), y - y.mean(0))

@@ -61,7 +61,8 @@ def months() -> Task:
 
 def days_time() -> Task:
     """R5c: steer the last token of "It's {t} on {d}" (layer 19); readout "... The next day is" -> (d + 1) mod 7.
-    Four times of day per day (1:00 AM, 7:30 AM, 1:00 PM, 7:30 PM)."""
+    Uses a 4-time subset per day (1:00 AM, 7:30 AM, 1:00 PM, 7:30 PM; 28 of the 336 source prompts) for model
+    steering runtime efficiency."""
     t = Task("R5c_llama_days_time", 19, DAYS, 2 * np.pi * np.arange(7) / 7, 7)
     for c, d in enumerate(DAYS):
         for tm in ("1:00 AM", "7:30 AM", "1:00 PM", "7:30 PM"):

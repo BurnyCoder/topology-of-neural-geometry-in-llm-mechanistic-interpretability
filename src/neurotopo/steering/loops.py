@@ -1,17 +1,18 @@
 """Closed steering paths around a detected hole, and the activation displacement that moves along them.
 
-Global context: manifold steering (Wurgaft et al. 2026, arXiv:2605.05115, section 3: cubic splines through
+Global context: manifold steering (Wurgaft et al. 2026, https://arxiv.org/abs/2605.05115, section 3: cubic splines through
 concept centroids, pi_m(t) = s((1 - t) u0 + t u1)) moves activations along a fitted concept manifold. Here the
 path is the loop that encircles a hole found by topology (preregistration amendment A2):
 - Loop B (primary, fit-free): points ordered by their persistent-cohomology coordinate theta_B, averaged in
-  equal-width theta_B bins in the top-3 PCA coordinates, and joined by a periodic cubic spline
-  (scipy.interpolate.CubicSpline(bc_type="periodic")). No concept labels are used.
+  equal-width theta_B bins in the un-normalised top-3 PCA coordinates, and joined by a periodic cubic spline
+  (scipy.interpolate.CubicSpline(bc_type="periodic"),
+  https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.CubicSpline.html). No concept labels are used.
 - Loop A: the fitted shape's own circle around its hole (cone frustum: the azimuth circle at the point's
   height; helix: the azimuth circle around the axis at the point's axial coordinate, descriptive).
 - Controls: random loops (same centre and mean radius, random 2D plane in the top-k PC space) and linear
   chord paths through concept centroids (the linear-steering baseline of manifold steering).
-A point is steered by moving its top-3 component along the loop by an angle Delta and keeping everything
-else (the off-loop residual), h(Delta) = h + scale * (gamma(phi + Delta) - gamma(phi)) @ basis^T.
+A point is steered by moving its top-3 component along the loop (already in un-normalised PCA coordinates) by an
+angle Delta and keeping everything else (the off-loop residual): h(Delta) = h + (gamma(phi + Delta) - gamma(phi)) @ basis^T.
 """
 
 from __future__ import annotations
@@ -56,20 +57,36 @@ def steering_bins(n_concepts: int) -> int:
 
 def loop_from_coordinate(y: np.ndarray, theta: np.ndarray, n_bins: int) -> Loop:
     """Loop B: mean of the points in n_bins equal-width bins of a circle-valued coordinate theta, joined by a
-    periodic cubic spline in the coordinates of y. Empty bins are skipped (the spline knots stay ordered)."""
-    t = np.mod(theta, TWO_PI)
+    periodic cubic spline in the coordinates of y. Non-finite theta values and empty bins are skipped."""
+    th = np.asarray(theta, dtype=np.float64)
+    pts = np.asarray(y, dtype=np.float64)
+    ok = np.isfinite(th) & np.all(np.isfinite(pts), axis=1)
+    t, pts = np.mod(th[ok], TWO_PI), pts[ok]
     edges = np.linspace(0, TWO_PI, n_bins + 1)
     idx = np.clip(np.searchsorted(edges, t, side="right") - 1, 0, n_bins - 1)
     knots, means = [], []
     for b in range(n_bins):
         m = idx == b
         if m.any():
-            knots.append(np.angle(np.exp(1j * t[m]).mean()) % TWO_PI)    # circular mean angle of the bin
-            means.append(y[m].mean(0))
+            ang = float(np.angle(np.exp(1j * t[m]).mean()) % TWO_PI)
+            if ang >= TWO_PI - 1e-12:                                    # guard IEEE-754 (-1e-17) % 2pi == 2pi
+                ang = 0.0
+            knots.append(ang)
+            means.append(pts[m].mean(0))
+    if len(knots) < 2:
+        raise ValueError("loop_from_coordinate requires at least 2 non-empty finite bins")
     order = np.argsort(knots)
-    k, mu = np.asarray(knots)[order], np.asarray(means)[order]
-    k = np.r_[k, k[0] + TWO_PI]                                          # periodic: repeat the first knot
-    mu = np.r_[mu, mu[:1]]
+    k_raw, mu_raw = np.asarray(knots)[order], np.asarray(means)[order]
+    # Merge any knots that wrapped onto the same angle (within 1e-12) so CubicSpline knots stay strictly increasing.
+    keep_k, keep_mu = [k_raw[0]], [mu_raw[0]]
+    for kv, mv in zip(k_raw[1:], mu_raw[1:]):
+        if kv - keep_k[-1] > 1e-12:
+            keep_k.append(kv)
+            keep_mu.append(mv)
+    if len(keep_k) < 2:
+        raise ValueError("loop_from_coordinate requires at least 2 distinct bin angles")
+    k = np.r_[keep_k, keep_k[0] + TWO_PI]                                # periodic: repeat the first knot
+    mu = np.r_[keep_mu, keep_mu[:1]]
     cs = CubicSpline(k, mu, bc_type="periodic")
     return Loop(lambda phi: cs(np.where(phi < k[0], phi + TWO_PI, phi)))
 
@@ -83,11 +100,10 @@ def azimuth_loop(center: np.ndarray, axes: np.ndarray, radius_fn, height: float)
 
 
 def random_loop(center: np.ndarray, radius: float, basis_k: np.ndarray, rng: np.random.Generator) -> tuple[Loop, np.ndarray]:
-    """Random control: circle of the given radius around `center` in a uniformly random 2D plane of the
-    top-k PC space (basis_k: k x k identity for normalised top-k coordinates). Returns the loop in top-k
-    coordinates and the plane (2 x k)."""
-    q, _ = np.linalg.qr(rng.normal(size=(basis_k.shape[0], 2)))
-    plane = (basis_k @ q).T                                              # 2 x k orthonormal rows
+    """Random control: circle of the given radius around `center` in a uniformly random 2D plane spanned by the
+    columns of `basis_k` (k x k identity for top-k coordinates, or D x k basis). Returns the loop and plane (2 x D)."""
+    q, _ = np.linalg.qr(rng.normal(size=(basis_k.shape[1], 2)))
+    plane = (basis_k @ q).T                                              # 2 x D orthonormal rows
     c = np.asarray(center, float)
     return Loop(lambda phi: c + radius * (np.c_[np.cos(phi), np.sin(phi)] @ plane)), plane
 

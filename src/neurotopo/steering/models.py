@@ -3,7 +3,7 @@
 Global context (preregistration amendment A2): the analysed clouds are hidden states of
 meta-llama/Llama-3.1-8B in bf16 (source: hidden_states[layer] at the concept token; external/shape-fitting/src/
 neurogeom/realdata/common.py, load_truncated / token_acts), and the embedding matrix W_E of a 1-layer
-transformer grokked on (a + b) mod 113 with the Nanda et al. (2023, arXiv:2301.05217) recipe (source
+transformer grokked on (a + b) mod 113 with the Nanda et al. (2023, https://arxiv.org/abs/2301.05217) recipe (source
 realdata/weights_sets.py: OneLayerTransformer, grokking). The released source contains embedding snapshots.
 The postponed model phase would retrain the modular-addition model and compare its final embeddings with the export.
 The run status and checkpoint roles are recorded in results/science/h6_datasets.csv.
@@ -43,6 +43,8 @@ def load_llama(max_gpu_gib: float = 6.5):
 @contextlib.contextmanager
 def steer_hook(model, layer: int, positions: torch.Tensor, delta: torch.Tensor):
     """Add delta[b] (D) to the output of decoder block layer - 1 at token position positions[b] of batch row b."""
+    if layer < 1:
+        raise ValueError(f"layer must be >= 1 (hidden_states[0] is the embedding layer); got {layer}")
     block = model.model.layers[layer - 1]
 
     def hook(_module, _inp, out):
@@ -69,7 +71,7 @@ def hidden_at(model, tok, texts: list[str], layer: int, batch: int = 16) -> np.n
         enc = tok(texts[s:s + batch], return_tensors="pt", padding=True).to("cuda")
         hs = model(**enc, output_hidden_states=True).hidden_states[layer]
         last = enc["attention_mask"].sum(-1) - 1
-        out.append(hs[torch.arange(hs.shape[0], device=hs.device), last].float().cpu().numpy())
+        out.append(hs[torch.arange(hs.shape[0], device=hs.device), last.to(hs.device)].float().cpu().numpy())
     return np.concatenate(out)
 
 
@@ -89,7 +91,7 @@ def readout_probs(model, tok, texts: list[str], steer_pos: list[int], deltas: np
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
     probs, mass = [], []
-    ids = torch.tensor(word_ids, device="cuda")
+    ids = torch.tensor(word_ids, dtype=torch.long)
     for s in range(0, len(texts), batch):
         enc = tok(texts[s:s + batch], return_tensors="pt", padding=True).to("cuda")
         last = enc["attention_mask"].sum(-1) - 1
@@ -97,10 +99,11 @@ def readout_probs(model, tok, texts: list[str], steer_pos: list[int], deltas: np
         dl = torch.tensor(deltas[s:s + batch], dtype=torch.float32)
         with steer_hook(model, layer, pos, dl):
             logits = model(**enc).logits
-        p = torch.softmax(logits[torch.arange(logits.shape[0], device=logits.device), last].float(), -1)
-        sub = p[:, ids]
-        mass.append(sub.sum(-1).cpu().numpy())
-        probs.append((sub / sub.sum(-1, keepdim=True)).cpu().numpy())
+        p = torch.softmax(logits[torch.arange(logits.shape[0], device=logits.device), last.to(logits.device)].float(), -1)
+        sub = p[:, ids.to(p.device)]
+        total = sub.sum(-1, keepdim=True)
+        mass.append(total.squeeze(-1).cpu().numpy())
+        probs.append((sub / total.clamp_min(1e-30)).cpu().numpy())
     return np.concatenate(probs), np.concatenate(mass)
 
 

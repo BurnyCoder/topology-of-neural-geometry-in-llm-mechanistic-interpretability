@@ -19,28 +19,45 @@ import math
 
 import numpy as np
 from scipy.sparse.csgraph import connected_components, minimum_spanning_tree
-from scipy.spatial import Delaunay
+from scipy.spatial import Delaunay, QhullError
 from scipy.spatial.distance import pdist, squareform
 from scipy.sparse import coo_matrix
 
 
 def mst_edges(points: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Euclidean minimum spanning tree: (edge lengths, (i, j) pairs). The MST is a subgraph of the Delaunay
-    graph, so for N > 1000 in 3D we build it on Delaunay edges; small clouds use the full distance matrix."""
+    graph, so for N > 1000 in 3D we build it on Delaunay edges; small or degenerate (coplanar/collinear) clouds
+    use the full distance matrix. Coincident points are deduplicated first and linked with explicit 0-length
+    edges because scipy.sparse.csgraph.minimum_spanning_tree treats stored 0.0 weights as missing edges
+    (https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.csgraph.minimum_spanning_tree.html)."""
     p = np.asarray(points, dtype=np.float64)
     n = len(p)
     if n < 2:
         return np.zeros(0), np.zeros((0, 2), dtype=int)
-    if n <= 1000 or p.shape[1] != 3:
-        g = minimum_spanning_tree(squareform(pdist(p)) + 0.0)
-    else:
-        tri = Delaunay(p)
-        e = np.concatenate([tri.simplices[:, [a, b]] for a in range(4) for b in range(a + 1, 4)])
-        e = np.unique(np.sort(e, axis=1), axis=0)
-        w = np.linalg.norm(p[e[:, 0]] - p[e[:, 1]], axis=1)
-        g = minimum_spanning_tree(coo_matrix((w, (e[:, 0], e[:, 1])), shape=(n, n)).tocsr())
-    g = g.tocoo()
-    return g.data, np.c_[g.row, g.col]
+    u, first_idx, inv = np.unique(p, axis=0, return_index=True, return_inverse=True)
+    m = len(u)
+    w_parts, ij_parts = [], []
+    if m >= 2:
+        if m <= 1000 or u.shape[1] != 3:
+            g = minimum_spanning_tree(squareform(pdist(u)) + 0.0)
+        else:
+            try:
+                tri = Delaunay(u)
+                e = np.concatenate([tri.simplices[:, [a, b]] for a in range(4) for b in range(a + 1, 4)])
+                e = np.unique(np.sort(e, axis=1), axis=0)
+                w = np.linalg.norm(u[e[:, 0]] - u[e[:, 1]], axis=1)
+                g = minimum_spanning_tree(coo_matrix((w, (e[:, 0], e[:, 1])), shape=(m, m)).tocsr())
+            except QhullError:                          # coplanar/collinear 3D cloud: fall back to full distance matrix
+                g = minimum_spanning_tree(squareform(pdist(u)) + 0.0)
+        g = g.tocoo()
+        w_parts.append(g.data)
+        ij_parts.append(np.c_[first_idx[g.row], first_idx[g.col]])
+    # Link every duplicate point directly to its canonical representative with a 0-length edge.
+    dup = np.flatnonzero(np.arange(n) != first_idx[inv])
+    if dup.size:
+        w_parts.append(np.zeros(dup.size, dtype=np.float64))
+        ij_parts.append(np.c_[first_idx[inv[dup]], dup])
+    return np.concatenate(w_parts), np.vstack(ij_parts).astype(int)
 
 
 def _components(w: np.ndarray, ij: np.ndarray, n: int, thr: float, min_frac: float) -> int:
@@ -106,9 +123,12 @@ def betti_at_scale(dgms: list[np.ndarray], sig: list[np.ndarray], r: float, mst:
     w, ij, n = mst
     out = [b0_at_radius(w, ij, n, r, min_frac)]
     for k in (1, 2):
+        if k >= len(dgms) or sig[k] is None or not dgms[k].size:
+            out.append(0)
+            continue
         d = dgms[k]
         alive = (d[:, 0] <= r) & (r < d[:, 1])
-        out.append(int((alive & sig[k]).sum()) if d.size else 0)
+        out.append(int((alive & sig[k]).sum()))
     return tuple(out)
 
 

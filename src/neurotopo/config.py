@@ -7,6 +7,7 @@ pipeline behaves identically on any machine that cloned the repository and ran `
 
 from __future__ import annotations
 
+import copy
 import os
 from functools import lru_cache
 from pathlib import Path
@@ -18,13 +19,25 @@ ROOT = Path(__file__).resolve().parents[2]          # src/neurotopo/config.py ->
 
 
 @lru_cache(maxsize=1)
-def load() -> dict:
+def _load_cached() -> dict:
     """Load configs/base.yaml once; environment variables from .env override the HF dataset name."""
     load_dotenv(ROOT / ".env")                      # optional; absent on a fresh clone, which is fine
     with open(ROOT / "configs" / "base.yaml", encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
     cfg["hf"]["dataset"] = os.environ.get("NEUROTOPO_HF_DATASET", cfg["hf"]["dataset"])
     return cfg
+
+
+def load() -> dict:
+    """Return a fresh copy of the configuration so callers cannot mutate the process-wide cache."""
+    return copy.deepcopy(_load_cached())
+
+
+def _clear_cache() -> None:
+    _load_cached.cache_clear()
+
+
+load.cache_clear = _clear_cache                     # preserve lru_cache API for tests/callers
 
 
 def path(key: str) -> Path:

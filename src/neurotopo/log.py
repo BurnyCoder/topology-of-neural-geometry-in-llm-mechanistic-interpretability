@@ -21,6 +21,7 @@ def setup(phase: str) -> logging.Logger:
     root.setLevel(logging.INFO)
     for h in list(root.handlers):
         root.removeHandler(h)
+        h.close()
     for h in (logging.StreamHandler(), logging.FileHandler(path, encoding="utf-8")):
         h.setFormatter(fmt)
         root.addHandler(h)
