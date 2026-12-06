@@ -58,6 +58,24 @@ def run():
                         raise ValueError(f"{name}: missing {value} for {target}, {fam}, {m}")
     if science.comparison().to_html(index=False,float_format=lambda x:f"{x:.3f}",border=0) not in docs["docs/scientific-audit.html"]:
         raise ValueError("Public table differs from benchmark records")
+    fpr = pd.read_csv(path/"false_positives.csv")
+    fpr[["n","hits"]] = fpr[["n","hits"]].astype("Int64")
+    fpr = fpr.rename(columns={"n":"Clouds","hits":"Detections","rate":"Estimate","low":"95% lower","high":"95% upper"})
+    fpr_html = fpr.to_html(index=False,float_format=lambda x:f"{x:.3f}",na_rep="—",border=0).replace("&lt;NA&gt;","—")
+    if fpr_html not in docs["docs/scientific-audit.html"]:
+        raise ValueError("Public false-positive table differs from false_positives.csv")
+    macros_path = root/"paper/generated/numbers.tex"
+    if macros_path.exists():
+        macro_names = re.findall(r"\\newcommand\{\\([A-Za-z]+)\}", macros_path.read_text(encoding="utf-8"))
+        if len(macro_names) != len(set(macro_names)):
+            dups = sorted({m for m in macro_names if macro_names.count(m) > 1})
+            raise ValueError(f"Duplicate LaTeX macros in paper/generated/numbers.tex: {dups}")
+    stale_aux = [p.name for p in (root/"paper").glob("main.*") if p.suffix in {".aux", ".bbl", ".blg", ".fdb_latexmk", ".fls", ".log", ".out"}]
+    if stale_aux:
+        raise ValueError(f"Stale LaTeX build files in paper/: {stale_aux}")
+    index_html = (root/"docs/index.html").read_text(encoding="utf-8")
+    if "function rMax(" not in index_html:
+        raise ValueError("docs/index.html is missing per-cloud dynamic rMax() scaling")
     for p in [root/"README.md",root/"paper/main.tex",*sorted((root/"reports").glob("*.md")),root/"reports/reviews"/(science.REVIEW+".md")]:
         if re.search(r"\?\?[\w.]+\?\?|@@\w+@@|\{\{[a-z][\w.:]+\}\}", p.read_text(encoding="utf-8")):
             raise ValueError(f"Unexpanded evidence field in {p}")

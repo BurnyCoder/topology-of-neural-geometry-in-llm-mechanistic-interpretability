@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 
+import numpy as np
 import pandas as pd
 
 from neurotopo import config
@@ -19,17 +20,20 @@ def fmt(v, nd: int = 3) -> str:
         return "-"
     if isinstance(v, str):
         return v
-    if isinstance(v, bool):
+    if isinstance(v, (bool, np.bool_)):
         return "yes" if v else "no"
-    if isinstance(v, int):
-        return str(v)
-    if isinstance(v, float):
+    if isinstance(v, (int, np.integer)):
+        return str(int(v))
+    if isinstance(v, (float, np.floating)):
+        v = float(v)
         if math.isnan(v):
             return "-"
         if math.isinf(v):
-            return "inf"
+            return "inf" if v > 0 else "-inf"
         if v != 0 and abs(v) < 10 ** -nd and nd >= 3:     # small p-values: scientific notation
             return f"{v:.1e}"
+        if abs(v) < 0.5 * (10 ** -nd):                    # normalize -0.00 -> 0.00
+            v = 0.0
         return f"{v:.{nd}f}"
     return str(v)
 
@@ -58,8 +62,10 @@ def addendum() -> str:
     ps = pd.read_csv(res / "power" / "power_summary.csv")
     ps = ps.rename(columns={"fb": "between fraction", "loop": "(a) loop", "align": "(b) align p<0.05/6",
                             "wind1": "(c) |w|=1", "all": "(a)-(c)"})
+    sim_path = res / "power" / "power_simulation.csv"
+    n_reps = int(pd.read_csv(sim_path).groupby(["k", "fb", "arrangement"]).size().iloc[0]) if sim_path.exists() else 40
     txt = [
-        "Validation-tuned values (validation stream only, 1,560 clouds; results/power/val_tuning.json):",
+        f"Validation-tuned values (validation stream only, {t['n_val']:,} clouds; results/power/val_tuning.json):",
         "",
         f"- b0 rule: tau = {fmt(t['b0_tau'], 1)}, min_frac = {fmt(t['b0_minfrac'], 2)} "
         f"(exact-b0 accuracy on {t['n_val_resolvable']} resolvable validation clouds: {fmt(t['b0_val_accuracy'])}).",
@@ -72,7 +78,7 @@ def addendum() -> str:
         "",
         md_table(so),
         "",
-        "Power / false-positive rates of H1-B conditions (a)-(c) (40 replicates per cell, M = 199 null draws; "
+        f"Power / false-positive rates of H1-B conditions (a)-(c) ({n_reps} replicates per cell, M = 199 null draws; "
         "results/power/power_summary.csv):",
         "",
         md_table(ps),

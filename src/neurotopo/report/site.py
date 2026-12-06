@@ -68,12 +68,19 @@ REPLAY_JS = r"""<script>
 // logarithmic (all clouds have RMS radius 1). At radius r the 3D view shows the alpha complex's edges and one
 // birth path for every loop interval alive at r, in that loop's own colour (data from report/examples.replay); the
 // explorer also draws the shell of every void alive at r as a translucent surface in that void's own colour.
-const RMIN = 0.002, RMAX = 1.5, LN = Math.log(RMAX / RMIN);
-const toR = t => RMIN * Math.exp(LN * t / 1000), toT = r => Math.round(1000 * Math.log(Math.max(r, RMIN) / RMIN) / LN);
+const RMIN = 0.002;
+function rMax(d) {
+  let m = 0;
+  for (const arr of [d.h1 || [], d.h2 || []])
+    for (const b of arr) if (Number.isFinite(b[1]) && b[1] > m) m = b[1];
+  return Math.max(1.5, m * 1.15);
+}
+const toR = (t, rmax = 1.5) => RMIN * Math.exp(Math.log(rmax / RMIN) * t / 1000);
+const toT = (r, rmax = 1.5) => Math.max(0, Math.min(1000, Math.round(1000 * Math.log(Math.max(r, RMIN) / RMIN) / Math.log(rmax / RMIN))));
 const aliveAt = (d, r) => d.h1.map(b => b[0] <= r && r < b[1]);                             // alive on [birth, death)
 const voidsAliveAt = (d, r) => d.h2.map(b => b[0] <= r && r < b[1]);                        // same rule for voids
 const piecesAt = (d, r) => 1 + d.h0_deaths.filter(x => x > r).length;                       // one piece never dies
-const crossXY = r => ({x: [r, r, null, RMIN, r], y: [r, RMAX, null, r, r]});
+const crossXY = (r, rmax = 1.5) => ({x: [r, r, null, RMIN, r], y: [r, rmax, null, r, r]});
 function edgeTrace(d, r) {                                                                   // edges are sorted by entry radius
   const P = d.points, X = [], Y = [], Z = []; let n = 0;
   while (n < d.edge_r.length && d.edge_r[n] <= r) n++;
@@ -173,18 +180,24 @@ const key = h => (h === null ? "" : h.kind[0] + h.k);               // dropdown 
 const unkey = v => (v === "" ? null : {kind: v[0] === "l" ? "loop" : "void", k: +v.slice(1)});
 const holesAlive = (d, r) => [["loop", aliveAt(d, r)], ["void", voidsAliveAt(d, r)]]    // loops, then voids, most persistent first
   .flatMap(([kind, a]) => a.flatMap((x, k) => (x ? [{kind, k}] : [])));
-const fmt = v => (v === null || v === undefined) ? "-" : (typeof v === "number" ? (Number.isInteger(v) ? String(v) : (Math.abs(v) < 1e-3 && v !== 0 ? v.toExponential(1) : v.toFixed(3))) : v);
+const fmt = v => (v === null || v === undefined) ? "-" : (v === "inf" ? "∞" : (v === "-inf" ? "-∞" : (typeof v === "boolean" ? (v ? "yes" : "no") : (typeof v === "number" ? (Number.isInteger(v) ? String(v) : (Math.abs(v) < 1e-3 && v !== 0 ? v.toExponential(1) : v.toFixed(3))) : v))));
 fetch("data/manifest.json").then(r => r.json()).then(m => { manifest = m; const L = document.getElementById("list");
   for (const [g, ids] of Object.entries(m)) { const h = document.createElement("h3"); h.textContent = g; L.appendChild(h);
     for (const it of ids) { const a = document.createElement("a"); a.textContent = it.label; a.onclick = () => load(it.id, a); L.appendChild(a); } }
   load(Object.values(m)[0][0].id, L.querySelector("a")); });
 function load(id, el) { document.querySelectorAll("#side a").forEach(a => a.classList.remove("sel")); if (el) el.classList.add("sel");
   fetch("data/" + id + ".json").then(r => r.json()).then(d => { cur = d; sel = null; rExact = null;   // start where the top hole is alive:
+    const rm = rMax(d);
     const b = [d.h1[0], d.h2[0]].filter(Boolean).sort((u, v) => v[1] / v[0] - u[1] / u[0])[0];        // the loop or void with the larger pi
-    if (b) document.getElementById("rr").value = toT(Math.sqrt(b[0] * b[1])); draw(); }); }
+    if (b) { rExact = Math.sqrt(b[0] * b[1]); document.getElementById("rr").value = toT(rExact, rm); }
+    const opt = document.querySelector('#colour option[value="theta"]');
+    opt.disabled = !d.theta;
+    opt.textContent = d.theta ? "theta_B (cohomology coordinate)" : "theta_B (unavailable for this cloud)";
+    if (!d.theta && document.getElementById("colour").value === "theta") document.getElementById("colour").value = "concept";
+    draw(); }); }
 ["colour", "showshape", "showloop", "showcx", "showballs"].forEach(i => document.getElementById(i).onchange = () => draw());
 document.getElementById("rr").oninput = () => { rExact = null; draw(); };
-const radius = () => (rExact !== null ? rExact : toR(+document.getElementById("rr").value));
+const radius = () => (rExact !== null ? rExact : toR(+document.getElementById("rr").value, rMax(cur)));
 document.getElementById("onesel").onchange = e => { sel = unkey(e.target.value); draw(); };
 function stepHole(dir) {                                   // previous / next among the loops and voids alive at r
   const on = holesAlive(cur, radius()); if (!on.length) return;
@@ -192,11 +205,16 @@ function stepHole(dir) {                                   // previous / next am
 document.getElementById("prevl").onclick = () => stepHole(-1);
 document.getElementById("nextl").onclick = () => stepHole(1);
 function pickFromDiagram(ev) {                             // click a loop's dot or a void's triangle: show it alone, at a radius where it is alive
-  const pt = ev.points[0], kind = pt && {[cur.loopCurve]: "loop", [cur.voidCurve]: "void"}[pt.curveNumber]; if (!kind) return;
-  sel = {kind, k: pt.pointIndex}; const b = bars(cur, kind)[sel.k], r = radius();
-  if (!(b[0] <= r && r < b[1])) { rExact = Math.sqrt(b[0] * b[1]); document.getElementById("rr").value = toT(rExact); }
+  const pt = ev.points[0]; if (!pt) return;
+  let kind = null, idx = pt.pointIndex;
+  if (pt.curveNumber === cur.loopCurve) kind = "loop";
+  else if (pt.curveNumber === cur.topLoopCurve) { kind = "loop"; idx = 0; }
+  else if (pt.curveNumber === cur.voidCurve) kind = "void";
+  if (!kind) return;
+  sel = {kind, k: idx}; const rm = rMax(cur), b = bars(cur, kind)[sel.k], r = radius();
+  if (!(b[0] <= r && r < b[1])) { rExact = Math.sqrt(b[0] * b[1]); document.getElementById("rr").value = toT(rExact, rm); }
   draw(); }
-function draw() { const d = cur, P = d.points, byTheta = document.getElementById("colour").value === "theta" && d.theta;
+function draw() { const d = cur, P = d.points, rm = rMax(d), byTheta = document.getElementById("colour").value === "theta" && d.theta;
   const r = radius(), alive = aliveAt(d, r), valive = voidsAliveAt(d, r);
   const ls = sel && sel.kind === "loop" ? sel.k : null, vs = sel && sel.kind === "void" ? sel.k : null;   // the picked loop / void
   const col = byTheta ? d.theta : d.colour, tr = [{type: "scatter3d", mode: "markers", x: P.map(p => p[0]), y: P.map(p => p[1]), z: P.map(p => p[2]),
@@ -210,20 +228,22 @@ function draw() { const d = cur, P = d.points, byTheta = document.getElementById
     if (ls === null) tr.push(...voidTraces(d, valive, vs)); }
   if (document.getElementById("showballs").checked) tr.push(ballTrace(d, r));     // the growing balls themselves
   Plotly.react("cloud", tr, {margin: {l: 0, r: 0, t: 30, b: 0}, title: {text: d.id, font: {size: 13}}, showlegend: true, uirevision: d.id});
-  const ax = t => ({title: t, type: "log", range: [Math.log10(RMIN), Math.log10(RMAX)]}), pd = [];
-  pd.push({x: [RMIN, RMAX], y: [RMIN, RMAX], mode: "lines", line: {color: "#999"}, name: "diagonal", hoverinfo: "skip"});
-  if (d.q95_pi1) pd.push({x: [RMIN, RMAX / d.q95_pi1], y: [RMIN * d.q95_pi1, RMAX], mode: "lines", line: {color: "red", dash: "dot"}, name: "H1 null q95 (pi)", hoverinfo: "skip"});
-  if (d.q95_pi2) pd.push({x: [RMIN, RMAX / d.q95_pi2], y: [RMIN * d.q95_pi2, RMAX], mode: "lines", line: {color: "#7b3294", dash: "dashdot", width: 1}, name: "H2 null q95 (pi)", hoverinfo: "skip"});
-  if (d.connect_r) pd.push({x: [RMIN, RMAX], y: [d.connect_r, d.connect_r], mode: "lines", line: {color: "#555", dash: "dot", width: 1}, name: "connect radius", hoverinfo: "skip"});
+  const ax = t => ({title: t, type: "log", range: [Math.log10(RMIN), Math.log10(rm)]}), pd = [];
+  pd.push({x: [RMIN, rm], y: [RMIN, rm], mode: "lines", line: {color: "#999"}, name: "diagonal", hoverinfo: "skip"});
+  if (d.q95_pi1) pd.push({x: [RMIN, rm / d.q95_pi1], y: [RMIN * d.q95_pi1, rm], mode: "lines", line: {color: "red", dash: "dot"}, name: "H1 null q95 (pi)", hoverinfo: "skip"});
+  if (d.q95_pi2) pd.push({x: [RMIN, rm / d.q95_pi2], y: [RMIN * d.q95_pi2, rm], mode: "lines", line: {color: "#7b3294", dash: "dashdot", width: 1}, name: "H2 null q95 (pi)", hoverinfo: "skip"});
+  if (d.connect_r) pd.push({x: [RMIN, rm], y: [d.connect_r, d.connect_r], mode: "lines", line: {color: "#555", dash: "dot", width: 1}, name: "connect radius", hoverinfo: "skip"});
   cur.loopCurve = pd.length;                                                  // which trace a click must hit to pick a loop
   const tip = b => "born " + b[0].toFixed(4) + ", dies " + b[1].toFixed(4) + ", pi = " + (b[1] / b[0]).toFixed(2);
   pd.push({x: d.h1.map(b => b[0]), y: d.h1.map(b => b[1]), mode: "markers", name: "H1 (loops, own colours)", marker: loopMarker(d, alive, ls), hoverinfo: "text",
     text: d.h1.map((b,k) => pathStatus(d,k) + "; loop " + tip(b))});
-  if (d.h1.length) pd.push({x: [d.h1[0][0]], y: [d.h1[0][1]], mode: "markers", marker: {size: 15, color: "rgba(0,0,0,0)", line: {color: "#000", width: 2}}, name: "most persistent loop", hoverinfo: "skip"});
+  cur.topLoopCurve = d.h1.length ? pd.length : null;
+  if (d.h1.length) pd.push({x: [d.h1[0][0]], y: [d.h1[0][1]], mode: "markers", marker: {size: 15, color: "rgba(0,0,0,0)", line: {color: "#000", width: 2}},
+    name: "most persistent loop", hoverinfo: "text", text: [pathStatus(d, 0) + "; most persistent loop " + tip(d.h1[0])]});
   cur.voidCurve = pd.length;                                                  // which trace a click must hit to pick a void
   pd.push({x: d.h2.map(b => b[0]), y: d.h2.map(b => b[1]), mode: "markers", name: "H2 (voids, own colours)", hoverinfo: "text",
     marker: Object.assign(holeMarker(d.void_colour, valive, vs), {symbol: "triangle-up"}), text: d.h2.map(b => "void " + tip(b))});
-  pd.push(Object.assign({mode: "lines", line: {color: "#333", dash: "dot", width: 1}, name: "radius r", hoverinfo: "skip"}, crossXY(r)));
+  pd.push(Object.assign({mode: "lines", line: {color: "#333", dash: "dot", width: 1}, name: "radius r", hoverinfo: "skip"}, crossXY(r, rm)));
   Plotly.react("pd", pd, {margin: {l: 50, r: 10, t: 30, b: 40}, title: {text: "persistence diagram (log axes)", font: {size: 12}},
     xaxis: ax("birth"), yaxis: ax("death"), legend: {x: 0.98, y: 0.02, xanchor: "right", yanchor: "bottom", font: {size: 10}}, uirevision: d.id})   // below the diagonal: always empty
     .then(gd => { if (!pdBound) { gd.on("plotly_click", pickFromDiagram); pdBound = true; } });
@@ -271,6 +291,7 @@ code{background:#f3f3f3;padding:0 3px;border-radius:3px}
 </style></head><body>
 <header><a href="index.html">&larr; Explorer of the 44 clouds</a>
 <a href="examples.html">How the six example results were made</a>
+<a href="scientific-audit.html">Scientific audit</a>
 <button class="gl-btn" onclick="openGloss()">Method and terms</button>
 <a href="https://github.com/BurnyCoder/topology-of-neural-geometry-in-llm-mechanistic-interpretability">GitHub</a></header>
 <main id="doc">Loading...</main>
@@ -366,6 +387,7 @@ main{max-width:1100px;margin:0 auto;padding:8px 20px 60px}
 h2{font-size:17px;margin:22px 0 4px}
 </style></head><body>
 <header><a href="index.html">&larr; Explorer of the 44 clouds</a><a href="worked_example.html">Worked example on a toy cloud</a>
+<a href="scientific-audit.html">Scientific audit</a>
 <button class="gl-btn" onclick="openGloss()">Method and terms</button>
 <a href="https://github.com/BurnyCoder/topology-of-neural-geometry-in-llm-mechanistic-interpretability">GitHub</a></header>
 <main>
@@ -406,17 +428,17 @@ and winding number ±1<a class="q" href="#" title="Winding number" onclick="term
 """ + DRAWER + SHARED_JS + REPLAY_JS + r"""
 <script>
 // Data: docs/data/examples.json, written by run.py site from report/examples.py (results/ and the stored clouds).
-const cfg = {displayModeBar: false};                         // RMIN, RMAX, toR, toT, edgeTrace, ...: shared replay script
+const cfg = {displayModeBar: false};                         // RMIN, rMax, toR, toT, edgeTrace, ...: shared replay script
 const fmtp = p => (p < 0.001 ? p.toExponential(1) : p.toFixed(3));
 let EX = [], cur = null;
 const s = document.getElementById("r");
-s.oninput = () => draw(toR(+s.value));
-document.getElementById("balls").onchange = () => draw(toR(+s.value));
+s.oninput = () => draw(toR(+s.value, rMax(cur)));
+document.getElementById("balls").onchange = () => draw(toR(+s.value, rMax(cur)));
 fetch("data/examples.json").then(r => r.json()).then(list => { EX = list; const P = document.getElementById("pick");
   list.forEach((e, i) => { const b = document.createElement("button"); b.textContent = e.name; b.style.color = e.colour;
     b.style.borderColor = e.colour; b.onclick = () => show(i); P.appendChild(b); }); show(0); });
 function show(i) {
-  const e = cur = EX[i], P = e.points, top = e.h1[e.top];
+  const e = cur = EX[i], P = e.points, top = e.h1[e.top], rm = rMax(e);
   document.querySelectorAll("#pick button").forEach((b, j) => b.classList.toggle("sel", i === j));
   document.getElementById("verdict").innerHTML = '<b style="color:' + e.colour + '">' + e.name + ": " + e.verdict.replace(/\n/g, " ") +
     "; goes around once: " + e.goes + "</b>. Most persistent loop: π = " + e.top_pi.toFixed(2) + ", " + e.ratio.toFixed(2) +
@@ -427,13 +449,13 @@ function show(i) {
   e.layout = {margin: {l: 0, r: 0, t: 30, b: 0}, title: {text: "alpha complex and the loops alive at radius r", font: {size: 13}}, showlegend: false,
      uirevision: e.id, scene: {xaxis: {visible: false}, yaxis: {visible: false}, zaxis: {visible: false}, aspectmode: "data"}};
   Plotly.newPlot("cloud", e.base, e.layout, cfg);
-  const ax = t => ({title: t, type: "log", range: [Math.log10(RMIN), Math.log10(RMAX)]}), B = [RMIN, RMAX / e.q95];
-  const tr = [{x: [RMIN, RMAX], y: [RMIN, RMAX], mode: "lines", line: {color: "#999"}, name: "diagonal (π = 1)", hoverinfo: "skip"},
+  const ax = t => ({title: t, type: "log", range: [Math.log10(RMIN), Math.log10(rm)]}), B = [RMIN, rm / e.q95];
+  const tr = [{x: [RMIN, rm], y: [RMIN, rm], mode: "lines", line: {color: "#999"}, name: "diagonal (π = 1)", hoverinfo: "skip"},
     {x: B, y: B.map(b => b * e.q95), mode: "lines", line: {color: "#d1495b", dash: "dash"}, name: "null 95th pct. (π = " + e.q95.toFixed(2) + ")", hoverinfo: "skip"}];
-  if (e.connect_r) tr.push({x: [RMIN, RMAX], y: [e.connect_r, e.connect_r], mode: "lines", line: {color: "#555", dash: "dot", width: 1}, name: "connect radius", hoverinfo: "skip"});
+  if (e.connect_r) tr.push({x: [RMIN, rm], y: [e.connect_r, e.connect_r], mode: "lines", line: {color: "#555", dash: "dot", width: 1}, name: "connect radius", hoverinfo: "skip"});
   e.loopTrace = tr.length;
   tr.push({x: e.h1.map(b => b[0]), y: e.h1.map(b => b[1]), mode: "markers", marker: {size: 5, color: e.loop_colour, opacity: 0.2}, name: "loops (own colours)", hoverinfo: "text",
-    text: e.h1.map(b => "born " + b[0].toFixed(4) + ", dies " + b[1].toFixed(4) + ", π = " + (b[1] / b[0]).toFixed(2))});
+    text: e.h1.map((b, k) => pathStatus(e, k) + "; born " + b[0].toFixed(4) + ", dies " + b[1].toFixed(4) + ", π = " + (b[1] / b[0]).toFixed(2))});
   tr.push({x: [top[0]], y: [top[1]], mode: "markers", marker: {size: 16, color: "rgba(0,0,0,0)", line: {color: "#000", width: 2}}, name: "most persistent loop", hoverinfo: "skip"});
   tr.push({x: [], y: [], mode: "lines", line: {color: "#333", dash: "dot", width: 1}, name: "radius r", hoverinfo: "skip"});
   Plotly.newPlot("pd", tr, {margin: {l: 55, r: 10, t: 30, b: 45}, title: {text: "loop persistence diagram (log axes)", font: {size: 13}},
@@ -441,7 +463,7 @@ function show(i) {
   const J = document.getElementById("jump"); J.textContent = "jump to:";
   [["most persistent loop born", top[0] * 1.0005], ["it is alive", Math.sqrt(top[0] * top[1])], ["it is filled in", top[1] * 1.02]]
     .concat(e.connect_r ? [["clusters touch", e.connect_r * 1.0005]] : []).forEach(([lab, r]) => { const b = document.createElement("button");
-      b.textContent = lab + " (r = " + r.toFixed(3) + ")"; b.onclick = () => { s.value = toT(r); draw(r); }; J.appendChild(b); });
+      b.textContent = lab + " (r = " + r.toFixed(3) + ")"; b.onclick = () => { s.value = toT(r, rm); draw(r); }; J.appendChild(b); });
   const nm = e.null_max, vline = (x, c, d) => ({type: "line", x0: x, x1: x, yref: "paper", y0: 0, y1: 1, line: {color: c, dash: d, width: 1.5}});
   Plotly.newPlot("null", [{x: nm, type: "histogram", nbinsx: 60, marker: {color: "#bbb"}, hoverinfo: "skip"}],
     {margin: {l: 55, r: 10, t: 10, b: 45}, xaxis: {title: "largest loop π in a null cloud", range: [1, Math.max(...nm, e.top_pi) * 1.06]},
@@ -450,14 +472,14 @@ function show(i) {
        {x: e.top_pi, yref: "paper", y: 0.82, text: " this cloud " + e.top_pi.toFixed(2) + ", p = " + fmtp(e.p_loop) + " ", showarrow: false,
         xanchor: e.top_pi > e.q95 ? "right" : "left", yanchor: "top"}]}, cfg);
   circle(e);
-  const r0 = Math.sqrt(top[0] * top[1]); s.value = toT(r0); draw(r0); }
+  const r0 = Math.sqrt(top[0] * top[1]); s.value = toT(r0, rm); draw(r0); }
 function draw(r) {
-  const e = cur, alive = aliveAt(e, r), ed = edgeTrace(e, r), n = ed.n, m = loopMarker(e, alive);
+  const e = cur, rm = rMax(e), alive = aliveAt(e, r), ed = edgeTrace(e, r), n = ed.n, m = loopMarker(e, alive);
   document.getElementById("rv").textContent = "r = " + r.toFixed(4);
   Plotly.react("cloud", e.base.concat([ed.trace], loopTraces(e, alive),
     document.getElementById("balls").checked ? [ballTrace(e, r)] : []), e.layout, cfg);
   Plotly.restyle("pd", {"marker.color": [m.color], "marker.opacity": [m.opacity], "marker.size": [m.size]}, [e.loopTrace]);
-  Plotly.restyle("pd", {x: [crossXY(r).x], y: [crossXY(r).y]}, [e.loopTrace + 2]);
+  Plotly.restyle("pd", {x: [crossXY(r, rm).x], y: [crossXY(r, rm).y]}, [e.loopTrace + 2]);
   const pieces = piecesAt(e, r), loops = alive.filter(Boolean).length, top = e.h1[e.top];
   document.getElementById("status").textContent = pieces + (pieces === 1 ? " piece, " : " pieces, ") + loops + (loops === 1 ? " loop" : " loops") +
     " alive, " + n + " edges in the complex. Most persistent loop (born " + top[0].toFixed(4) + ", dies " + top[1].toFixed(4) + "): " +
@@ -519,13 +541,17 @@ def run() -> None:
     manifest = {"cyclic concepts": [], "colours": [], "ordinal concepts": [], "controls": [], "other": []}
     names = {"cyclic": "cyclic concepts", "colours": "colours", "ordinal": "ordinal concepts", "control": "controls",
              "other": "other"}
+    from neurotopo.report.examples import concept_positions
     for did in source.dataset_ids():
         c = realdata.cloud(did)
         y = c["y"]
         viz = source.load_viz(did)
         try:
-            con = source.concepts(did, c["labels"], n_bins=12)
-            colour, cyclic = con.index.tolist(), group_of(did) in ("cyclic", "colours")
+            if did == "R2_grokking_WE":
+                colour, cyclic = np.round(concept_positions(did, c["labels"]), 5).tolist(), True
+            else:
+                con = source.concepts(did, c["labels"], n_bins=12)
+                colour, cyclic = con.index.tolist(), group_of(did) in ("cyclic", "colours")
         except ValueError:
             colour, cyclic = [0] * len(y), False
         theta = th[did].tolist() if hasattr(th, "files") and did in th.files else None

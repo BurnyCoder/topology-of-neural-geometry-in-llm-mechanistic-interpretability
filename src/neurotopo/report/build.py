@@ -20,7 +20,6 @@ from neurotopo.report import figures, numbers, tables
 from neurotopo.report.science import ordered_estimators
 
 log = logging.getLogger(__name__)
-R = None
 
 
 def res(*parts) -> Path:
@@ -46,7 +45,9 @@ def replace_block(path: Path, key: str, text: str) -> None:
 # ----------------------------------------------------------------------------- tables
 def exp0_table() -> str:
     d = pd.read_csv(res("exp0", "real_topology.csv"))
-    d = d[["id", "family", "b0", "b1", "b2", "chi", "genus", "homotopy", "rho_A", "resolvable"]]
+    d = d[["id", "family", "b0", "b1", "b2", "chi", "genus", "homotopy", "rho_A", "resolvable"]].copy()
+    if "genus" in d.columns:
+        d["genus"] = d["genus"].astype("Int64")
     return tables.md_table(d, 2)
 
 
@@ -143,9 +144,9 @@ def io_examples() -> pd.DataFrame:
     rows = []
     for d in IO_CLOUDS:
         meta = source.real_results()[d]["meta"]
-        if "template" in meta:     # a prompt: the layer and the token position whose hidden state is the point
+        if "template" in meta:     # a prompt: the hidden-state index and token position whose vector is the point
             token = f"{meta['token']} token" if "token" in meta else meta["source"].split(", ", 1)[-1]
-            given = f"“{meta['template']}” → {meta['model']}, layer {meta['layer']}, {token}"
+            given = f"“{meta['template']}” → {meta['model']}, hidden-state index {meta['layer']}, {token}"
         else:                      # a weight matrix: one row per point
             given = f"{meta['source']}; {meta['model']}"
         rec = next((r for r in mb[d]["records3"] if v.concept_record(d, r)), None)
@@ -154,7 +155,7 @@ def io_examples() -> pd.DataFrame:
                      else "no loop the labels wind around (control)",
                      "A: fitted family, Betti": f"{topo.loc[d, 'family']}, {betti(topo.loc[d, ['b0', 'b1', 'b2']])}",
                      "B: 3D loop p": f"{inv.loc[d, 'p_top_loop']:.3f}",
-                     "B: 3D alignment R, winding": f"{rec['R']:.2f}, {rec['winding']}" if rec else "no coordinate",
+                     "B: 3D alignment R, winding": f"{rec['R']:.3f}, {rec['winding']}" if rec else "no coordinate",
                      "3D summary (figure verdict)": headline(d)["verdict"].replace("\n", " "),
                      "full registered rule (H1-B)": "met" if v.method_b10(d) else "not met"})
     return pd.DataFrame(rows)
@@ -213,7 +214,9 @@ def dataset_measurements_table() -> str:
 
 
 def exp2_table() -> str:
-    d = pd.read_csv(res("exp2", "invariants.csv"))
+    d = pd.read_csv(res("exp2", "invariants.csv")).copy()
+    if "genus_rc" in d.columns:
+        d["genus_rc"] = d["genus_rc"].astype("Int64")
     cols = ["id", "N", "design", "top_pi1", "null_q95_pi1", "p_top_loop", "top_pi2", "null_q95_pi2", "p_top_void",
             "b0_rc", "b1_rc", "b2_rc", "chi_rc", "genus_rc", "betti_label_rc", "b1_alpha_univ", "b1_rips_univ",
             "loop_freq", "family", "A_b1", "A_b2"]
@@ -222,6 +225,10 @@ def exp2_table() -> str:
 
 def exp3_tables() -> str:
     s = read_json(res("exp3", "summary.json"))
+    groups = config.load()["groups"]
+    n_ord = len(groups["ordinal"])
+    n_init = len(groups["init_controls"])
+    n_c1 = sum(1 for k in s["H2"] if k.startswith("C1_"))
     rows = []
     for d, v in s["H1"].items():
         for m in ("A", "B"):
@@ -229,19 +236,26 @@ def exp3_tables() -> str:
             row.update({k: v[m][k] for k in v[m] if k not in ("p_raw", "p_holm", "pass")})
             rows.append(row)
     h2 = s["H2_summary"]
-    h2rows = [{"method": m, "ordinal sets passing (of 6)": h2[m]["ordinal_pass"], "init controls passing (of 3)": h2[m]["init_pass"],
-               "C1 controls passing (of 20)": h2[m]["c1_pass"], "C1 rate 95% CI": f"[{h2[m]['c1_fpr_ci'][0]:.2f}, {h2[m]['c1_fpr_ci'][1]:.2f}]",
+    h2rows = [{"method": m, f"ordinal sets passing (of {n_ord})": h2[m]["ordinal_pass"],
+               f"init controls passing (of {n_init})": h2[m]["init_pass"],
+               f"C1 controls passing (of {n_c1})": h2[m]["c1_pass"],
+               "C1 rate 95% CI": f"[{h2[m]['c1_fpr_ci'][0]:.2f}, {h2[m]['c1_fpr_ci'][1]:.2f}]",
                "falsified": h2[m]["falsified"]} for m in ("A", "B")]
     h4 = s["H4"]["balanced_accuracy"]
-    expl = pd.DataFrame(s["exploratory"])
-    keep = [c for c in ("id", "method", "variable", "R", "p", "q_bh", "winding", "loop", "kind") if c in expl.columns]
+    expl = pd.DataFrame(s["exploratory"]).copy()
+    if "available" in expl.columns and "p" in expl.columns:
+        expl["p"] = [tables.fmt(p, 3) if avail else "— (unavailable)"
+                     for p, avail in zip(expl["p"], expl["available"])]
+    keep = [c for c in ("id", "method", "variable", "available", "R", "p", "q_bh", "q_bh_available", "winding", "loop", "kind")
+            if c in expl.columns]
     return "\n\n".join([
         "H1 (co-primary): " + ", ".join(f"Method {m}: {n}/3 datasets pass" for m, n in s["H1_verdict_passes_of_3"].items()),
         tables.md_table(pd.DataFrame(rows)), "H2 (specificity):", tables.md_table(pd.DataFrame(h2rows)),
         "H3 (R5c day phase): " + ", ".join(f"Method {m}: {'pass' if s['H3'][m]['pass'] else 'fail'}" for m in ("A", "B")),
         "H4 balanced accuracy (cyclic vs ordinal): " + ", ".join(f"{k} {tables.fmt(v)}" for k, v in h4.items()) +
         "; exact McNemar: " + ", ".join(f"{k} p = {tables.fmt(v)}" for k, v in s["H4"]["mcnemar"].items()),
-        "Exploratory alignment records (BH q-values):", tables.md_table(expl[keep])])
+        "Exploratory alignment and cohesion tests (BH q-values across all planned tests, plus measured-only q_bh_available):",
+        tables.md_table(expl[keep])])
 
 
 def exp6sim_table() -> str:
@@ -282,9 +296,10 @@ def audit_tables() -> str:
                        for d, v in a["stability"].items()])
     pw = pd.DataFrame(a["power"]).rename(columns={"nearest_loop": "loop pass (nearest cell)", "ci_lo": "95% CI low",
                                                   "ci_hi": "95% CI high", "interp_loop": "loop pass (interpolated)"})
+    n_reps = int(a.get("power_reps") or 40)
     return "\n\n".join(["Where the most persistent loop lives (normalised top-3 cloud, radius units):", tables.md_table(loc, 3),
                         "Subsample stability (200 subsamples of 80%):", tables.md_table(st, 3),
-                        "Corrected power simulation (power2), loop condition (a) with exact 95% CIs (40 replicates per cell):",
+                        f"Corrected power simulation (power2), loop condition (a) with exact 95% CIs ({n_reps} replicates per cell):",
                         tables.md_table(pw, 3),
                         "Preregistered closure ratio (section 5; full activation space, cosine): d(last, first) / median d(c, c+1):",
                         tables.md_table(cl, 3)])
@@ -332,7 +347,12 @@ def _ci(ci) -> str:
 
 
 def coords_table() -> str:
-    q = pd.read_csv(res("coords", "point_coordinates.csv"))
+    q = pd.read_csv(res("coords", "point_coordinates.csv")).copy()
+    for col in ("n", "winding"):
+        if col in q.columns:
+            q[col] = q[col].astype("Int64")
+    if "p" in q.columns:
+        q["p"] = ["<1e-300" if pd.notna(v) and float(v) == 0.0 else tables.fmt(v, 3) for v in q["p"]]
     cols = [c for c in ("id", "family", "coordinate", "variable", "statistic", "n", "R", "p", "winding", "rho", "NMI", "ARI")
             if c in q.columns]
     return tables.md_table(q[cols], 3)
@@ -342,7 +362,8 @@ def voids_table() -> str:
     """The interesting voids (results/voids/summary.json, run.py voids; post hoc, D10), in the gallery's order."""
     rows = pd.DataFrame(read_json(res("voids", "summary.json"))["interesting"])
     rows["shell corners"] = [f"{c} of {n} points" for c, n in zip(rows["corners"], rows["N"])]
-    rows["concepts on shell"] = [f"{s} of {n}" for s, n in zip(rows["shell_concepts"], rows["n_concepts"])]
+    rows["concepts on shell"] = [f"{s} of {n}" if int(n) > 0 else "— (feature directions)"
+                                 for s, n in zip(rows["shell_concepts"], rows["n_concepts"])]
     out = rows.rename(columns={"k": "void # (by pi)", "pi": "pi", "empty": "empty middle (death - birth)",
                                "extent": "span of cloud"})
     return tables.md_table(out[["id", "void # (by pi)", "reasons", "birth", "death", "pi", "p",
@@ -353,7 +374,8 @@ def voids_table() -> str:
 def loops_table() -> str:
     """The interesting loops (results/loops/summary.json, run.py loops; post hoc, D11), in the gallery's order."""
     rows = pd.DataFrame(read_json(res("loops", "summary.json"))["interesting"])
-    rows["concepts on cycle"] = [f"{s} of {n}" for s, n in zip(rows["loop_concepts"], rows["n_concepts"])]
+    rows["concepts on cycle"] = [f"{s} of {n}" if int(n) > 0 else "— (feature directions)"
+                                 for s, n in zip(rows["loop_concepts"], rows["n_concepts"])]
     rows["concept winding"] = [f"{w:+d}" if c else "-" for w, c in zip(rows["winding"], rows["cyclic"])]
     out = rows.rename(columns={"k": "loop # (by pi)", "size": "size (death - birth)", "length": "cycle points",
                                "extent": "span of cloud"})

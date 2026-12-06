@@ -31,7 +31,19 @@ def scalars():
         return {}
     s = read_json(path/"summary.json")
     n = {f"sci.{k}":s[k] for k in ("n_real","h4_full","h4_partial","null_arrays","analytic_controls","selected_paths","exact_cloud_overlap")}
+    if "selected_voids" in s:
+        n["sci.selected_voids"] = s["selected_voids"]
     n["sci.inputs"] = s["inputs"]["verified_files"]
+    if (path/"calibration.csv").exists():
+        cal = pd.read_csv(path/"calibration.csv")
+        n["sci.cal.replicates"] = int(cal["replicates"].iloc[0])
+        n["sci.cal.rank_rate"] = float(cal["exchangeable_rank_rate"].iloc[0])
+        if (path/"calibration_draws.csv").exists():
+            draws = pd.read_csv(path/"calibration_draws.csv")
+            vals = np.unique(np.round(draws[["p_loop", "p_void"]].to_numpy().ravel(), 8))
+            diffs = np.diff(vals)
+            step = float(diffs[diffs > 1e-6].min()) if (diffs > 1e-6).any() else 0.01
+            n["sci.cal.inner_draws"] = int(round(1.0 / step)) - 1
     for dim,group in s["certificates"].items():
         for key,v in group.items():
             n[f"sci.rep{dim}.{key}"] = v
@@ -133,11 +145,12 @@ def dossier():
     (root/"reports/reviews"/(REVIEW+".md")).write_text(markdown,encoding="utf-8",newline="\n")
     # Render a standalone static page. Links and the table remain readable with JavaScript off.
     link = lambda name,label: f'<a href="{GIT}{name}">{escape(label)}</a>'
-    report_link = link("reports/reviews/"+REVIEW+".md","Full audit and evidence register")
+    report_link = link("reports/reviews/"+REVIEW+".md","26 Nov 2026 audit register")
+    dec_link = link("reports/reviews/2026-12-06-independent-audit.md","6 Dec 2026 independent audit")
     text = f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scientific audit · Neural geometry</title><style>body{{font:16px/1.5 system-ui;color:#172f39;max-width:62rem;margin:2rem auto;padding:0 1rem}}
 img{{width:100%;height:auto}}table{{border-collapse:collapse;font-variant-numeric:tabular-nums}}td,th{{border-bottom:1px solid #ccc;padding:.4rem;text-align:left}}section{{overflow-x:auto}}</style>
-<nav><a href="index.html">Cloud explorer</a> · {report_link}</nav><h1>Independent scientific audit</h1><p>26 November 2026 · Libor “Burny” Burian</p>
+<nav><a href="index.html">Cloud explorer</a> · <a href="examples.html">Six examples</a> · <a href="worked_example.html">Worked example</a> · {report_link} · {dec_link}</nav><h1>Independent scientific audit</h1><p>6 December 2026 (updating 26 November 2026 audit) · Libor “Burny” Burian · Hypercurious Lab</p>
 <p>The strict primary-dataset conjunction fails on weekdays, months and modular residues. The amended primary steering experiment remains untested. The accuracy comparison depends on how the source labels near-complete angular domains.</p>
 <img src="figures/fig_scientific_audit.png" alt="Accuracy for the persistence estimator and family baseline on the catalog and unrounded angular domains">
 <h2>Fixed-cohort benchmark</h2><section>{frame.to_html(index=False,float_format=lambda x:f'{x:.3f}',border=0)}</section>

@@ -167,7 +167,8 @@ def fig_overview() -> None:
     ax.set_xlabel("(c) Datasets meeting each stage\n(tests: higher is support; controls: lower is better)", fontsize=9)
     ax = fig.add_axes([0.83, 0.30, 0.155, 0.46])
     benchmark_bars(ax)
-    ax.set_title(f"(d) Synthetic benchmark\n{nums['exp0.test_clouds']} clouds, known topology", fontsize=9)
+    ax.set_title(f"(d) Synthetic benchmark\n{nums['exp1.n']:,}/{nums['exp0.test_clouds']:,} resolvable clouds", fontsize=9)
+    fig.text(0.217, 0.255, "Panels (a)–(b): point colour = position in the semantic cycle.", ha="center", fontsize=8, color="#555555")
     lines = [f"Registered test (H1, three primary cyclic datasets): {nums['exp3.H1A']}/3 pass by fitted shape (A) and "
              f"{nums['exp3.H1B']}/3 by persistent homology (B). Residues and hues align and wind once in 3D, "
              "then lack the required ten-PC coordinate.",
@@ -231,8 +232,9 @@ def fig_exp0_helix() -> None:
     for r in rows:
         g = group_of(r["id"])
         ax.scatter(r["closure_gap"], r["R"], c=COL[g], s=50, edgecolor="k", lw=0.4, zorder=3)
-        if g != "control" and not r["id"].endswith("_means"):
-            ax.annotate(short(r["id"]), (r["closure_gap"], r["R"]), fontsize=8, xytext=(6, -10), textcoords="offset points")
+        if g != "control":
+            off = (-6, 8) if r["id"].endswith("_means") else (6, -10)
+            ax.annotate(short(r["id"]), (r["closure_gap"], r["R"]), fontsize=8, xytext=off, textcoords="offset points")
     ax.scatter([], [], c=COL["cyclic"], label="cyclic concept (helix fit)")
     ax.scatter([], [], c=COL["control"], label="Gaussian-process control (helix fit)")
     ax.set_xlabel("closure gap (axial distance first-last concept / radius)")
@@ -240,16 +242,17 @@ def fig_exp0_helix() -> None:
     ax.set_xlim(left=0)
     ax.set_ylim(0, 1.02)
     ax.legend(fontsize=8, loc="lower right")
-    ax.set_title("Method A, helix fits: winding is not specific;\nonly months close more tightly than every control",
-                 fontsize=10)
+    ax.set_title("Method A, helix fits: winding is not specific;\nonly months close tighter than controls (grokking has no closure gap)",
+                 fontsize=9.5)
     save(fig, "fig_exp0_helix")
 
 
 def fig_exp0_margin() -> None:
     """Fitted catalog topology for every real cloud: margin ratio rho_A (log scale), marker by Betti vector."""
-    d = pd.read_csv(config.path("results") / "exp0" / "real_topology.csv")
-    d = d[np.isfinite(d["rho_A"])].sort_values("rho_A")
-    fig, ax = plt.subplots(figsize=(7, 8))
+    d_all = pd.read_csv(config.path("results") / "exp0" / "real_topology.csv")
+    n_inf = int((~np.isfinite(d_all["rho_A"])).sum())
+    d = d_all[np.isfinite(d_all["rho_A"])].sort_values("rho_A")
+    fig, ax = plt.subplots(figsize=(7.2, 8.2))
     y = np.arange(len(d))
     for i, (_, r) in enumerate(d.iterrows()):
         mk = "o" if r["b1"] == 0 and r["b2"] == 0 else ("s" if r["b1"] > 0 else "^")
@@ -261,8 +264,10 @@ def fig_exp0_margin() -> None:
     ax.set_xlabel("margin ratio rho_A = margin / (2 nu)   (>= 1: fitted topology resolvable)")
     for mk, lab in (("o", "no hole (b1 = b2 = 0)"), ("s", "hole (b1 = 1)"), ("^", "void (b2 = 1)")):
         ax.scatter([], [], marker=mk, c="w", edgecolor="k", label=lab)
-    ax.legend(fontsize=8, loc="lower right")
-    ax.set_title("Method A: topology of the 44 catalog fits", fontsize=10)
+    for g in ("cyclic", "colours", "ordinal", "control", "other"):
+        ax.scatter([], [], marker="o", c=COL[g], edgecolor="k", lw=0.4, label=f"role: {g}")
+    ax.legend(fontsize=7.5, loc="lower right", ncol=2)
+    ax.set_title(f"Method A: {len(d)} finite-margin catalog fits ({n_inf} blob fits with ρ_A = ∞ omitted)", fontsize=9.5)
     save(fig, "fig_exp0_margin")
 
 
@@ -310,6 +315,7 @@ def fig_exp1_by_rho() -> None:
 def fig_real_gallery(ids: list[str], name: str) -> None:
     """3D clouds (PC1-PC2 view, coloured by concept) with their alpha H1/H2 persistence and the MC threshold."""
     from neurotopo.experiments import realdata
+    from neurotopo.report.examples import concept_positions
     from neurotopo.tda import diagrams
     inv = pd.read_csv(config.path("results") / "exp2" / "invariants.csv").set_index("id")
     fig, axes = plt.subplots(2, len(ids), figsize=(3.1 * len(ids), 6))
@@ -317,8 +323,7 @@ def fig_real_gallery(ids: list[str], name: str) -> None:
         c = realdata.cloud(d)
         y = c["y"]
         try:
-            con = source.concepts(d, c["labels"], n_bins=12)
-            col = con.index / max(con.index.max(), 1)
+            col = concept_positions(d, c["labels"])
         except ValueError:
             col = np.zeros(len(y))
         axes[0, j].scatter(y[:, 0], y[:, 1], c=col, cmap="twilight" if group_of(d) in ("cyclic", "colours") else "viridis",
@@ -337,7 +342,8 @@ def fig_real_gallery(ids: list[str], name: str) -> None:
         axes[1, j].set_xticks([1, 2])
         axes[1, j].set_xticklabels(["H1", "H2"])
         axes[1, j].set_yscale("log")
-        axes[1, j].set_ylim(1, max(10, float(np.nanmax(np.r_[diagrams.ratios(dg[1]), 2])) * 1.3))
+        both = np.r_[diagrams.ratios(dg[1]), diagrams.ratios(dg[2]), 2.0]
+        axes[1, j].set_ylim(1, max(10, float(np.nanmax(both)) * 1.3))
         if j == 0:
             axes[1, j].set_ylabel("persistence ratio pi = death/birth\n(red: null 95th pct of max pi)", fontsize=8)
     save(fig, name)
@@ -446,14 +452,19 @@ def fig_null_tests() -> None:
         ax.set_xlabel("max H1 persistence ratio pi", fontsize=8)
     for ax in axes[:, 0]:
         ax.set_ylabel("null draws", fontsize=8)
-    fig.tight_layout()
+    from matplotlib.lines import Line2D
+    handles = [Line2D([], [], color="k", ls="--", lw=1.0, label="null 95th percentile")] + [
+        Line2D([], [], color=COL[g], lw=2.0, label=f"observed ({g})")
+        for g in ("cyclic", "colours", "ordinal", "control")]
+    fig.legend(handles=handles, loc="lower center", ncol=5, fontsize=8, frameon=False, bbox_to_anchor=(0.5, -0.02))
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
     save(fig, "fig_null_tests")
 
 
 def fig_top10() -> None:
     """Top-10-PC loop test (post hoc, D6): observed max Rips H1 ratio vs the matched null's 95th percentile."""
     t = pd.read_csv(config.path("results") / "exp5" / "topk_null.csv")
-    fig, ax = plt.subplots(figsize=(6.5, 4.4))
+    fig, ax = plt.subplots(figsize=(6.8, 4.6))
     for i, r in enumerate(t.itertuples()):
         c = COL[group_of(r.id)]
         ax.plot([r.null_q95, r.rips_pi1], [i, i], color="#cccccc", lw=2, zorder=0)
@@ -463,33 +474,43 @@ def fig_top10() -> None:
     ax.set_yticklabels([short(d) for d in t["id"]], fontsize=8)
     ax.invert_yaxis()
     ax.set_xlabel("max Rips H1 persistence ratio in the top-10 PCs (|: null 95th percentile)")
-    ax.scatter([], [], c="k", label="p < 0.05 (filled)")
-    ax.scatter([], [], c="w", edgecolor="k", label="p >= 0.05 (open)")
-    ax.legend(fontsize=7, loc="lower right")
-    ax.set_title("Top-10 PCs: loops are not specific to cyclic concepts", fontsize=10)
+    ax.scatter([], [], c="k", label="nominal p < 0.05 (filled)")
+    ax.scatter([], [], c="w", edgecolor="k", label="nominal p >= 0.05 (open)")
+    for g in ("cyclic", "colours", "ordinal", "control", "other"):
+        if any(group_of(d) == g for d in t["id"]):
+            ax.scatter([], [], c=COL[g], label=f"role: {g}")
+    ax.legend(fontsize=7, loc="lower right", ncol=2)
+    ax.set_title("Top-10 PCs: loops are not specific to cyclic concepts (nominal p < 0.05)", fontsize=9.5)
     save(fig, "fig_top10")
 
 
 def fig_power() -> None:
-    """Corrected power simulation (post hoc, v2): pass rate of the loop test and of the full preregistered
-    conjunction for rings, open 300-degree arcs and random placements of 7 or 12 clusters vs top-3 variance."""
+    """Corrected power simulation (post hoc, v2): pass rate of the loop test and of the 3D conditions (a)-(c)
+    for rings, open 300-degree arcs and random placements of 7 or 12 clusters vs top-3 variance."""
+    from neurotopo.stats.tests import binom_ci
     s = pd.read_csv(config.path("results") / "power" / "power_v2_summary.csv")
+    sim_path = config.path("results") / "power" / "power_v2_simulation.csv"
+    n_reps = int(pd.read_csv(sim_path).groupby(["k", "fring", "arrangement"]).size().iloc[0]) if sim_path.exists() else 40
     real = {r["id"]: r["top3_explained"] for r in read_json(config.path("results") / "power" / "real_second_order.json")}
-    fig, axes = plt.subplots(1, 2, figsize=(10, 3.6), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(10.2, 3.8), sharey=True)
     for ax, (k, d) in zip(axes, ((7, "R5a_llama_weekdays"), (12, "R5b_llama_months"))):
         for arr, c in (("ring", COL["cyclic"]), ("arc300", COL["ordinal"]), ("random", COL["control"])):
             q = s[(s["k"] == k) & (s["arrangement"] == arr)].sort_values("top3")
-            ax.plot(q["top3"], q["loop"], marker="o", color=c, label=f"{arr}: loop test")
+            cis = np.array([binom_ci(int(round(p * n_reps)), n_reps) for p in q["loop"]])
+            yerr = np.vstack([np.clip(q["loop"].to_numpy() - cis[:, 0], 0, None),
+                              np.clip(cis[:, 1] - q["loop"].to_numpy(), 0, None)])
+            ax.errorbar(q["top3"], q["loop"], yerr=yerr, marker="o", capsize=2, elinewidth=0.9, alpha=0.9,
+                        color=c, label=f"{arr}: loop test (95% CI)")
             if arr == "ring":
-                ax.plot(q["top3"], q["all"], marker="s", ls="--", color=c, label="ring: full conjunction")
+                ax.plot(q["top3"], q["all"], marker="s", ls="--", color=c, label="ring: 3D conditions (a)–(c)")
         ax.axvline(real[d], color="k", ls=":", lw=1)
-        ax.text(real[d], 1.03, f" real {short(d)}", fontsize=7)
-        ax.set_ylim(0, 1.1)
+        ax.text(real[d], 1.04, f" real {short(d)}", fontsize=7)
+        ax.set_ylim(-0.04, 1.12)
         ax.set_xlabel("top-3 explained variance of the simulated cloud")
-        ax.set_title(f"{k} clusters of {k} points in R^4096", fontsize=9)
+        ax.set_title(f"{k} clusters of {k} points in R^4096 ({n_reps} reps/cell)", fontsize=9)
     axes[0].set_ylabel("fraction of replicates passing")
     h, lab = axes[0].get_legend_handles_labels()
-    fig.legend(h, lab, fontsize=7, loc="lower center", ncol=4, bbox_to_anchor=(0.5, -0.08))
+    fig.legend(h, lab, fontsize=7.5, loc="lower center", ncol=4, bbox_to_anchor=(0.5, -0.09))
     save(fig, "fig_power")
 
 
@@ -503,25 +524,32 @@ def fig_exp4() -> None:
     # Clouds without significant bars all have distance 0 to each other and to the line/helix/blob templates,
     # so they share one MDS point: draw it once with a group label instead of overlapping labels.
     empty = np.flatnonzero(np.linalg.norm(mds - mds[names.index("template: line")], axis=1) < 1e-6)
-    fig, (a, b) = plt.subplots(1, 2, figsize=(14, 5.5), gridspec_kw={"width_ratios": [1, 1.4]})
+    fig, (a, b) = plt.subplots(1, 2, figsize=(14.4, 5.6), gridspec_kw={"width_ratios": [1.05, 1.4]})
+    placed = []
     for i, d in enumerate(names):
         if i in empty:
             continue
         if i in tmpl:
-            a.scatter(*mds[i], marker="*", s=120, c="k")
-            a.annotate(d.replace("template: ", ""), mds[i], fontsize=7, xytext=(5, 3), textcoords="offset points")
+            a.scatter(*mds[i], marker="*", s=120, c="k", zorder=4)
+            a.annotate(d.replace("template: ", ""), mds[i], fontsize=7, xytext=(5, 4), textcoords="offset points")
         else:
-            a.scatter(*mds[i], c=COL[group_of(d)], s=30, edgecolor="k", lw=0.3)
-            if group_of(d) in ("cyclic", "colours", "ordinal") or d == "C3_llama_counting_init":
-                a.annotate(short(d), mds[i], fontsize=6, xytext=(3, -8), textcoords="offset points")
+            a.scatter(*mds[i], c=COL[group_of(d)], s=32, edgecolor="k", lw=0.3, zorder=3)
+            if group_of(d) in ("cyclic", "colours", "ordinal"):
+                dx, dy = 4, -8
+                for px, py in placed:
+                    if abs(mds[i, 0] - px) < 0.08 and abs(mds[i, 1] - py) < 0.06:
+                        dy = 7
+                placed.append((mds[i, 0], mds[i, 1]))
+                a.annotate(short(d), mds[i], fontsize=6.5, xytext=(dx, dy), textcoords="offset points")
     n_cl = sum(i not in tmpl for i in empty)
-    a.scatter(*mds[empty[0]], marker="X", s=90, c="#555555")
-    a.annotate(f"no significant bars:\n{n_cl} clouds + line, helix,\nblob templates", mds[empty[0]], fontsize=6,
-               xytext=(-120, 25), textcoords="offset points", arrowprops=dict(arrowstyle="-", color="#555555", lw=0.5))
+    a.scatter(*mds[empty[0]], marker="X", s=90, c="#555555", zorder=4)
+    a.annotate(f"no significant bars:\n{n_cl} clouds + line, helix,\nblob templates", mds[empty[0]], fontsize=6.5,
+               xytext=(-110, 24), textcoords="offset points", arrowprops=dict(arrowstyle="-", color="#555555", lw=0.5))
+    a.margins(x=0.18, y=0.14)
     for g in ("cyclic", "colours", "ordinal", "control", "other"):
         a.scatter([], [], c=COL[g], label=g)
     a.scatter([], [], marker="*", c="k", label="ideal template")
-    a.legend(fontsize=7)
+    a.legend(fontsize=7, loc="best")
     a.set_title("MDS of bottleneck distances (significant bars)", fontsize=9)
     a.set_xlabel("MDS 1")
     a.set_ylabel("MDS 2")
@@ -536,8 +564,8 @@ def fig_exp1_outliers() -> None:
     """Exp1 (D7): false-positive rate on resolvable contractible clouds with and without detected outliers,
     per estimator, with 95% cluster-bootstrap CIs and the preregistered 10% DTM threshold."""
     s = read_json(config.path("results") / "exp1" / "outliers.json")
-    names = [k for k in s["fpr"] if k != "Bc_majority"]
-    fig, ax = plt.subplots(figsize=(7, 3.2))
+    names = ordered_estimators([k for k in s["fpr"] if k != "Bc_majority"])
+    fig, ax = plt.subplots(figsize=(7, 3.3))
     for j, (lab, c, label) in enumerate((("clean", "#bbbbbb", "Proxy unflagged"),
                                          ("outlier", "#d1495b", "Proxy flagged"))):
         est = np.array([s["fpr"][n][lab]["fpr"] for n in names])
@@ -545,11 +573,12 @@ def fig_exp1_outliers() -> None:
         ax.barh(np.arange(len(names)) + (j - 0.5) * 0.38, est, height=0.38, color=c,
                 xerr=[est - ci[:, 0], ci[:, 1] - est], capsize=2, label=label)
     ax.axvline(s["threshold"], color="k", ls="--", lw=0.8)
-    ax.text(s["threshold"], -0.6, " DTM trigger for P", fontsize=7)
+    ax.text(s["threshold"] + 0.002, 0.96, "DTM trigger for P (10%)", transform=ax.get_xaxis_transform(),
+            fontsize=7, va="top", ha="left")
     ax.set_yticks(range(len(names)))
     ax.set_yticklabels(names, fontsize=8)
     ax.invert_yaxis()
-    ax.set_xlim(0, max(0.15, max(s["fpr"][n]["outlier"]["ci"][1] for n in names) * 1.1))
+    ax.set_xlim(0, max(0.15, max(s["fpr"][n]["outlier"]["ci"][1] for n in names) * 1.15))
     ax.set_xlabel("False-positive fraction on eligible contractible catalog targets (95% chunk interval)")
     ax.legend(fontsize=7, loc="lower right")
     save(fig, "fig_exp1_outliers")
@@ -607,18 +636,23 @@ def fig_examples() -> None:
         h = headline(d)
         ax.set_title(f"{name}\n{h['verdict']}\ngoes around once: {h['goes']}", fontsize=8.5, color=h["colour"])
         ratios.append(float(inv.loc[d, "top_pi1"] / inv.loc[d, "null_q95_pi1"]))
-        cols.append("#1b7837" if h["ring"] else "#bbbbbb")
+        cols.append(h["colour"] if h["ring"] else "#bbbbbb")
     ax = fig.add_subplot(gs[1, :])
     ax.bar(range(len(EXAMPLES)), ratios, color=cols, width=0.5)
     ax.axhline(1, color="k", ls="--", lw=0.9, label="null 95th percentile")
-    ax.legend(loc="upper right", fontsize=8, frameon=False)        # empty corner: no clash with bar labels
+    from matplotlib.patches import Patch
+    handles = [ax.get_lines()[0],
+               Patch(fc="#1b7837", label="3D alignment & winding"),
+               Patch(fc="#e08214", label="3D loop (RGB confound or post hoc alignment)"),
+               Patch(fc="#bbbbbb", label="no inter-cluster loop / below null 95th pct.")]
+    ax.legend(handles=handles, loc="upper right", fontsize=7.5, frameon=False)
     ax.set_xticks(range(len(EXAMPLES)))
     ax.set_xticklabels([n.replace("\n", " ") for _, n in EXAMPLES], fontsize=8)
     ax.set_xlim(-0.5, len(EXAMPLES) - 0.5)
     ax.set_ylim(0, max(ratios) * 1.15)
     ax.set_ylabel("top loop ratio / fitted null's\n95th percentile", fontsize=8)
     for i, r in enumerate(ratios):
-        inside_bar = 0.8 < r < 0.97                                 # label just below the dashed line: put it in the bar
+        inside_bar = 0.8 < r < 1.0                                  # label just below the dashed line: put it in the bar
         ax.text(i, r - 0.03 if inside_bar else r + 0.03, f"{r:.2f}", ha="center", va="top" if inside_bar else "bottom",
                 fontsize=8)
     save(fig, "fig_examples")
@@ -890,7 +924,7 @@ def _void_3d(a3, d: str, y: np.ndarray, labels: list[str], rp: dict, k: int, rin
     """Draw void k of examples.replay data rp in the 3D axes a3 (shared by fig_detected_voids and fig_void_gallery):
     the points (the colours cloud in its prompts' RGB; with concept_colours, other concept clouds by position in their
     cycle, twilight if cyclic, viridis otherwise; grey for the toy models and otherwise), the void's empty middle as a
-    blue ball (radius death - birth around its centre: still uncovered when the void closes), its shell as red edges
+    blue ball (radius death - birth around its centre: still uncovered when the shell forms at birth), its shell as red edges
     with a white halo over faint red faces, and with ring the most persistent loop as a dark line seen face-on (view
     along the normal of its best-fit plane; the farthest 2% of points are then left out so the ring fills the panel).
     A void smaller than a quarter of the cloud is circled; points are faded in dense clouds (> 300 points)."""
@@ -973,8 +1007,8 @@ def fig_detected_voids() -> None:
         ap.plot([lo, hi / q95], [lo * q95, hi], color="#555", ls="--", lw=0.9)
         ap.scatter(h2[:, 0], h2[:, 1], s=5, marker="^", color="#aaaaaa", alpha=0.5, edgecolors="none")
         ap.scatter([h2[k, 0]], [h2[k, 1]], s=80, marker="^", color=RED, edgecolors="k", linewidths=0.8, zorder=4)
-        kept = int(np.floor(100 * row["void_freq"] + 0.5))             # half-up, as numbers.py rounds the README's %
-        note = f"void #{k + 1} of {len(h2)} by π" if pick == "largest" else f"kept in {kept}% of subsamples"
+        kept = f"{100 * row['void_freq']:.1f}%" if 0 < row["void_freq"] < 0.01 else f"{int(round(100 * row['void_freq']))}%"
+        note = f"void #{k + 1} of {len(h2)} by π" if pick == "largest" else f"kept in {kept} of subsamples"
         ap.text(0.96, 0.04, f"π / q95 = {h2[k, 1] / h2[k, 0] / q95:.2f}\n{note}",
                 transform=ap.transAxes, fontsize=7.5, va="bottom", ha="right")   # below the diagonal: always empty
         ap.set_xlim(lo, hi)
@@ -989,10 +1023,10 @@ def fig_detected_voids() -> None:
                  "a closed surface of "
                  "triangles) around its empty middle (blue)\nand as its red triangle in the void persistence diagram",
                  fontsize=11)
-    fig.text(0.5, 0.015, "Blue ball: radius death - birth around the void's centre, still empty when the void closes. "
-             "Above the dashed line: beats the null's 95th percentile (p < 0.05).\nq: Benjamini-Hochberg over the 44 "
-             "void tests. Subsamples: 200 random 80% subsamples. Diagram axes are zoomed per cloud. Small voids are "
-             "circled.", ha="center", fontsize=8)
+    fig.text(0.5, 0.015, "Blue ball: radius death - birth around the void's centre, still empty when the shell forms (at birth). "
+             "Dark outline in colours: its leading H1 hue loop. Above the dashed line: beats the null's 95th percentile (p < 0.05).\n"
+             "q: Benjamini-Hochberg over the 44 void tests. Subsamples: 200 random 80% subsamples. Diagram axes are zoomed per cloud. "
+             "Small voids are circled.", ha="center", fontsize=8)
     save(fig, "fig_detected_voids")
 
 
@@ -1000,16 +1034,17 @@ def fig_void_gallery() -> None:
     """Every interesting void (results/voids/summary.json from `run.py voids`: significant, large, or shape and
     meaning; post hoc rules, deviation D10), drawn as in fig_detected_voids with points coloured by concept (colours:
     RGB), five per row. Title: the cloud and the void's rank by pi, the rules that picked it, then pi, p (against the
-    cloud's null), the empty middle (death - birth), and the shell's corners (features for the toy models, concepts
-    otherwise). Title colour: green if it is a cloud's most persistent void surviving BH over Exp2's 44 void tests,
-    orange if only p < 0.05, black otherwise."""
+    cloud's null), the empty middle (death - birth), and the shell's corners (features for the toy models, ordinal bins
+    for continuous controls, concepts otherwise). Title colour: green if it is a cloud's most persistent void surviving
+    BH over Exp2's 44 void tests, orange if only p < 0.05, black otherwise."""
     from neurotopo.experiments import realdata
     from neurotopo.report.examples import replay
     rows = read_json(config.path("results") / "voids" / "summary.json")["interesting"]
     inv = pd.read_csv(config.path("results") / "exp2" / "invariants.csv").set_index("id")
+    ordinal_ids = set(config.load()["groups"]["ordinal"])
     ncol = 5
     nrow = -(-len(rows) // ncol)                                         # ceiling division
-    fig = plt.figure(figsize=(3.4 * ncol, 3.9 * nrow + 0.8))
+    fig = plt.figure(figsize=(3.6 * ncol, 4.15 * nrow + 1.0))
     for j, r in enumerate(rows):
         d, k = r["id"], int(r["k"]) - 1                                  # k: rank by pi, 1 = most persistent
         c = realdata.cloud(d)
@@ -1019,16 +1054,19 @@ def fig_void_gallery() -> None:
         _void_3d(a3, d, c["y"], c["labels"], rp, k, ring=d in RING_FACE_ON, concept_colours=True)
         colour = ("#1b7837" if r["k"] == 1 and inv.loc[d, "q_top_void"] < 0.05 else
                   "#e08214" if r["p"] < 0.05 else "#222222")
-        what = (f"{r['corners']} of {r['N']} features on the shell" if "tms" in d else
+        is_binned = d.startswith(("C1_", "C3_gpt2_wpos")) or d in ordinal_ids
+        what = (f"{r['corners']} of {r['N']} features on the shell" if int(r["n_concepts"]) == 0 else
+                f"{r['shell_concepts']} of {r['n_concepts']} ordinal bins on the shell" if is_binned else
                 f"{r['shell_concepts']} of {r['n_concepts']} concepts on the shell")
         name = short(d).replace("C3_", "").replace("C1_", "").replace("colors", "colours")   # readable cloud name
         a3.set_title(f"{name}, void #{r['k']} ({r['reasons']})\nπ = {r['pi']:.3f}, p = {r['p']:.3f}, empty "
-                     f"middle {r['empty']:.3f}\n{what}", fontsize=8, color=colour)
+                     f"middle {r['empty']:.3f}\n{what}", fontsize=7.8, color=colour, pad=6)
+    fig.subplots_adjust(top=0.89, bottom=0.06, hspace=0.42, wspace=0.20)
     fig.suptitle("Every interesting void of the 44 clouds (picked by rule: significant, large, or shape and meaning; post "
-                 "hoc), drawn as a red shell around its empty middle (blue)", fontsize=11, y=0.995)
-    fig.text(0.5, 0.005, "Green: a cloud's most persistent void surviving Benjamini-Hochberg over the 44 void tests. "
-             "Orange: p < 0.05 only. Black: not significant. p: against the cloud's design-matched null of the largest "
-             "void π.", ha="center", fontsize=8)
+                 "hoc), drawn as a red shell around its empty middle (blue)", fontsize=11, y=0.985)
+    fig.text(0.5, 0.01, "Green: a cloud's most persistent void surviving Benjamini-Hochberg over the 44 void tests. "
+             "Orange: p < 0.05 only. Black: not significant. Dark outline in colours: its leading H1 hue loop. "
+             "p: against the cloud's design-matched null of the largest void π.", ha="center", fontsize=8)
     save(fig, "fig_void_gallery")
 
 
@@ -1077,8 +1115,8 @@ def fig_highlights() -> None:
         top = gs[row, :].get_position(fig).y1                           # row headers sit above the panel titles
         fig.text(0.5, top + 0.1, head, ha="center", fontsize=10.5, weight="bold")
     fig.suptitle("The strongest loops and voids: each survives Benjamini-Hochberg over 44 tests (q < 0.05, post hoc)\n"
-                 "Loop titles give each cloud's original verdict (green: ring; orange: partial), as in the example figure",
-                 fontsize=11.5, y=0.995)
+                 "Loop titles give each cloud's 3D verdict (green: 3D alignment & winding; orange: 3D loop with RGB confound or post hoc alignment)",
+                 fontsize=11, y=0.995)
     save(fig, "fig_highlights")
 
 
@@ -1346,13 +1384,15 @@ def fig_loop_gallery() -> None:
         colour = ("#1b7837" if r["k"] == 1 and inv.loc[d, "q_top_loop"] < 0.05 else
                   "#e08214" if r["p"] < 0.05 else "#222222")
         name = short(d).replace("C3_", "").replace("C1_", "").replace("colors", "colours")   # readable cloud name
-        what = (f"{r['length']} points; concept winding {r['winding']:+d}" if r["cyclic"] else
+        what = (f"{r['length']} of {r['N']} features on the cycle" if int(r["n_concepts"]) == 0 else
+                f"{r['length']} points; concept winding {r['winding']:+d}" if r["cyclic"] else
                 f"{r['length']} points on the cycle")
         a3.set_title(f"{name}, loop #{r['k']}\n{r['reasons']}\nπ = {r['pi']:.3f}, p = {r['p']:.3f}, size "
-                     f"{r['size']:.3f}\n{what}", fontsize=7.5, color=colour)
+                     f"{r['size']:.3f}\n{what}", fontsize=7.5, color=colour, pad=6)
+    fig.subplots_adjust(top=0.89, bottom=0.06, hspace=0.40, wspace=0.18)
     fig.suptitle("Every interesting loop of the 44 clouds (picked by rule: significant, large, or the concepts go "
-                 "around it once; post hoc), drawn as a red cycle seen face-on", fontsize=11, y=0.995)
-    fig.text(0.5, 0.005, "Green: a cloud's most persistent loop surviving Benjamini-Hochberg over the 44 loop tests. "
+                 "around it once; post hoc), drawn as a red cycle seen face-on", fontsize=11, y=0.985)
+    fig.text(0.5, 0.01, "Green: a cloud's most persistent loop surviving Benjamini-Hochberg over the 44 loop tests. "
              "Orange: p < 0.05 only. Points coloured by concept (colours: in their own colour). Small loops are circled.",
              ha="center", fontsize=8)
     save(fig, "fig_loop_gallery")
@@ -1370,7 +1410,7 @@ def fig_void_life(d: str = "R3_tms_n6") -> None:
     life = void_life(d)
     y, cx = life["y"], life["complex"]
     q95 = float(pd.read_csv(config.path("results") / "exp2" / "invariants.csv").set_index("id").loc[d, "null_q95_pi2"])
-    names = ["loops, no void yet", "the void has just closed", "the void is shrinking", "the void is filled"]
+    names = ["loops, no void yet", "the shell has just closed (void born)", "the void is shrinking", "the void is filled"]
     fig = plt.figure(figsize=(16, 4.6))
     gs = fig.add_gridspec(1, 5, width_ratios=[1, 1, 1, 1, 1.05], wspace=0.12, top=0.78, bottom=0.12)
     lim = float(np.linalg.norm(y, axis=1).max())
@@ -1402,10 +1442,11 @@ def fig_void_life(d: str = "R3_tms_n6") -> None:
     ap = fig.add_subplot(gs[0, 4])
     lo, hi = 0.65, 1.1
     ap.plot([lo, hi], [lo, hi], color="#999", lw=0.8)
-    ap.plot([lo, hi / q95], [lo * q95, hi], color="#555", ls="--", lw=0.9)
+    ap.plot([lo, hi / q95], [lo * q95, hi], color="#555", ls="--", lw=0.9, label="H2 null q95")
     ap.scatter(*life["h1"].T, s=22, color="#444444", label="loops (H1)", zorder=3)
-    ap.text(*(life["h1"].mean(0) + [0.012, 0]), f"{len(life['h1'])} loops, on top\nof each other", fontsize=7.5,
-            va="center")                                                 # they are born and die at nearly the same radii
+    h1_pt = life["h1"].mean(0)
+    ap.annotate(f"{len(life['h1'])} loops,\non top of\neach other", xy=h1_pt, xytext=(0.665, 0.90),
+                fontsize=7.2, va="center", arrowprops=dict(arrowstyle="->", color="#444444", lw=0.7))
     ap.scatter(*life["h2"].T, s=80, marker="^", color=RED, edgecolors="k", linewidths=0.8, label="voids (H2)", zorder=4)
     for j, s in enumerate(life["stages"]):
         ap.axvline(s["r"], color="#888", ls=":", lw=0.9)
