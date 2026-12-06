@@ -22,6 +22,7 @@ No model is run and nothing is trained; the raw control clouds come from the pin
 from __future__ import annotations
 
 import logging
+import math
 
 import pandas as pd
 from scipy import stats
@@ -54,7 +55,7 @@ def run() -> None:
     alpha = cfg["tda"]["alpha_level"]
     m_draws = int(rows["m"].iloc[0])
     # Exact exchangeable rank rate for p = (1 + r) / (m + 1) < alpha (Dufour 2006; here 9 / 200 = 0.045 for m = 199).
-    exact_rate = int(np.ceil(alpha * (m_draws + 1)) - 1) / (m_draws + 1)
+    exact_rate = int(math.ceil(alpha * (m_draws + 1)) - 1) / (m_draws + 1)
     k = int((rows["p_loop"] < alpha).sum())
     summary = {"n": len(rows), "n_significant": k, "rate_ci": binom_ci(k, len(rows)),
                "exact_rank_rate": float(exact_rate),

@@ -30,6 +30,8 @@
  },
  "selected_paths_certified": true,
  "selected_paths": 9,
+ "selected_voids_certified": true,
+ "selected_voids": 10,
  "analytic_controls": 4,
  "exact_cloud_overlap": 0,
  "changes": {

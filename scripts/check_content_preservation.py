@@ -123,8 +123,8 @@ def check_records(before, after, path):
         if not isinstance(after, list) or len(after) < len(before):
             raise ValueError(f"{path} lost observations")
         if before and all(isinstance(item, dict) and "id" in item for item in before):
-            # The same dataset can occur once per method, coordinate and semantic ordering.
-            fields = [key for key in ("id", "method", "coordinate", "variable") if all(key in item for item in before)]
+            # The same dataset can occur once per rank, method, coordinate and semantic ordering.
+            fields = [key for key in ("id", "k", "method", "coordinate", "variable") if all(key in item for item in before)]
             def index(records):
                 if not all(isinstance(item, dict) and all(key in item for key in fields) for item in records):
                     raise ValueError(f"{path} lost an observation identifier")
