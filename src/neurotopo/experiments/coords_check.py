@@ -6,9 +6,11 @@ coordinates: the curve parameter t / s, the azimuth and height around a cone's o
 azimuth and polar height, or the nearest cluster centroid / polytope vertex. This phase checks whether the
 concept values (weekday, month, residue, hue, year, temperature, ...) are ordered along those coordinates:
 - angular coordinates: circular alignment R with the semantic phases, permutation p, winding (shared code);
-- linear coordinates (t, s, axial position, height): Spearman rank correlation with the value (ordinal sets,
+- linear coordinates (t, s, axial position, height): Spearman rank correlation (scipy.stats.spearmanr,
+  https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.spearmanr.html) with the value (ordinal sets,
   per point) or with the concept index (cyclic sets, per concept mean; exact permutation p for n <= 8);
-- cluster / vertex assignments: normalised mutual information and adjusted Rand index with the concepts.
+- cluster / vertex assignments: normalised mutual information and adjusted Rand index with the concepts
+  (https://scikit-learn.org/stable/modules/clustering.html#clustering-performance-evaluation).
 It uses only the stored clouds and the source fits; no model is run.
 """
 
@@ -43,7 +45,11 @@ def spearman_exact(x: np.ndarray, y: np.ndarray) -> tuple[float, float]:
     """Spearman rho with an exact two-sided permutation p for n <= 8, else scipy's asymptotic p."""
     ok = np.isfinite(x) & np.isfinite(y)
     x, y = x[ok], y[ok]
+    if len(x) < 2:
+        return float("nan"), 1.0
     rho = float(stats.spearmanr(x, y).statistic)
+    if not np.isfinite(rho):                                     # constant input: correlation undefined, p = 1.0 (D16)
+        return rho, 1.0
     if len(x) <= 8:
         rs = [stats.spearmanr(x, np.asarray(y)[list(p)]).statistic for p in itertools.permutations(range(len(y)))]
         return rho, float(np.mean(np.abs(rs) >= abs(rho) - 1e-12))

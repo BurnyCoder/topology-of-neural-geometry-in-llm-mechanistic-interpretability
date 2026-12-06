@@ -2,9 +2,11 @@
 
 Global context (reports/preregistration.md, section 6, H5): on the source's fixed synthetic test set (39,000
 clouds, 13 families), the source's catalog assigns target Betti vectors to the recorded parameters.
-We score estimators on catalog-eligible clouds (rho_A >= 1), macro-averaged over families (polytope on b0 only), with 95% cluster-bootstrap CIs over the
+We score estimators on catalog-eligible clouds (rho_A >= 1), macro-averaged over families (polytope on b0 only), with
+95% cluster-bootstrap CIs (Field & Welsh 2007, https://doi.org/10.1111/j.1467-9868.2007.00593.x) over the
 generator chunks of 25 clouds:
-- P  (preregistered primary): alpha + universal null (A = 1/2) for b1/b2, single-linkage b0;
+- P  (preregistered primary): alpha + universal null (Bobrowski & Skraba 2023, https://arxiv.org/abs/2305.13847,
+  A = 1/2) for b1/b2, single-linkage b0;
 - S  (secondary, deviations D1): Rips H1 + universal null (A = 1) for b1, alpha universal for b2;
 - Ba (baseline): fixed pi thresholds pi0_1, pi0_2 tuned on validation;
 - Bb (baseline): family-implied (source fitter's predicted family -> modal exact Betti vector on validation);
@@ -35,7 +37,8 @@ def contractible_cohort(df: pd.DataFrame) -> np.ndarray:
     """The registered eligible, connected, contractible catalog objects, including open arcs and caps.
 
     For these thirteen known families the vector determines this predicate. Acyclicity alone
-    would not imply contractibility for a general topological space (Hatcher, Algebraic Topology).
+    would not imply contractibility for a general topological space (Hatcher 2002, Algebraic Topology,
+    https://pi.math.cornell.edu/~hatcher/AT/ATpage.html).
     """
     return (df["resolvable"] & df["b0"].eq(1) & df["b1"].eq(0) & df["b2"].eq(0)).to_numpy()
 
@@ -146,13 +149,19 @@ def score_table(df, t, sset, sub, out):
     fam_code = df["family"].to_numpy()
     nb = cfg["synthetic"]["bootstrap"]
     table, corr = {}, {}
+    res_nopoly = res & (df["family_name"].to_numpy() != "polytope")
     for name, p in preds.items():
         c = correct(df, p)
         corr[name] = c
         est, lo, hi = cluster_bootstrap(np.c_[c[res], fam_code[res]], df["chunk"].to_numpy()[res], macro, n_boot=nb)
+        # Polytope is scored on b0 only (prereg H5); exclude it from per_dim b1/b2 and keep all-family counts separately.
+        per_dim = {"b0": float(np.mean(p[res, 0] == df["b0"].to_numpy()[res])),
+                   "b1": float(np.mean(p[res_nopoly, 1] == df["b1"].to_numpy()[res_nopoly])),
+                   "b2": float(np.mean(p[res_nopoly, 2] == df["b2"].to_numpy()[res_nopoly]))}
+        per_dim_all = {f"b{k}": float(np.mean(p[res, k] == df[f"b{k}"].to_numpy()[res])) for k in range(3)}
         table[name] = {"macro_exact": est, "ci": [lo, hi], "n": int(res.sum()),
                        "per_family": pd.Series(c[res]).groupby(df["family_name"].to_numpy()[res]).mean().to_dict(),
-                       "per_dim": {f"b{k}": float(np.mean(p[res, k] == df[f"b{k}"].to_numpy()[res])) for k in range(3)}}
+                       "per_dim": per_dim, "per_dim_all_families": per_dim_all}
     # MC estimator on the baseline subset (same b0 as P).
     subm = np.zeros(len(df), bool)
     subm[sub] = True
@@ -235,14 +244,15 @@ def outlier_check() -> None:
     the generator's expected rate of clouds with at least one injected outlier (a model expectation for a different quantity).
     """
     import yaml
+    from neurotopo.science.cohorts import interval_pair
     from neurotopo.stats.tests import fisher_exact
     from neurotopo.tda.ground_truth import far_points
     cfg = config.load()
     out = out_dir("exp1")
     sset = synthetic.load("test")
     df = pd.read_csv(out / "per_cloud.csv.gz", low_memory=False)
-    pi = np.load(out / "pi_top.npz")
-    df["pi1_top"], df["pi2_top"] = list(pi["pi1"]), list(pi["pi2"])
+    with np.load(out / "pi_top.npz") as pi:
+        df["pi1_top"], df["pi2_top"] = list(pi["pi1"]), list(pi["pi2"])
     k = cfg["outliers"]["far_factor"]
     df["n_far"] = Parallel(n_jobs=exp1_batches.worker_count(), batch_size=64)(delayed(far_points)(sset.cloud(i), sset.gt(i), k)
                                                       for i in range(len(sset)))
@@ -260,13 +270,17 @@ def outlier_check() -> None:
     nb = cfg["synthetic"]["bootstrap"]
     rates = {}
     for name, p in predictions(df, read_json(out / "summary.json")["tuning"]).items():
-        fp = ((p[:, 1] > 0) | (p[:, 2] > 0)).astype(float)
+        fp = (p[:, 1] > 0) | (p[:, 2] > 0)
+        # Joint all-eligible-chunk bootstrap matching science/cohorts.py:interval_pair (D16).
+        ci_pair = interval_pair(fp[contr], flag[contr], chunks[contr], nb)
         r = {}
-        for lab, m in (("outlier", contr & flag), ("clean", contr & ~flag)):
-            est, lo, hi = cluster_bootstrap(fp[m], chunks[m], np.mean, n_boot=nb)
+        for idx_lab, (lab, m) in enumerate((("outlier", contr & flag), ("clean", contr & ~flag))):
+            est = float(fp[m].mean())
+            lo, hi = float(ci_pair[idx_lab, 0]), float(ci_pair[idx_lab, 1])
             r[lab] = {"fpr": est, "ci": [lo, hi], "fp": int(fp[m].sum()), "n": int(m.sum()),
                       "by_n_bin": {int(b): float(fp[m & (nbin == b)].mean()) if (m & (nbin == b)).any() else None
                                    for b in range(4)}}
+        r["diff_ci"] = [float(ci_pair[2, 0]), float(ci_pair[2, 1])]
         r["fisher_p_outlier_gt_clean"] = fisher_exact([[r["outlier"]["fp"], r["outlier"]["n"] - r["outlier"]["fp"]],
                                                        [r["clean"]["fp"], r["clean"]["n"] - r["clean"]["fp"]]])
         rates[name] = r

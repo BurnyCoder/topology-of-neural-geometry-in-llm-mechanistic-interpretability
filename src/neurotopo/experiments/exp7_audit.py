@@ -132,12 +132,13 @@ def bar_scale(y: np.ndarray, idx: np.ndarray, dgm1: np.ndarray) -> dict:
     connect = float(pd_all[idx[:, None] != idx[None, :]].min() / 2)   # first contact between two concepts' balls
     dm = cdist(means, means)
     np.fill_diagonal(dm, np.inf)                                 # ignore each mean's distance to itself
-    steps = np.linalg.norm(np.roll(means, -1, 0) - means, axis=1)   # consecutive concepts c -> c+1 (cyclic)
+    steps = np.linalg.norm(np.roll(means, -1, 0) - means, axis=1)   # steps[:-1] = consecutive c -> c+1; steps[-1] = wrap
     return {"top_bar": top.tolist(), "top_pi1": float(np.nanmax(pi)), "within_radius": within,
             "connect_radius": connect, "centre_gap_median": float(np.median(dm.min(1))),
             "within_concept_loop": bool(top[1] <= connect),
             "means_top_pi1": diagrams.max_ratio(diagrams.alpha_diagrams(means)[1]),
-            "last_first_step_over_median": float(steps[-1] / np.median(steps))}
+            # Match preregistration section 5 and stats/circular.py:closure_ratio (median over the n - 1 non-wrap steps).
+            "last_first_step_over_median": float(steps[-1] / np.median(steps[:-1]))}
 
 
 def localisation() -> dict:
@@ -227,7 +228,10 @@ def posthoc_checks() -> dict:
             out[f"{d}|{dim}"] = {
                 "rips_bar": bar, "alpha_top_bar": top.tolist() if dim == "3d" else None,
                 "overlap": None if bar is None or dim != "3d" else bool(min(top[1], bar[1]) > max(top[0], bar[0])),
+                # Grokking records omit concept_theta; concept_theta_present distinguishes absent from zero (D16).
                 "constant_concepts": int(sum(t == 0.0 for t in rec.get("concept_theta", []))),
+                "concept_theta_present": bool("concept_theta" in rec),
+                "uncovered": v.get("uncovered"),
                 "winding": rec.get("winding"), "R": rec.get("R"), "p": rec.get("p")}
     return out
 
@@ -237,6 +241,8 @@ def power_rows() -> list[dict]:
     """Ring and arc loop-pass rates of power v2 with exact 95% CIs, interpolated at the real top-3 share."""
     res = config.path("results") / "power"
     p2 = pd.read_csv(res / "power_v2_summary.csv")
+    sim_path = res / "power_v2_simulation.csv"
+    sim_df = pd.read_csv(sim_path) if sim_path.exists() else None
     so = {r["id"]: r["top3_explained"] for r in read_json(res / "real_second_order.json")}
     real = {7: so["R5a_llama_weekdays"], 12: so["R5b_llama_months"]}
     rows = []
@@ -244,7 +250,12 @@ def power_rows() -> list[dict]:
         for arr in ("ring", "arc300", "random"):
             t = p2[(p2["k"] == k) & (p2["arrangement"] == arr)].sort_values("top3")
             near = t.iloc[(t["top3"] - top3).abs().argmin()]     # the grid cell the README quoted
-            lo, hi = binom_ci(int(round(near["loop"] * POWER_REPS)), POWER_REPS)
+            if sim_df is not None:
+                n_reps = int(((sim_df["k"] == k) & (sim_df["arrangement"] == arr)
+                              & np.isclose(sim_df["fring"], float(near["fring"]))).sum())
+            else:
+                n_reps = POWER_REPS
+            lo, hi = binom_ci(int(round(near["loop"] * n_reps)), n_reps)
             rows.append({"k": k, "arrangement": arr, "real_top3": top3, "nearest_top3": float(near["top3"]),
                          "nearest_loop": float(near["loop"]), "ci_lo": lo, "ci_hi": hi,
                          "interp_loop": float(np.interp(top3, t["top3"], t["loop"])),

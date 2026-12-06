@@ -214,18 +214,28 @@ def check(baseline):
             required(before.columns, after.columns, name)
             if len(before) != len(after):
                 raise ValueError(f"{name} row count changed from {len(before)} to {len(after)}")
-            key = next((k for k in ("sample_id", "id", "Unnamed: 0") if k in before.columns), None)
+            key_cols = None
+            for cand in (("sample_id",), ("id",), ("Unnamed: 0",), ("id", "k"), ("id", "variable"),
+                         ("source", "family", "id")):
+                if all(c in before.columns for c in cand):
+                    idx_b = before.set_index(list(cand)).index
+                    if idx_b.is_unique:
+                        key_cols = list(cand)
+                        break
             old_columns = len(before.columns)
-            if key:
-                before = before.set_index(key).sort_index()
-                after = after.set_index(key).sort_index()
-                if not before.index.is_unique or not after.index.is_unique:
-                    raise ValueError(f"{name} has duplicate values in {key}")
+            if key_cols:
+                before = before.set_index(key_cols).sort_index()
+                after = after.set_index(key_cols).sort_index()
+                if not after.index.is_unique:
+                    raise ValueError(f"{name} has duplicate values in {key_cols}")
                 pd.testing.assert_index_equal(before.index, after.index)
+            elif "id" in before.columns:
+                raise ValueError(f"{name} has duplicate values in id and no unique compound key")
             present = before.notna()
             if (present & after[before.columns].isna()).any().any():
                 raise ValueError(f"{name} lost a previously populated measurement")
-            tables[name] = {"rows": len(before), "previous_columns": old_columns, "identity_column": key,
+            tables[name] = {"rows": len(before), "previous_columns": old_columns,
+                            "identity_column": key_cols[0] if key_cols and len(key_cols) == 1 else key_cols,
                             "previous_populated_cells_excluding_identity": int(present.sum().sum())}
         elif name.endswith(".npz"):
             with np.load(io.BytesIO(old(name)), allow_pickle=False) as before, np.load(ROOT / name, allow_pickle=False) as after:

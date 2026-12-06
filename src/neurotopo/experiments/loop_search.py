@@ -28,9 +28,10 @@ import pandas as pd
 
 from neurotopo import config
 from neurotopo.data import source
-from neurotopo.experiments import realdata
+from neurotopo.experiments import alignment, realdata
 from neurotopo.experiments.common import env_record, out_dir, read_json, write_json
 from neurotopo.experiments.void_search import mc_p
+from neurotopo.stats import circular as cs
 from neurotopo.tda import diagrams
 
 log = logging.getLogger(__name__)
@@ -38,10 +39,10 @@ LARGE_N, SHAPE, AROUND_P = 5, 0.5, 0.5
 
 
 def winding(phase: np.ndarray) -> int:
-    """Times a closed sequence of angles goes around the circle: the sum of its steps, each wrapped to [-pi, pi),
-    divided by 2 pi (the last step closes the cycle)."""
-    step = np.diff(np.r_[phase, phase[:1]])
-    return int(round(np.sum((step + np.pi) % (2 * np.pi) - np.pi) / (2 * np.pi)))
+    """Times a closed sequence of angles goes around the circle: sum of steps wrapped to (-pi, pi]
+    (matching stats/circular.py:wrap), divided by 2 pi (the last step closes the cycle)."""
+    step = cs.wrap(np.diff(np.r_[phase, phase[:1]]))
+    return int(round(np.sum(step) / (2 * np.pi)))
 
 
 def cloud_loops(d: str, seed: int) -> tuple[pd.DataFrame, list[np.ndarray]]:
@@ -55,12 +56,20 @@ def cloud_loops(d: str, seed: int) -> tuple[pd.DataFrame, list[np.ndarray]]:
         return pd.DataFrame(), []
     pi = bars[:, 1] / bars[:, 0]
     null = realdata.null(d, seed)[:, 0]                                 # largest loop pi in each of the M null clouds
-    try:
-        con = source.concepts(d, c["labels"])
-        idx, n_con, cyclic = con.index, len(con.names), bool(con.cyclic)
-        phase = 2 * np.pi * concept_positions(d, c["labels"])
-    except ValueError:                                                  # no concept structure (none of the 44 today)
-        idx, n_con, cyclic, phase = None, 0, False, None
+    if d in alignment.NO_CONCEPTS:
+        # TMS clouds are feature directions without concept labels; truth_cities has 2 binary classes (D16).
+        if d == "R9_llama_truth_cities":
+            uniq, idx = np.unique(c["labels"], return_inverse=True)
+            n_con, cyclic, phase = int(len(uniq)), False, None
+        else:
+            idx, n_con, cyclic, phase = None, 0, False, None
+    else:
+        try:
+            con = source.concepts(d, c["labels"])
+            idx, n_con, cyclic = con.index, len(con.names), bool(con.cyclic)
+            phase = 2 * np.pi * concept_positions(d, c["labels"])
+        except ValueError:
+            idx, n_con, cyclic, phase = None, 0, False, None
     diag = np.linalg.norm(np.ptp(y, axis=0))
     rows, order = [], np.argsort(-pi, kind="stable")
     for rank, i in enumerate(order, start=1):

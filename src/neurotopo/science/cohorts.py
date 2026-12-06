@@ -1,4 +1,9 @@
-"""Rebuild membership of the catalog-defined false-positive cohort from the cloud-level inputs."""
+"""Rebuild membership of the catalog-defined false-positive cohort from the cloud-level inputs.
+
+Joint cluster bootstrap follows Field & Welsh (2007, https://doi.org/10.1111/j.1467-9868.2007.00593.x); universal-null
+scores follow Bobrowski & Skraba (2023, https://arxiv.org/abs/2305.13847); pooled score uniformity is summarised by
+scipy.stats.kstest (https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.kstest.html).
+"""
 import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed
@@ -23,8 +28,10 @@ def interval_pair(fp, flag, chunks, repetitions):
     draws = np.empty((repetitions, 3))
     for j in range(repetitions):
         a,b,c,d = by_chunk[rng.integers(len(by_chunk), size=len(by_chunk))].sum(axis=0)
-        draws[j] = a/b, c/d, a/b-c/d
-    return np.quantile(draws, [.025,.975], axis=0).T
+        ra = a / b if b > 0 else np.nan
+        rc = c / d if d > 0 else np.nan
+        draws[j] = ra, rc, ra - rc
+    return np.nanquantile(draws, [.025,.975], axis=0).T
 
 
 def blob_scores(points):

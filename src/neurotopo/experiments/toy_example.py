@@ -1,12 +1,14 @@
 """`run.py toy`: the worked example of the loop/ring test, on a 21-point toy cloud with known answers.
 
 Global context: docs/worked_example.md (and its interactive version on the explorer site) walks through every
-step behind the plain-language example figure (report/figures.py, fig_examples): the top-3 PCA frame, alpha
-persistence, the persistence ratio, the design-matched Monte Carlo null, loop localisation, the cohomology
-coordinate theta_B and the traversal statistics. The toy is small enough to check by hand: 7 concepts (a week)
-with 3 prompts each, every concept a small equilateral triangle around a vertex of the regular heptagon. It is
-analysed with exactly the functions used on the 44 real clouds (no model, no stored activations), and
-tests/test_toy_example.py checks the results against closed forms.
+step behind the plain-language example figure (report/figures.py, fig_examples): the top-3 PCA frame, GUDHI alpha
+persistence (https://gudhi.inria.fr/python/latest/alpha_complex_user.html), the persistence ratio (Bobrowski & Skraba
+2023, https://arxiv.org/abs/2305.13847), the design-matched Monte Carlo null (Dufour 2006,
+https://doi.org/10.1016/j.jeconom.2005.06.007), loop localisation, the DREiMac cohomology coordinate theta_B
+(Perea 2020, https://doi.org/10.1007/s00454-020-00189-1) and the traversal statistics. The toy is small enough to
+check by hand: 7 concepts (a week) with 3 prompts each, every concept a small equilateral triangle around a vertex of
+the regular heptagon. It is analysed with exactly the functions used on the 44 real clouds (no model, no stored
+activations), and tests/test_toy_example.py checks the results against closed forms.
 """
 
 from __future__ import annotations

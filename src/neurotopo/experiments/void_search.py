@@ -8,8 +8,9 @@ by rule rather than by eye. It was written after browsing the explorer, so the r
 - **significant:** p < 0.05, where p = (1 + #{null clouds whose largest void pi >= this void's pi}) / (M + 1)
   against the cloud's own null (realdata.null, the Exp2 null). For the top void this is Exp2's p; for any other void it
   is conservative (compared with the null's largest void). By chance, 5% of clouds have such a void.
-- **large:** among the LARGE_N largest empty middles (death - birth: the radius of the ball around the void's centre
-  that is still uncovered when the void closes) of all clouds.
+- **large:** among the LARGE_N largest empty middles (death - birth: the radius growth from when the shell forms
+  at birth until the void fills in at death, i.e., the radius of the ball around the void's centre that is still
+  uncovered when the shell forms at birth) of all clouds.
 - **shape and meaning:** in a trained model's concept cloud (ids R*, not the R3 toy models), a shell whose corners span
   at least SHAPE of the cloud (bounding-box diagonal ratio) and cover at least MEANING of its concepts
   (source.concepts); the most significant such void per cloud, kept if p < SHAPE_P.
@@ -27,7 +28,7 @@ import pandas as pd
 
 from neurotopo import config
 from neurotopo.data import source
-from neurotopo.experiments import realdata
+from neurotopo.experiments import alignment, realdata
 from neurotopo.experiments.common import env_record, out_dir, write_json
 from neurotopo.tda import diagrams
 
@@ -50,11 +51,19 @@ def cloud_voids(d: str, seed: int) -> pd.DataFrame:
         return pd.DataFrame()
     pi = bars[:, 1] / bars[:, 0]
     null = realdata.null(d, seed)[:, 1]                                 # largest void pi in each of the M null clouds
-    try:
-        con = source.concepts(d, c["labels"])
-        idx, n_con = con.index, len(con.names)
-    except ValueError:                                                  # no concept structure (none of the 44 today)
-        idx, n_con = None, 0
+    if d in alignment.NO_CONCEPTS:
+        # TMS clouds are feature directions without concept labels; truth_cities has 2 binary classes (D16).
+        if d == "R9_llama_truth_cities":
+            uniq, idx = np.unique(c["labels"], return_inverse=True)
+            n_con = int(len(uniq))
+        else:
+            idx, n_con = None, 0
+    else:
+        try:
+            con = source.concepts(d, c["labels"])
+            idx, n_con = con.index, len(con.names)
+        except ValueError:
+            idx, n_con = None, 0
     diag = np.linalg.norm(np.ptp(y, axis=0))
     rows = []
     for rank, i in enumerate(np.argsort(-pi, kind="stable"), start=1):
@@ -75,7 +84,7 @@ def interesting(df: pd.DataFrame) -> pd.DataFrame:
         reasons.setdefault((r["id"], r["k"]), []).append("significant")
     for _, r in df.nlargest(LARGE_N, "empty").iterrows():
         reasons.setdefault((r["id"], r["k"]), []).append("large")
-    trained = df["id"].str.startswith("R") & ~df["id"].str.startswith("R3_")
+    trained = df["id"].str.startswith("R") & ~df["id"].str.startswith("R3_") & (df["n_concepts"] > 0)
     sm = df[trained & (df["extent"] >= SHAPE) & (df["shell_concepts"] >= MEANING * df["n_concepts"])]
     for _, r in sm.sort_values(["p", "k"]).groupby("id").head(1).iterrows():
         if r["p"] < SHAPE_P:

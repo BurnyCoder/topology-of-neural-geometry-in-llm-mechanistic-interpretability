@@ -1,7 +1,8 @@
 """Resume the deterministic per-cloud calculations after a native worker or OS interruption.
 
 The full benchmark still evaluates every requested row. A batch becomes visible only after all its
-workers return. Joblib documents reuse of worker pools and n_jobs at https://joblib.readthedocs.io/en/stable/parallel.html.
+workers return. Joblib documents reuse of worker pools and n_jobs at
+https://joblib.readthedocs.io/en/stable/generated/joblib.Parallel.html.
 """
 import gzip
 import hashlib
