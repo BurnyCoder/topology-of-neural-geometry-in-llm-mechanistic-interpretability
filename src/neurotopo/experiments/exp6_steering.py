@@ -3,7 +3,7 @@
 Global context: the user's primary hypothesis is that whenever topology finds a hole in a concept's activation
 cloud, moving the concept token's activation around the loop that encircles the hole makes the model's answer
 go around the concept cycle (Monday -> Tuesday -> ... -> Monday), as in manifold steering (Wurgaft et al. 2026,
-arXiv:2605.05115), and that topology finds such holes more easily than geometric shape fitting. For each task
+https://arxiv.org/abs/2605.05115), and that topology finds such holes more easily than geometric shape fitting. For each task
 (reports/preregistration.md, amendment A2):
 - loops: B (fit-free: theta_B-binned periodic spline), A (the fitted shape's circle around its axis), the
   linear chord path through ordered concept centroids, and M = 20 random loops (same centre and radius, random
@@ -120,7 +120,7 @@ def llama_task(model, tok, task: tasks.Task, seed: int) -> dict:
         z10 = ((x[rows] - fr10["mean"]) @ fr10["basis"])
         lb = loop_set["B_cohomology"]
         centre10 = ((lb.pts.mean(0) @ fr["basis"].T + fr["mean"]) - fr10["mean"]) @ fr10["basis"]
-        rng = np.random.default_rng(seed)
+        rng = np.random.default_rng(dataset_seed(task.dataset_id, seed))
         t_null = []
         for _ in range(M_RANDOM):
             rl, _ = loops.random_loop(centre10, lb.radius, np.eye(10), rng)
@@ -179,7 +179,7 @@ def grok_steer(model, w: np.ndarray, label: str, seed: int, b_vals=(0, 14, 28, 4
         res.update(theta_B=None, H6_pass=None, missing_endpoint="coordinate unavailable")
         return res
     a = np.arange(p)
-    r, k, s = cs.max_over_frequency(cc["theta"], a, p, 56)
+    r, k, s = cs.max_over_frequency(cc["theta"], a, p, config.load()["circular"]["grok_kmax"])
     res.update({"k_star": k, "R_alignment": r})
     k_steps = 2 * p
     deltas = 2 * np.pi * np.arange(k_steps) / k_steps

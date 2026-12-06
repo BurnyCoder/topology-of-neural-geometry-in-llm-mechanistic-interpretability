@@ -123,15 +123,25 @@ def simulate_rep(k: int, m: int, d: int, fb: float, arrangement: str, seed: int)
         p, w = 1.0, 0
     else:
         th = cs.concept_means(theta, idx, k)
-        p = cs.permutation_pvalue(th, phase, exact_max_n=7, mc=999, rng=rng)
-        w = cs.winding(th)
+        if k == 113 and m == 1:
+            # Preregistration section 5: residues use max-over-frequency permutation test (k = 1..grok_kmax).
+            kmax = config.load()["circular"]["grok_kmax"]
+            a_res = np.arange(k)
+            _, kstar, _ = cs.max_over_frequency(th, a_res, k, kmax)
+            p = cs.max_over_frequency_pvalue(th, a_res, k, kmax, mc=999, rng=rng)
+            w = cs.winding(cs.concept_means(th, (kstar * a_res) % k, k))
+        else:
+            p = cs.permutation_pvalue(th, phase, exact_max_n=7, mc=999, rng=rng)
+            w = cs.winding(th)
     return {"k": k, "m": m, "fb": fb, "arrangement": arrangement, "loop": loop,
             "align": bool(p < 0.05 / 6), "wind1": abs(w) == 1, "all": loop and p < 0.05 / 6 and abs(w) == 1}
 
 
 def power_simulation(seed: int) -> pd.DataFrame:
-    jobs = [(k, m, d, fb, a, seed * 10 ** 6 + 1000 * i + r) for i, (k, m, d) in enumerate(DESIGNS)
-            for fb in FB_GRID for a in ARRANGEMENTS for r in range(REPS)]
+    # Include design, fb and arrangement indices so cells do not share RNG streams (D16).
+    jobs = [(k, m, d, fb, a, seed * 10 ** 6 + 10000 * i + 1000 * j + 100 * ai + r)
+            for i, (k, m, d) in enumerate(DESIGNS) for j, fb in enumerate(FB_GRID)
+            for ai, a in enumerate(ARRANGEMENTS) for r in range(REPS)]
     rows = Parallel(n_jobs=-1, batch_size=4)(delayed(simulate_rep)(*j) for j in jobs)
     return pd.DataFrame(rows)
 
@@ -198,8 +208,16 @@ def simulate_rep_v2(k, m, d, fb, fring, arrangement, seed) -> dict:
         p, w = 1.0, 0
     else:
         th = cs.concept_means(theta, idx, k)
-        p = cs.permutation_pvalue(th, 2 * np.pi * np.arange(k) / k, exact_max_n=7, mc=999, rng=rng)
-        w = cs.winding(th)
+        if k == 113 and m == 1:
+            # Preregistration section 5: residues use max-over-frequency permutation test (k = 1..grok_kmax).
+            kmax = config.load()["circular"]["grok_kmax"]
+            a_res = np.arange(k)
+            _, kstar, _ = cs.max_over_frequency(th, a_res, k, kmax)
+            p = cs.max_over_frequency_pvalue(th, a_res, k, kmax, mc=999, rng=rng)
+            w = cs.winding(cs.concept_means(th, (kstar * a_res) % k, k))
+        else:
+            p = cs.permutation_pvalue(th, 2 * np.pi * np.arange(k) / k, exact_max_n=7, mc=999, rng=rng)
+            w = cs.winding(th)
     return {"k": k, "m": m, "fb": fb, "fring": fring, "arrangement": arrangement, "top3": top3, "loop": loop,
             "align": bool(p < 0.05 / 6), "wind1": abs(w) == 1, "all": loop and p < 0.05 / 6 and abs(w) == 1}
 
@@ -207,9 +225,11 @@ def simulate_rep_v2(k, m, d, fb, fring, arrangement, seed) -> dict:
 def run_v2() -> None:
     cfg = config.load()
     out = out_dir("power")
-    jobs = [(k, m, d, fb, fr, a, cfg["seed"] * 10 ** 6 + 500000 + 1000 * i + 100 * j + r)
+    env_record("power")
+    # Include arrangement index ai so ring, arc300 and random use independent RNG streams (D16).
+    jobs = [(k, m, d, fb, fr, a, cfg["seed"] * 10 ** 6 + 500000 + 10000 * i + 1000 * j + 100 * ai + r)
             for i, (k, m, d, fb) in enumerate(DESIGNS_V2) for j, fr in enumerate(FRING_GRID)
-            for a in ARRANGEMENTS for r in range(REPS)]
+            for ai, a in enumerate(ARRANGEMENTS) for r in range(REPS)]
     rows = Parallel(n_jobs=-1, batch_size=4)(delayed(simulate_rep_v2)(*j) for j in jobs)
     sim = pd.DataFrame(rows)
     sim.to_csv(out / "power_v2_simulation.csv", index=False)

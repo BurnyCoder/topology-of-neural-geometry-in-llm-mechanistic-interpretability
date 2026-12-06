@@ -4,11 +4,12 @@ import pandas as pd
 from scipy.stats import binomtest
 
 from neurotopo import config
-from neurotopo.experiments.common import out_dir, read_json, write_json
+from neurotopo.experiments.common import env_record, out_dir, read_json, write_json
 
 
 def run():
     root, out = config.path("results"), out_dir("science")
+    env_record("science")
     inputs = read_json(out/"inputs.json")
     inv = pd.read_csv(root/"exp2/invariants.csv").set_index("id")
     null = pd.read_csv(out/"null_replay.csv")
@@ -33,7 +34,12 @@ def run():
             ci = binomtest(int(row.exceedances), int(row.draws)).proportion_ci(method="exact")
             inv.loc[d,[f"tail{k}_low",f"tail{k}_high"]] = [ci.low, ci.high]
     projection = pd.read_csv(root/"exp5/projection.csv").set_index("id")
-    top10 = pd.read_csv(root/"exp5/topk_null.csv").query("k == 10").set_index("id")
+    # Combine Exp5 (14 datasets) and Exp9 (20 C1 controls) so p_top10_rips covers all 34 tested datasets (D16).
+    top10_frames = [pd.read_csv(root/"exp5/topk_null.csv").query("k == 10")[["id","p_loop"]]]
+    c1_top10 = root/"exp9_audit4/c1_top10.csv"
+    if c1_top10.exists():
+        top10_frames.append(pd.read_csv(c1_top10).query("k == 10")[["id","p_loop"]])
+    top10 = pd.concat(top10_frames, ignore_index=True).drop_duplicates(subset=["id"]).set_index("id")
     inv = inv.join(projection, rsuffix="_robust").join(top10[["p_loop"]].rename(columns={"p_loop":"p_top10_rips"}))
     inv["causal_intervention"] = "untested"
     inv["stability_definition"] = "retention versus full-sample threshold under subsampling"
@@ -56,10 +62,14 @@ def run():
                                    low=r["cluster_ci"][0],high=r["cluster_ci"][1],pooled_size_ks_D=vals["ks_uniform_D"]))
     pd.DataFrame(calibrated).to_csv(out/"blobs.csv",index=False)
     gallery = read_json(root/"loops/summary.json")["interesting"]
+    void_gallery = read_json(root/"voids/summary.json")["interesting"] if (root/"voids/summary.json").exists() else []
     index = reps.set_index(["id","dimension","k"])
     selection_ok = all(index.at[(r["id"],1,r["k"]),"certified"] for r in gallery)
+    void_selection_ok = all(index.at[(r["id"],2,r["k"]),"certified"] for r in void_gallery)
     if not selection_ok:
         raise ValueError("Selected loop gallery includes an uncertified death")
+    if not void_selection_ok:
+        raise ValueError("Selected void gallery includes an uncertified death")
     t = pd.read_csv(out/"angular_domains.csv")
     f = pd.read_csv(out/"false_positive_rows.csv.gz")
     summary = {"inputs":inputs,"h1":hyp["H1"],"h4_full":hyp["H4_full"],
@@ -68,6 +78,7 @@ def run():
                "certificates":{str(k):{"total":len(v),"certified":int(v.certified.sum()),"failed":int((~v.certified).sum())}
                                for k,v in reps.groupby("dimension")},
                "selected_paths_certified":bool(selection_ok), "selected_paths":len(gallery),
+               "selected_voids_certified":bool(void_selection_ok), "selected_voids":len(void_gallery),
                "analytic_controls":int(controls.agrees.sum()),"exact_cloud_overlap":read_json(out/"splits.json")["exact_point_cloud_overlap"],
                "changes":{family:{"test":int(v.changed.sum()),"eligible":int((v.changed & v.eligible).sum()),
                                   "omitted_from_fpr":int((f.eligible & ~f.legacy & f.family_name.eq(family)).sum())}

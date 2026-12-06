@@ -1,4 +1,9 @@
-"""Reconstruct registered endpoints from original fits, coordinates and row-level observations."""
+"""Reconstruct registered endpoints from original fits, coordinates and row-level observations.
+
+Independent verification of Holm (1979, https://www.jstor.org/stable/4615733), Benjamini & Hochberg (1995,
+https://doi.org/10.1111/j.2517-6161.1995.tb02031.x; scipy.stats.false_discovery_control), and exact McNemar
+(1947, https://doi.org/10.1007/BF02295996; scipy.stats.binomtest) endpoints.
+"""
 from itertools import combinations
 import logging
 import subprocess
@@ -10,7 +15,7 @@ from scipy.stats import binomtest, false_discovery_control
 from neurotopo import config
 from neurotopo.data import source, synthetic
 from neurotopo.experiments import exp0_analytic, exp2_invariants, exp3_cyclic, exp3_posthoc
-from neurotopo.experiments.common import out_dir, read_json, write_json
+from neurotopo.experiments.common import env_record, out_dir, read_json, write_json
 
 log = logging.getLogger(__name__)
 
@@ -23,9 +28,11 @@ def recompute_real():
         rows.append(result)
         coordinates.extend(record)
     out = out_dir("exp0")
+    env_record("exp0")
     pd.DataFrame(rows).to_csv(out / "real_topology.csv", index=False)
     write_json(out / "real_alignment.json", coordinates)
     out = out_dir("exp2")
+    env_record("exp2")
     exp2_invariants.save_summary(pd.read_csv(out / "invariants.csv", float_precision="round_trip"), out)
     exp3_cyclic.run()
     exp3_posthoc.run()
@@ -122,14 +129,20 @@ def run():
     # Establish which measurements existed in the audited revision. Future runs are separate evidence.
     old_tree = "880e7a353c2172f019ef449cc0ff3666a39955b3"
     deposits = ["results/exp6_sim/simulated_steering.json","results/exp6/llama_steering.json","results/exp6/grokking_steering.json"]
-    recorded = subprocess.check_output(["git","ls-tree","-r","--name-only",old_tree,"--",*deposits],
-                                       cwd=config.ROOT,text=True).splitlines()
+    try:
+        recorded = subprocess.check_output(["git","ls-tree","-r","--name-only",old_tree,"--",*deposits],
+                                           cwd=config.ROOT,text=True).splitlines()
+    except subprocess.CalledProcessError as exc:
+        raise RuntimeError(f"Full git history including {old_tree} is required to verify audited H6 chronology") from exc
     if recorded:
         raise ValueError(f"Original H6 outcomes require adjudication: {recorded}")
     chronology = {}
     for revision in ["b6cc417","70171c9","26b5a32","f82dfe1",old_tree]:
-        sha,author,committer = subprocess.check_output(["git","show","-s","--format=%H%n%aI%n%cI",revision],
-                                                       cwd=config.ROOT,text=True).strip().splitlines()
+        try:
+            sha,author,committer = subprocess.check_output(["git","show","-s","--format=%H%n%aI%n%cI",revision],
+                                                           cwd=config.ROOT,text=True).strip().splitlines()
+        except subprocess.CalledProcessError as exc:
+            raise RuntimeError(f"Git commit {revision} unavailable (shallow clone?)") from exc
         chronology[revision] = {"sha":sha,"author_date":author,"committer_date":committer}
     write_json(out/"chronology.json", {"revisions":chronology, "audited_H6_paths":deposits,"H6_deposits":recorded})
     steer = []
@@ -166,8 +179,12 @@ def run():
     bh = summary["exploratory"]
     discrepancy = np.max(np.abs(false_discovery_control([v["p"] for v in bh]) - [v["q_bh"] for v in bh])) if bh else 0
     design_checks = [np.allclose(false_discovery_control(inv[f"p_top_{m}"]),inv[f"q_top_{m}"]) for m in ("loop","void")]
-    checks = [all(design_checks), h1==summary["H1_verdict_passes_of_3"], h4==summary["H4"]["balanced_accuracy"],
-              mcn==summary["H4"]["mcnemar"], all(h3[m]==summary["H3"][m]["pass"] for m in h3),
+    h4_ok = set(h4) == set(summary["H4"]["balanced_accuracy"]) and all(
+        np.isclose(h4[k], summary["H4"]["balanced_accuracy"][k], rtol=0, atol=1e-12) for k in h4)
+    mcn_ok = set(mcn) == set(summary["H4"]["mcnemar"]) and all(
+        np.isclose(mcn[k], summary["H4"]["mcnemar"][k], rtol=0, atol=1e-12) for k in mcn)
+    checks = [all(design_checks), h1==summary["H1_verdict_passes_of_3"], h4_ok, mcn_ok,
+              all(h3[m]==summary["H3"][m]["pass"] for m in h3),
               all(h2[m][k]==summary["H2_summary"][m][{"ordinal":"ordinal_pass","init":"init_pass","process":"c1_pass"}[k]]
                   for m in h2 for k in h2[m]), discrepancy<1e-12, np.array_equal(full,inv["agree_betti"])]
     write_json(out / "hypotheses.json", dict(H1=h1,H2=h2,H3=h3,H4=h4,H4_McNemar=mcn,H4_full=int(full.sum()),

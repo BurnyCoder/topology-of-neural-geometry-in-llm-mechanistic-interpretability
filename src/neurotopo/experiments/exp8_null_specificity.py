@@ -8,12 +8,16 @@ not the same hypothesis as "no hole". The third independent audit (reports/exp8_
 3D matched-Gaussian estimator, which is the design-(b) sampler applied to a rank-3 cloud, flags loops on many
 hole-free synthetic shapes. This phase measures that, using stored results and CPU-only simulations (no model):
 1. synthetic_specificity: hole sensitivity and false-loop rate of every Exp1 estimator on clouds of known
-   topology (results/exp1), per family and N bin, with cluster-bootstrap CIs, split by an outlier flag.
+   topology (results/exp1), per family and N bin, with cluster-bootstrap CIs (Field & Welsh 2007,
+   https://doi.org/10.1111/j.1467-9868.2007.00593.x), split by an outlier flag. Polytope is excluded from the
+   primary false-loop cohort (H5 scores polytope on b0 only); contractible-only and all-b1=0 cohorts are also logged.
 2. sampler_equivalence: on rank-3 clouds, the real-data Gaussian sampler (nulls.GaussianNull) and Exp1's
-   3D sampler (estimators.gaussian3d_null_max) give the same null distribution, so check 1 applies to design (b).
+   3D sampler (estimators.gaussian3d_null_max) give the same null distribution (checked with scipy.stats.ks_2samp,
+   https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ks_2samp.html), so check 1 applies to design (b).
 3. cluster_specificity: the design-(a) cluster-centre null on concept centres in hole-free arrangements (a
-   hemisphere cap, a planar lattice) next to a ring, an open arc and Gaussian centres, at the real sets'
-   between-concept variance (the corrected power simulation's design, experiments/power.py, D6).
+   hemisphere cap using the Fibonacci lattice, Swinbank & Purser 2006, https://doi.org/10.1256/qj.05.227; a planar
+   lattice) next to a ring, an open arc and Gaussian centres, matched per arrangement to the real top-3 variance share,
+   with Clopper-Pearson exact binomial CIs (https://doi.org/10.1093/biomet/26.4.404).
 4. centre_projections: the loops of the day / month centres in 2D, 3D and their own top-k PCs.
 5. torus_check: why Exp0's dense check misses the void of 3 ground-truth tori.
 Decision rule (fixed before running, reports/exp8_audit3.md): for each design (k = 7, 12) the loop test is
@@ -63,15 +67,20 @@ def synthetic_specificity() -> tuple[dict, pd.DataFrame]:
     cfg = config.load()
     res = config.path("results") / "exp1"
     df = pd.read_csv(res / "per_cloud.csv.gz", low_memory=False)
-    pi = np.load(res / "pi_top.npz")
-    df["pi1_top"], df["pi2_top"] = list(pi["pi1"]), list(pi["pi2"])    # predictions() needs the top-pi lists
+    with np.load(res / "pi_top.npz") as pi:
+        df["pi1_top"], df["pi2_top"] = list(pi["pi1"]), list(pi["pi2"])    # predictions() needs the top-pi lists
+        p1 = pi["pi1"][:, 0].copy()                                        # largest alpha H1 pi of every cloud
     preds = exp1_synthetic.predictions(df, read_json(res / "summary.json")["tuning"])
     sub = df["b1_mc"].notna().to_numpy()                               # MC was run on the baseline subset only
     loop = {k: preds[k][:, 1] >= 1 for k in ("P_alpha_universal", "S_rips_universal", "Ba_fixed_pi")}
     loop["MC_gaussian3d"] = df["b1_mc"].fillna(0).to_numpy() >= 1
     resolv = df["resolvable"].to_numpy()
-    hole, free = df["b1"].to_numpy() >= 1, df["b1"].to_numpy() == 0
-    chunks, fam, nbin = df["chunk"].to_numpy(), df["family_name"].to_numpy(), df["n_bin"].to_numpy()
+    fam = df["family_name"].to_numpy()
+    hole = df["b1"].to_numpy() >= 1
+    free_all = df["b1"].to_numpy() == 0
+    free = free_all & (fam != "polytope")                              # H5 scores polytope on b0 only (D16)
+    contr = exp1_synthetic.contractible_cohort(df)                     # b0=1, b1=0, b2=0 (excludes polytope, clusters, sphere)
+    chunks, nbin = df["chunk"].to_numpy(), df["n_bin"].to_numpy()
     nb = cfg["synthetic"]["bootstrap"]
     # Outlier flag (deviation D7 proxy): a point farther than far_factor x the cloud's median distance to the GT shape.
     sset = synthetic.load("test")
@@ -85,9 +94,11 @@ def synthetic_specificity() -> tuple[dict, pd.DataFrame]:
         for scope, base in (("all", resolv), ("subset", resolv & sub)):
             if short == "MC" and scope == "all":
                 continue                                               # MC has no predictions outside the subset
-            m_h, m_f = base & hole, base & free
+            m_h, m_f, m_c, m_fa = base & hole, base & free, base & contr, base & free_all
             out[f"{short}|{scope}"] = {"sensitivity": _rate(loop[name][m_h], chunks[m_h], nb),
                                        "false_loop": _rate(loop[name][m_f], chunks[m_f], nb),
+                                       "false_loop_contractible": _rate(loop[name][m_c], chunks[m_c], nb),
+                                       "false_loop_all_b1_0": _rate(loop[name][m_fa], chunks[m_fa], nb),
                                        "false_loop_by_n_bin": {int(b): float(loop[name][m_f & (nbin == b)].mean())
                                                                for b in range(4)}}
         base = resolv & sub                                            # per-family rows on the common subset
@@ -98,7 +109,6 @@ def synthetic_specificity() -> tuple[dict, pd.DataFrame]:
                 rows.append({"estimator": short, "family": f, "true_b1": int(b), "n": int(m.sum()),
                              "loop_rate": float(loop[name][m].mean())})
     mf = resolv & sub & free
-    p1 = pi["pi1"][:, 0]                                               # largest alpha H1 pi of every cloud
     flagged, detected = mf & loop["MC_gaussian3d"], resolv & sub & hole & loop["MC_gaussian3d"]
     out["MC_flagged_hole_free_pi1_q10_50_90"] = np.quantile(p1[flagged], [0.1, 0.5, 0.9]).tolist()
     out["MC_detected_holes_pi1_q10_50_90"] = np.quantile(p1[detected], [0.1, 0.5, 0.9]).tolist()
@@ -202,24 +212,28 @@ def cluster_specificity(seed: int) -> tuple[dict, pd.DataFrame]:
     for k, real_id in REAL.items():
         real_top3, real_pi = so[real_id]["top3_explained"], float(inv.loc[real_id, "top_pi1"])
         s = sim[sim["k"] == k]
-        cell = s.groupby("fs")["top3"].mean()
-        fs_near = float(cell.index[np.argmin(np.abs(cell.to_numpy() - real_top3))])   # cell nearest the real share
+        # Match top3 per arrangement rather than pooling 2D (ring/arc300/grid) and 3D (cap/random) arrangements (D16).
         arr = {}
         for a in ARRANGEMENTS:
-            t = s[(s["arrangement"] == a) & (s["fs"] == fs_near)]
+            sa = s[s["arrangement"] == a]
+            cell_a = sa.groupby("fs")["top3"].mean()
+            fs_a = float(cell_a.index[np.argmin(np.abs(cell_a.to_numpy() - real_top3))])
+            t = sa[sa["fs"] == fs_a]
             n_pass = int(t["loop"].sum())
             lo, hi = binom_ci(n_pass, len(t))
             arr[a] = {"pass": n_pass / len(t), "n_pass": n_pass, "n": int(len(t)), "ci": [lo, hi],
-                      "pass_max_over_cells": float(s[s["arrangement"] == a].groupby("fs")["loop"].mean().max()),
+                      "fs_nearest": fs_a, "sim_top3_nearest": float(cell_a.loc[fs_a]),
+                      "pass_max_over_cells": float(sa.groupby("fs")["loop"].mean().max()),
                       "frac_pi_ge_real": float((t["pi1"] >= real_pi).mean()),
-                      "n_pi_ge_real_all_cells": int((s[s["arrangement"] == a]["pi1"] >= real_pi).sum()),
-                      "n_all_cells": int((s["arrangement"] == a).sum()), "median_pi1": float(t["pi1"].median()),
+                      "n_pi_ge_real_all_cells": int((sa["pi1"] >= real_pi).sum()),
+                      "n_all_cells": int(len(sa)), "median_pi1": float(t["pi1"].median()),
                       "median_means_pi1": float(t["means_pi1"].median())}
         his = [arr[a]["ci"][1] for a in HOLE_FREE]
         los = [arr[a]["ci"][0] for a in HOLE_FREE]
         verdict = "hole-specific" if max(his) <= 0.10 else "not hole-specific" if max(los) > 0.05 else "undetermined"
-        out[f"k{k}"] = {"real_id": real_id, "real_top3": real_top3, "real_top_pi1": real_pi, "fs_nearest": fs_near,
-                        "sim_top3_nearest": float(cell.loc[fs_near]), "arrangements": arr, "verdict": verdict}
+        out[f"k{k}"] = {"real_id": real_id, "real_top3": real_top3, "real_top_pi1": real_pi,
+                        "fs_nearest": arr["ring"]["fs_nearest"], "sim_top3_nearest": arr["ring"]["sim_top3_nearest"],
+                        "arrangements": arr, "verdict": verdict}
     return out, sim
 
 
@@ -237,7 +251,8 @@ def centre_projections() -> dict:
         steps = np.linalg.norm(np.roll(my[:, :2], -1, 0) - my[:, :2], axis=1)
         rec = {"pc12_alpha_pi": diagrams.max_ratio(diagrams.alpha_diagrams(my[:, :2], maxdim=1)[1]),
                "pc123_alpha_pi": diagrams.max_ratio(diagrams.alpha_diagrams(my, maxdim=1)[1]),
-               "pc12_last_step_over_median": float(steps[-1] / np.median(steps))}
+               # Match preregistration section 5 and stats/circular.py:closure_ratio (median over the n - 1 non-wrap steps).
+               "pc12_last_step_over_median": float(steps[-1] / np.median(steps[:-1]))}
         for k in range(2, 7):
             yk, fr = fit_frame(mx, k=k)                                # the centres' own top-k PCs, RMS radius 1
             rec[f"own_top{k}_rips_pi"] = diagrams.max_ratio(diagrams.rips_diagrams(yk, maxdim=1)[1])

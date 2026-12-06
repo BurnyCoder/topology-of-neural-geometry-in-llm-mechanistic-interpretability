@@ -1,7 +1,8 @@
 """Audit H5 on a fixed cohort against the catalog and unrounded angular domains.
 
-The source's Arc.local/Sphere.local and describe methods define the targets (pinned upstream 4c5f3b6).
-Whole generator chunks are resampled jointly across predictions and targets.
+The source's Arc.local/Sphere.local and describe methods define the targets (pinned upstream 4c5f3b6:
+https://github.com/BurnyCoder/shape-fitting/tree/4c5f3b6). Whole generator chunks are resampled jointly across
+predictions and targets (Field & Welsh 2007, https://doi.org/10.1111/j.1467-9868.2007.00593.x).
 """
 import hashlib
 import json

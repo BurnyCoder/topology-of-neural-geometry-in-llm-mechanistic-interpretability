@@ -1,10 +1,11 @@
 """Shared Method B machinery for the 44 real clouds: normalised cloud, alpha diagrams, cached MC nulls.
 
 Global context: Exp2 (invariants) and Exp3 (cyclic hypotheses) both need, per dataset, the source-identical
-top-3 PCA cloud, its alpha diagrams, and the design-matched Monte Carlo null distribution of the maximum pi
-in H1/H2 (reports/preregistration.md, section 4.3: cluster-centre null for prompt-template designs, full-D
-matched Gaussian otherwise; M = 999; seed = crc32(id) + seed). Nulls are expensive, so they are computed once
-per (dataset, seed) and cached in results/nulls/<id>_seed<k>.npy.
+top-3 PCA cloud (external/shape-fitting), its GUDHI alpha diagrams (https://gudhi.inria.fr/python/latest/alpha_complex_user.html),
+and the design-matched Monte Carlo null distribution of the maximum pi in H1/H2 (reports/preregistration.md,
+section 4.3; Dufour 2006, https://doi.org/10.1016/j.jeconom.2005.06.007: cluster-centre null for prompt-template
+designs, full-D matched Gaussian otherwise; M = 999; seed = crc32(id) + seed). Nulls are expensive, so they are
+computed once per (dataset, seed) and cached in results/nulls/<id>_seed<k>.npy.
 """
 
 from __future__ import annotations

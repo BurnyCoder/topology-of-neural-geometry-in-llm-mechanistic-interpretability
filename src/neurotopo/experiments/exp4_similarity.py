@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import itertools
 import logging
+import math
 
 import gudhi
 import numpy as np
@@ -36,11 +37,60 @@ from neurotopo.tda import diagrams, invariants, nulls
 log = logging.getLogger(__name__)
 
 
+def significant_h0_bars(y: np.ndarray, tau: float, min_frac: float) -> np.ndarray:
+    """Finite H0 alpha bars joining distinct b0 components (reports/deviations.md, D16).
+
+    Builds the Euclidean MST (invariants.mst_edges), forms components at edge cut thr = tau * median(w), marks
+    components with size >= ceil(min_frac * N) as significant (matching invariants.b0_single_linkage), and continues
+    Kruskal merging for edges > thr: an edge of length L yields a finite alpha H0 bar [0, L / 2] iff both merged
+    sides already contain a significant thr-component. Guarantees exactly max(b0 - 1, 0) finite H0 bars.
+    """
+    n = len(y)
+    w, ij = invariants.mst_edges(y)
+    if w.size == 0:
+        return np.empty((0, 2), dtype=np.float64)
+    thr = tau * float(np.median(w))
+    min_size = max(1, math.ceil(min_frac * n))
+    parent = list(range(n))
+    size = [1] * n
+
+    def find(a: int) -> int:
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+
+    order = np.argsort(w, kind="mergesort")
+    split = 0
+    for idx in order:
+        if w[idx] > thr:
+            break
+        split += 1
+        ra, rb = find(int(ij[idx, 0])), find(int(ij[idx, 1]))
+        if ra != rb:
+            if size[ra] < size[rb]:
+                ra, rb = rb, ra
+            parent[rb] = ra
+            size[ra] += size[rb]
+    has_sig = [size[find(i)] >= min_size for i in range(n)]
+    bars = []
+    for idx in order[split:]:
+        ra, rb = find(int(ij[idx, 0])), find(int(ij[idx, 1]))
+        if ra != rb:
+            if has_sig[ra] and has_sig[rb]:
+                bars.append([0.0, float(w[idx]) / 2.0])
+            if size[ra] < size[rb]:
+                ra, rb = rb, ra
+            parent[rb] = ra
+            size[ra] += size[rb]
+            has_sig[ra] = has_sig[ra] or has_sig[rb]
+    return np.asarray(bars, dtype=np.float64) if bars else np.empty((0, 2), dtype=np.float64)
+
+
 def significant_diagrams(y: np.ndarray, sig1: np.ndarray, sig2: np.ndarray, t: dict) -> list[np.ndarray]:
-    """[H0, H1, H2] diagrams restricted to significant bars; H0 keeps finite bars longer than the b0 cut."""
+    """[H0, H1, H2] diagrams restricted to significant bars; H0 enforces both b0_tau and b0_minfrac."""
     d = diagrams.alpha_diagrams(y)
-    _, thr = invariants.b0_single_linkage(y, t["b0_tau"], t["b0_minfrac"])
-    h0 = d[0][np.isfinite(d[0][:, 1]) & (2 * d[0][:, 1] > thr)]
+    h0 = significant_h0_bars(y, t["b0_tau"], t["b0_minfrac"])
     return [h0, d[1][sig1], d[2][sig2]]
 
 
@@ -99,14 +149,15 @@ def run() -> None:
     dm = distance_matrix(dgms)
     emb = MDS(n_components=2, dissimilarity="precomputed", random_state=0, n_init=8).fit_transform(dm)
     link = linkage(squareform(dm, checks=False), method="average")
-    nt = len(names) - 44
+    n_real = len(source.dataset_ids())
+    nt = len(names) - n_real
     # Nearest template(s): every template within 1e-9 of the minimum (clouds without significant features are
     # equidistant from all topologically trivial templates, so ties are reported, not broken by list order).
     def nearest_of(i):
-        row = dm[i, 44:]
+        row = dm[i, n_real:]
         tied = np.flatnonzero(row <= row.min() + 1e-9)
-        return " / ".join(names[44 + j].replace("template: ", "") for j in tied)
-    nearest = {names[i]: nearest_of(i) for i in range(44)}
+        return " / ".join(names[n_real + j].replace("template: ", "") for j in tied)
+    nearest = {names[i]: nearest_of(i) for i in range(n_real)}
     # Cohesion of the cyclic group among the 10 cyclic + ordinal datasets (exact over all 4-subsets).
     g = cfg["groups"]
     pool = g["cyclic_primary"] + g["cyclic_secondary"] + g["ordinal"]

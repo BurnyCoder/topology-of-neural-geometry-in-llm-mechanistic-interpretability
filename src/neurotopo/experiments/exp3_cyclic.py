@@ -7,7 +7,7 @@ Global context (reports/preregistration.md, section 6). Method B per dataset:
 (c) the semantic cycle winds exactly once (|w| = 1);
 (d) recomputing theta_B on the top-10 PCs keeps p < 0.05 and |w| = 1 (guards against projection loops).
 Method A records come from Exp0 (theta_A on fitted shapes with a hole; a b1 = 0 fit fails H1-A, so its
-co-primary p-value is 1). Inspired by manifold steering (Wurgaft et al. 2026, arXiv:2605.05115).
+co-primary p-value is 1). Inspired by manifold steering (Wurgaft et al. 2026, https://arxiv.org/abs/2605.05115).
 """
 
 from __future__ import annotations
@@ -93,7 +93,15 @@ def a_pass(topo: pd.Series, recs: list[dict], var: str | None, p_adj: float | No
     """H1-A: exact hole with rho_A >= 1, and theta_A alignment significant with |w| = 1 (any torus angle)."""
     hole = bool(topo["b1"] >= 1 and topo["rho_A"] >= 1)
     holes = [r for r in recs if r["kind"] == "hole" and (var is None or r["variable"] == VARS.get(var, var))]
-    ok = any((p_adj if p_adj is not None else r["p"]) < alpha and abs(r["winding"]) == 1 for r in holes)
+    if not holes:
+        return {"hole_resolvable": hole, "traversal": False, "pass": False}
+    best_p = min(r["p"] for r in holes)
+    # p_adj is Holm-adjusted for best_p; a second torus coordinate with larger raw p has adjusted p >= max(p_adj, p).
+    def coord_p(r: dict) -> float:
+        if p_adj is None:
+            return float(r["p"])
+        return float(p_adj) if np.isclose(r["p"], best_p, rtol=0.0, atol=1e-15) else float(max(p_adj, r["p"]))
+    ok = any(coord_p(r) < alpha and abs(r["winding"]) == 1 for r in holes)
     return {"hole_resolvable": hole, "traversal": bool(ok), "pass": bool(hole and ok)}
 
 
@@ -174,24 +182,74 @@ def run() -> None:
           "mcnemar": {f"{a} vs {b}": mcn(a, b) for a, b in [("hole_only_A", "conj_A"), ("hole_only_A", "conj_B"),
                                                            ("conj_A", "conj_B")]}}
 
-    # Exploratory (BH within the list): every remaining alignment record under both methods.
+    # Exploratory (BH over the full planned exploratory list, preregistration.md section 6, D16).
+    # Measured records are kept first; planned-but-unavailable coordinates receive p = 1.0 so BH does not shrink m.
     expl = []
-    for d2 in EXPLORATORY + ["R6_llama_years", "R8a_llama_temperature", "R8b_llama_age", "R5c_llama_days_time"]:
+    seen: set[tuple[str, str, str]] = set()
+    expl_ids = EXPLORATORY + ["R6_llama_years", "R8a_llama_temperature", "R8b_llama_age", "R5c_llama_days_time"]
+    for d2 in expl_ids:
         for r in mb[d2]["records3"]:
             if d2 == "R5c_llama_days_time" and "time" not in r["variable"]:
                 continue
             if d2 in g["ordinal"] and "mod" not in r["variable"]:
                 continue
+            key = (d2, "B", r["variable"])
+            seen.add(key)
             expl.append({"id": d2, "method": "B", "variable": r["variable"], "R": r["R"], "p": r["p"],
-                         "winding": r["winding"], "loop": mb[d2]["loop"]})
+                         "winding": r["winding"], "loop": mb[d2]["loop"], "available": True, "hole_coordinate": True})
         for r in a_records(exp0, d2):
             if (d2 in g["ordinal"] and "mod" not in r["variable"]) or (d2 == "R5c_llama_days_time" and "time" not in r["variable"]):
                 continue
+            key = (d2, "A", r["variable"])
+            seen.add(key)
             expl.append({"id": d2, "method": "A", "variable": r["variable"], "kind": r["kind"], "R": r["R"],
-                         "p": r["p"], "winding": r["winding"]})
-    q = st.bh([e["p"] for e in expl])
-    for e, qq in zip(expl, q):
+                         "p": r["p"], "winding": r["winding"], "available": True,
+                         "hole_coordinate": bool(r["kind"] == "hole")})
+    # Append planned exploratory alignment tests whose coordinate was unavailable (p = 1.0, conservative BH denominator).
+    def planned_vars(d2: str) -> list[str]:
+        if d2 == "R5c_llama_days_time":
+            return ["time of day"]
+        if d2 == "R6_llama_years":
+            return ["value mod 10", "value mod 100"]
+        if d2 in ("R8a_llama_temperature", "R8b_llama_age"):
+            return ["value mod 10"]
+        if d2 == "R7_llama_colors":
+            return ["hue"]
+        if d2 == "R5a_llama_weekdays_means":
+            return ["day of week"]
+        if d2 == "R5b_llama_months_means":
+            return ["month"]
+        if d2 == "C3_grokking_WE_memorised":
+            return ["residue (max over k)"]
+        return [f"value in {nb} bins" for nb in cfg["circular"]["ordinal_bins"]]
+    for d2 in expl_ids:
+        for var in planned_vars(d2):
+            if (d2, "B", var) not in seen:
+                seen.add((d2, "B", var))
+                expl.append({"id": d2, "method": "B", "variable": var, "R": None, "p": 1.0, "winding": None,
+                             "loop": mb[d2]["loop"], "available": False, "hole_coordinate": True})
+            if (d2, "A", var) not in seen:
+                seen.add((d2, "A", var))
+                expl.append({"id": d2, "method": "A", "variable": var, "kind": "no hole", "R": None, "p": 1.0,
+                             "winding": None, "available": False, "hole_coordinate": True})
+    # Include Exp4 cyclic-group topological cohesion test (preregistration.md section 6) when results/exp4 exists.
+    exp4_path = config.path("results") / "exp4" / "summary.json"
+    if exp4_path.exists():
+        p_coh = float(read_json(exp4_path)["cyclic_cohesion"]["p_exact"])
+        expl.append({"id": "Exp4_cyclic_cohesion", "method": "B", "variable": "cyclic group cohesion",
+                     "R": None, "p": p_coh, "winding": None, "loop": None, "available": True, "hole_coordinate": True})
+    q_planned = st.bh([e["p"] for e in expl])
+    avail_idx = [i for i, e in enumerate(expl) if e["available"] and e["id"] != "Exp4_cyclic_cohesion"]
+    q_avail = st.bh([expl[i]["p"] for i in avail_idx]) if avail_idx else []
+    hole_idx = [i for i, e in enumerate(expl) if e["hole_coordinate"]]
+    q_hole = st.bh([expl[i]["p"] for i in hole_idx]) if hole_idx else []
+    avail_map = dict(zip(avail_idx, q_avail))
+    hole_map = dict(zip(hole_idx, q_hole))
+    for i, (e, qq) in enumerate(zip(expl, q_planned)):
         e["q_bh"] = qq
+        e["q_bh_planned"] = qq
+        e["q_bh_hole_only"] = hole_map.get(i)
+        e["q_bh_available"] = avail_map.get(i)
     write_json(out / "summary.json", {"H1": h1, "H1_verdict_passes_of_3": verdict, "H2": h2, "H2_summary": h2_summary,
                                       "H3": h3, "H4": h4, "exploratory": expl})
     log.info("H1 passes of 3: %s; H2 summary: %s", verdict, h2_summary)

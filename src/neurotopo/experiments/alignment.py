@@ -2,8 +2,11 @@
 
 Global context: for a hole coordinate theta (one angle per point), this module picks the dataset's
 preregistered concept variable(s) (reports/preregistration.md, sections 2 and 5): day / month / residue for
-the cyclic sets, 7 and 12 equal-width value bins for ordinal sets, hue for colours, day and time for R5c, and
-the exploratory value mod 10 / mod 100. It returns R, orientation, permutation p-value, winding number and
+the cyclic sets (Engels et al. 2025, https://arxiv.org/abs/2405.14860; Nanda et al. 2023,
+https://arxiv.org/abs/2301.05217), 7 and 12 equal-width value bins for ordinal sets, hue for colours (Modell et al.
+2025, https://arxiv.org/abs/2505.18235), day and time for R5c, and the exploratory value mod 10 / mod 100
+(Kantamneni & Tegmark 2025, https://arxiv.org/abs/2502.00873). It returns circular resultant alignment R
+(Mardia & Jupp 2000, https://doi.org/10.1002/9780470316979), orientation, permutation p-value, winding number and
 the exact cyclic-order check for each variable.
 """
 

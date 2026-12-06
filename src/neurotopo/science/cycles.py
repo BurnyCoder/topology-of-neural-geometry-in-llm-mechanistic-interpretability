@@ -11,6 +11,7 @@ import gudhi
 import numpy as np
 import pandas as pd
 
+from neurotopo import config
 from neurotopo.data import source
 from neurotopo.experiments import exp1_synthetic, realdata
 from neurotopo.experiments.common import out_dir, read_json
@@ -48,7 +49,8 @@ def chain_bits(faces, index):
 
 def certify(y, dim):
     """Check all displayed paths or shells against the filtration and the library's own simplex pairing."""
-    tree = gudhi.AlphaComplex(points=y).create_simplex_tree()
+    precision = config.load()["tda"]["alpha_precision"]
+    tree = gudhi.AlphaComplex(points=y, precision=precision).create_simplex_tree()
     tree.compute_persistence(homology_coeff_field=2, min_persistence=0.)
     ordered = [tuple(sorted(sx)) for sx, _ in tree.get_filtration()]
     rank = {sx: i for i, sx in enumerate(ordered)}
@@ -122,8 +124,9 @@ def analytic_controls():
     tuning = read_json(out_dir("exp1")/"summary.json")["tuning"]
     tau, minfrac = tuning["b0_tau"], tuning["b0_minfrac"]
     rows = []
+    precision = config.load()["tda"]["alpha_precision"]
     for name, points, target in cases:
-        tree = gudhi.AlphaComplex(points=points).create_simplex_tree(output_squared_values=False)
+        tree = gudhi.AlphaComplex(points=points, precision=precision).create_simplex_tree(output_squared_values=False)
         tree.compute_persistence(homology_coeff_field=2, persistence_dim_max=True)
         betti = tree.persistent_betti_numbers(.30, .30)
         vector = tuple((list(betti)+[0,0,0])[:3])

@@ -135,7 +135,8 @@ def dense_check(family: str, params: dict) -> dict:
     cut = t["margin"] / 4 if np.isfinite(t["margin"]) else np.inf
     b1, b2 = (int(((diagrams.ratios(d[k]) > DENSE_PI) & (d[k][:, 0] < cut)).sum()) for k in (1, 2))
     near = int(((diagrams.ratios(d[1]) > DENSE_PI) & (d[1][:, 0] >= cut)).sum())
-    d0 = diagrams.alpha_diagrams(pts[:2000], maxdim=0)[0][:, 1]
+    # Reuse full-sample H0 deaths already computed in d[0] (D16: avoids 2,000-point slice bias on 10,000-point surfaces).
+    d0 = d[0][:, 1]
     h = 2 * float(np.median(d0[np.isfinite(d0)]))         # typical sample spacing (H0 death = half the MST edge)
     return {"family": family, "b1_exact": t["b1"], "b2_exact": t["b2"], "b1_dense": b1, "b2_dense": b2,
             "near_closure_loops": near,

@@ -2,7 +2,8 @@
 
 Global context: every experiment writes machine-readable results to results/<exp>/ (read later by
 `run.py report`, which generates every table, figure and number in README, reports and paper), plus an
-env.json recording package versions and the git commits, for reproducibility.
+env.json recording package versions via importlib.metadata (https://docs.python.org/3/library/importlib.metadata.html)
+and the git commits, for reproducibility.
 """
 
 from __future__ import annotations

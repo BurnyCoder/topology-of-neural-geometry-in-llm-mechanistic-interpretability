@@ -1,11 +1,13 @@
 """Exp2: persistent-homology invariants of all 44 real clouds (Method B), compared with Method A.
 
 Global context (reports/preregistration.md, sections 4 and 7): per cloud we report the significant H1/H2
-bars under the design-matched MC null (primary) and the universal null (alpha A = 1/2, Rips A = 1;
-descriptive), b0 by the validation-tuned single-linkage rule, the characteristic scale r_c, all three Betti
+bars under the design-matched MC null (primary; Dufour 2006, https://doi.org/10.1016/j.jeconom.2005.06.007) and the
+universal null (Bobrowski & Skraba 2023, https://arxiv.org/abs/2305.13847; alpha A = 1/2, Rips A = 1; descriptive),
+b0 by the validation-tuned single-linkage rule, the characteristic scale r_c, all three Betti
 numbers and chi at r_c (deviation D12: b0 is now also read at r_c), genus (closed surfaces only), a Betti-number
 label (not a homotopy class; invariants.betti_label), stability over 200 subsamples of 80% (the source's
-subsample seeds), and agreement with the fitted catalog vector (Exp0).
+subsample seeds), Benjamini-Hochberg q-values across the 44 clouds (https://doi.org/10.1111/j.2517-6161.1995.tb02031.x),
+and agreement with the fitted catalog vector (Exp0).
 """
 
 from __future__ import annotations

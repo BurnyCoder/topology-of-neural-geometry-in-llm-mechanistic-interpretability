@@ -1,7 +1,8 @@
 """Exp6-sim: simulated steering around topologically detected holes (amendment A2, step 1; no model is run).
 
 Global context: the primary hypothesis H6 asks whether steering a concept's activation around the loop that
-encircles a hole is semantically meaningful, every time topology finds a hole. Without running the LLM, we
+encircles a hole is semantically meaningful, every time topology finds a hole (inspired by manifold steering,
+Wurgaft et al. 2026, https://arxiv.org/abs/2605.05115). Without running the LLM, we
 move each held-out prompt's stored activation around loop B (fit-free, theta_B), loop A (fitted axis circle),
 the chord path through concept centroids, and 100 random loops, and decode the represented concept with
 decoders trained on the other prompts (offline.py). H6-sim passes for a dataset if loop B beats the random
@@ -34,9 +35,9 @@ def theta_b(dataset_id: str) -> np.ndarray | None:
     """theta_B from Exp3's cache (results/exp3/theta_B.npz), recomputed with the same parameters if absent."""
     p = config.path("results") / "exp3" / "theta_B.npz"
     if p.exists():
-        z = np.load(p)
-        if dataset_id in z.files:
-            return z[dataset_id]
+        with np.load(p) as z:
+            if dataset_id in z.files:
+                return z[dataset_id].copy()
     return circular.circular_coordinates(realdata.cloud(dataset_id)["y"])["theta"]
 
 
@@ -81,8 +82,14 @@ def dataset_sim(dataset_id: str, seed: int) -> dict:
     decoders = offline.build_decoders(x, con.index, con.phase, groups, probe=probe)
     th = theta_b(dataset_id)
     res = {"id": dataset_id, "n_concepts": n, "k_steps": k_steps, "variable": con.variable}
-    cen = np.stack([z[con.index == k].mean(0) for k in range(n)])
-    loop_set = {"chord_centroids": (lambda lp: (lambda i: lp))(loops.chord_path(cen))}
+    # Compute chord_centroids per training fold so held-out prompts never leak into the centroid loop (D16).
+    fold_chord = {}
+    for g_id in np.unique(groups):
+        tr = groups != g_id
+        cen_g = np.stack([z[tr & (con.index == k)].mean(0) if np.any(tr & (con.index == k))
+                          else z[con.index == k].mean(0) for k in range(n)])
+        fold_chord[int(g_id)] = loops.chord_path(cen_g)
+    loop_set = {"chord_centroids": lambda i: fold_chord[int(groups[i])]}
     if th is not None:
         lb = loops.loop_from_coordinate(z, th, n_bins=loops.steering_bins(n))
         loop_set["B_cohomology"] = (lambda lp: (lambda i: lp))(lb)
@@ -117,29 +124,42 @@ def grokking_sim(seed: int, dataset_id: str = GROK) -> dict:
     th = theta_b(dataset_id)
     if th is None:
         return {"id": dataset_id, "H6_sim_pass": None, "missing_endpoint": "coordinate unavailable"}
-    _, kstar, _ = cs.max_over_frequency(th, a, 113, 56)
-    phase = 2 * np.pi * kstar * a / 113
+    kmax = config.load()["circular"]["grok_kmax"]
+    _, kstar, _ = cs.max_over_frequency(th, a, 113, kmax)
     k_steps = 2 * 113
     deltas = 2 * np.pi * np.arange(k_steps) / k_steps
     if len(np.unique(a)) != len(a):
         raise ValueError("Residue phase probes require one row per residue")
     masks = [np.arange(len(x)) != i for i in range(len(x))]
-    probes = [offline.PhaseProbe(x, phase, mask) for mask in masks]
-    centroids = [offline.CentroidDecoder(x, a, 113, mask) for mask in masks]
-    order = np.argsort((kstar * a) % 113)
+    # Select k* and fit phase probe / centroid chord strictly inside each leave-one-residue-out fold (D16).
+    fold_k, probes, centroids, fold_radii, fold_chords = [], [], [], [], []
+    for i, mask in enumerate(masks):
+        _, ki, _ = cs.max_over_frequency(th[mask], a[mask], 113, kmax)
+        fold_k.append(int(ki))
+        phase_i = 2 * np.pi * ki * a / 113
+        probes.append(offline.PhaseProbe(x, phase_i, mask))
+        centroids.append(offline.CentroidDecoder(x, a, 113, mask))
+        # Singleton residue classes have zero within-class spread; use 95th percentile LOO nearest-neighbour distance
+        # among training embeddings as the on-manifold radius (matching offline.py docstring).
+        xt = x[mask]
+        dmat = np.linalg.norm(xt[:, None, :] - xt[None, :, :], axis=-1)
+        np.fill_diagonal(dmat, np.inf)
+        fold_radii.append(float(np.quantile(dmat.min(axis=1), 0.95)))
+        ord_i = np.argsort((ki * a[mask]) % 113)
+        fold_chords.append(loops.chord_path(z[mask][ord_i]))
     lb = loops.loop_from_coordinate(z, th, n_bins=loops.steering_bins(len(a)))
     def run(loop_for, zz, basis):
         per = []
         for i in range(len(x)):
             h = x[i] + offline.steer_displacements(loop_for(i), zz[i], basis, deltas)
             _, dist = centroids[i].decode(h)
-            # Every training class is a singleton, so the registered within-centroid radius is zero.
             per.append({"prompt": i, **metrics.traversal(probes[i].decode(h), deltas),
-                        "vocab_mass": float(np.mean(dist <= centroids[i].radius95))})
+                        "vocab_mass": float(np.mean(dist <= fold_radii[i]))})
         return per
-    res = {"id": dataset_id, "k_star": int(kstar), "on_manifold_definition": "registered singleton centroid radius"}
-    for name, lp in {"B_cohomology": lb, "chord_centroids": loops.chord_path(z[order])}.items():
-        per = run(lambda i: lp, z, fr["basis"])
+    res = {"id": dataset_id, "k_star": int(kstar), "fold_k_star_unique": sorted(set(fold_k)),
+           "on_manifold_definition": "95th percentile LOO nearest-neighbour distance among training residue embeddings"}
+    for name, lf in {"B_cohomology": lambda i: lb, "chord_centroids": lambda i: fold_chords[i]}.items():
+        per = run(lf, z, fr["basis"])
         res[name] = {**metrics.dataset_statistic(per), "per_prompt": per}
     fa = fitted_loop_factory(dataset_id, z)
     if fa is not None:

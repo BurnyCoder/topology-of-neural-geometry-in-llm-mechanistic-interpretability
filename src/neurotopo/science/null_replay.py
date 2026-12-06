@@ -1,4 +1,10 @@
-"""Replay alpha nulls from original activations and calibrate the fitted-null test (Dufour 2006)."""
+"""Replay alpha nulls from original activations and calibrate the fitted-null test.
+
+Monte Carlo exact/asymptotic rank tests with nuisance parameters follow Dufour (2006,
+https://doi.org/10.1016/j.jeconom.2005.06.007). Exact binomial intervals use scipy.stats.binomtest
+(https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.binomtest.html); alpha filtrations use
+GUDHI AlphaComplex (https://gudhi.inria.fr/python/latest/alpha_complex_user.html).
+"""
 
 import hashlib
 import json
@@ -112,7 +118,13 @@ def simulate_one(n_groups, copies, fixed_residual, seed):
 
 
 def calibration():
-    """Marginal binomial intervals for independent outer datasets, conditional on one residual template."""
+    """Marginal binomial intervals for independent outer datasets, conditional on one residual template.
+
+    Scope note (D16): this calibration simulates low-dimensional D = 6 clouds (N = 49, 144, 113; 128 outer draws,
+    99 inner draws -> exact exchangeable rank rate 4 / 100 = 0.04) to verify finite-sample behaviour of the fitted
+    nuisance-covariance procedure; it does not directly simulate the high-dimensional N < D regime (D = 4096 or
+    N = 113 < D = 128).
+    """
     out = out_dir("science")
     draws, rates = [], []
     for design, c, m in [("weekdays", 7, 7), ("months", 12, 12), ("residues", 113, 1)]:
