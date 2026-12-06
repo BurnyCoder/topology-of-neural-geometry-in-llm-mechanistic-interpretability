@@ -1,0 +1,7 @@
+2026-12-06 22:45:04 INFO root: phase publish, log file C:\Users\Happy\Documents\projects\topology-of-neural-geometry-in-llm-mechanistic-interpretability\logs\publish_20261206T224504.log
+2026-12-06 22:45:07 INFO httpx2: HTTP Request: GET https://huggingface.co/api/datasets/BurnyCoder/topology-of-neural-geometry "HTTP/1.1 200 OK"
+2026-12-06 22:45:07 INFO httpx2: HTTP Request: GET https://huggingface.co/api/datasets/BurnyCoder/topology-of-neural-geometry/tree/7773b18de10fdeaee8e303146f5850e6cee787fb?recursive=true&expand=false "HTTP/1.1 200 OK"
+2026-12-06 22:45:13 INFO httpx2: HTTP Request: POST https://huggingface.co/api/validate-yaml "HTTP/1.1 200 OK"
+2026-12-06 22:45:13 INFO httpx2: HTTP Request: POST https://huggingface.co/api/datasets/BurnyCoder/topology-of-neural-geometry/preupload/main "HTTP/1.1 200 OK"
+2026-12-06 22:45:33 INFO httpx2: HTTP Request: POST https://huggingface.co/api/datasets/BurnyCoder/topology-of-neural-geometry/commit/main "HTTP/1.1 200 OK"
+2026-12-06 22:45:33 INFO neurotopo.report.publish: Verified publication files at dataset revision 18e41631e7a63ce76d7887efb98d2e9d6cff174f (69 changed paths)
