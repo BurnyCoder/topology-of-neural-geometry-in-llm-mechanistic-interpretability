@@ -46,8 +46,10 @@ class SynthSet:
 def load(name: str = "test") -> SynthSet:
     """Load the test (39,000) or val (1,560) set with ground-truth parameters, in the source's cell order."""
     d = config.path("inputs") / "synth"
-    z = np.load(d / f"{name}_cells.npz")
-    meta = pd.DataFrame({k: z[k] for k in ("family", "sigma", "n", "embed_dim", "n_bin", "noise_bin", "idx")})
+    with np.load(d / f"{name}_cells.npz") as z:
+        meta = pd.DataFrame({k: z[k] for k in ("family", "sigma", "n", "embed_dim", "n_bin", "noise_bin", "idx")})
+        points, offsets = z["points"], z["offsets"]
+        gt_points, gt_offsets = z["gt_points"], z["gt_offsets"]
     meta["family_name"] = [FAMILIES[f] for f in meta["family"]]
     meta["sample_id"] = [f"{b}-{s}-{i}" for b, s, i in zip(meta["n_bin"], meta["noise_bin"], meta["idx"])]
     per_family = int((meta.groupby(["n_bin", "noise_bin"]).size() // len(FAMILIES)).iloc[0])
@@ -58,7 +60,7 @@ def load(name: str = "test") -> SynthSet:
     with open(d / f"{name}_gt_params.jsonl", encoding="utf-8") as f:
         rows = [json.loads(line) for line in f]
     assert [r["family"] for r in rows] == list(meta["family_name"]), "parameter rows out of order"
-    return SynthSet(z["points"], z["offsets"], z["gt_points"], z["gt_offsets"], meta, [r["describe"] for r in rows])
+    return SynthSet(points, offsets, gt_points, gt_offsets, meta, [r["describe"] for r in rows])
 
 
 @lru_cache(maxsize=1)

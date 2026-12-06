@@ -51,7 +51,11 @@ def check(entry):
     title,doi,url = [field(entry,k) for k in ("title","doi","url")]
     if not doi and "doi.org/" in url:
         doi = url.split("doi.org/",1)[1]
-    result = dict(key=key, bibliographic_title=title,source=url or "https://doi.org/"+doi)
+    source = url or (f"https://doi.org/{doi}" if doi else "")
+    result = dict(key=key, bibliographic_title=title, source=source)
+    if not source:
+        result.update(source_title="", basis="missing url and doi", title_match=False)
+        return result
     try:
         if doi:
             work = json.loads(get("https://api.crossref.org/works/"+quote(doi,safe="/")))["message"]
@@ -81,9 +85,12 @@ def main():
     out = config.path("results")/"science"
     out.mkdir(exist_ok=True,parents=True)
     pd.DataFrame(rows).to_csv(out/"bibliography.csv",index=False)
+    failures = [r for r in rows if r["basis"].startswith(("lookup unavailable", "missing"))]
     for r in rows:
         if not r["title_match"]:
             print(r["key"],r["basis"],r["source_title"][:140])
+    if "--strict" in sys.argv and failures:
+        sys.exit(1)
 
 
 if __name__=="__main__":

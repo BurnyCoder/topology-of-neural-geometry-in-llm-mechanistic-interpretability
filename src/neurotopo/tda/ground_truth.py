@@ -25,10 +25,15 @@ def noise_scale(points: np.ndarray, shape_samples: np.ndarray, point_to_shape: n
 
 
 def margin_ratio(margin: float, nu: float) -> float:
-    """rho_A = m / (2 nu); inf for shapes whose topology cannot change (blob, disc, paraboloid)."""
-    if not np.isfinite(margin):
-        return float("inf")
-    return float(margin / (2 * nu)) if nu > 0 else float("inf")
+    """rho_A = m / (2 nu); +inf for shapes whose topology cannot change (blob, disc, paraboloid),
+    0.0 when margin == 0 (e.g. apex cone or horn/spindle torus), and -inf when margin < 0 and nu == 0."""
+    if np.isnan(margin) or np.isnan(nu):
+        return float("nan")
+    if margin == 0.0:
+        return 0.0
+    if nu <= 0.0:
+        return float("inf") if margin > 0 else float("-inf")
+    return float(margin / (2.0 * nu))
 
 
 def far_points(points: np.ndarray, shape_samples: np.ndarray, factor: float) -> int:

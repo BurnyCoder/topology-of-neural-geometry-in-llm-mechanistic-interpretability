@@ -4,7 +4,7 @@ Global context: the sibling project (git submodule `external/shape-fitting`, com
 dataset, the preprocessed top-3 PCA cloud with labels and dense samples of the fitted shape
 (`results/main_s0/real/viz/<id>.json`), the fitter's output (`real_results.json`), and, locally only, the raw
 activation matrix (`data_cache/real/<id>.npz`), which this project republishes on Hugging Face and fetches to
-`data/source/real/`. This module also turns the stored labels into *concepts* (which points belong to the
+`data/hf/inputs/real/`. This module also turns the stored labels into *concepts* (which points belong to the
 same day, month, residue, ...) and their *semantic phases* phi_c, the inputs of the travel-around-the-hole
 test (reports/preregistration.md, sections 2 and 5).
 """
@@ -47,8 +47,8 @@ def load_viz(dataset_id: str) -> dict:
 
 def load_raw(dataset_id: str) -> tuple[np.ndarray, np.ndarray, dict]:
     """Raw activations X (N, D) float64, labels (N,) object array, meta dict (source `save_cloud` format)."""
-    z = np.load(raw_path(dataset_id), allow_pickle=True)   # labels are a pickled object array (source format)
-    return z["X"].astype(np.float64), z["labels"], json.loads(str(z["meta"]))
+    with np.load(raw_path(dataset_id), allow_pickle=True) as z:   # labels are a pickled object array (source format)
+        return z["X"].astype(np.float64), z["labels"], json.loads(str(z["meta"]))
 
 
 @lru_cache(maxsize=1)

@@ -2,9 +2,11 @@
 
 Global context: each phase is one imported function from `neurotopo`; this file only wires them together.
 `all` = fetch -> exp0 -> coords -> power -> power2 -> exp1 -> exp1outliers -> exp2 -> exp3 -> exp3posthoc -> exp4
--> exp5 -> audit -> audit3 -> audit4 -> toy -> voids -> loops -> report -> site, needs no GPU and no local files beyond the GitHub clone (inputs come from the pinned
-Hugging Face dataset revision). exp6sim / exp6 (steering) are postponed and not part of `all`.
-`publish-inputs` is maintainer-only (uploads the export of scripts/export_source_artifacts.py).
+-> exp5 -> audit -> audit3 -> audit4 -> toy -> voids -> loops -> science-nulls -> science-calibration
+-> science-controls -> science-cycles -> science-benchmark -> science-cohorts -> science-decisions -> science-summary
+-> report -> site -> pdf; `science` = `all` -> science-verify. Both need no GPU and no local files beyond the GitHub
+clone (inputs come from the pinned Hugging Face dataset revision). exp6sim / exp6 (steering) are postponed and not
+part of `all`. `publish-inputs` is maintainer-only (uploads the export of scripts/export_source_artifacts.py).
 """
 
 from __future__ import annotations

@@ -12,15 +12,15 @@ import math
 
 import numpy as np
 
-ARC_FULL = 0.98          # source Arc.FULL: extent fraction above which the arc is a closed circle (curves.py:62)
-SPHERE_FULL = 0.98       # source Sphere.FULL: cap fraction above which the sphere is closed (surfaces.py)
+ARC_FULL = 0.98          # reference constant for source Arc.FULL (curves.py:62); describe() emits bool `closed`
+SPHERE_FULL = 0.98       # reference constant for source Sphere.FULL (surfaces.py); describe() emits bool `closed`
 INF = float("inf")
 
 
-def _result(b0, b1, b2, dim, homotopy, margin, n_boundary=0, genus=None, manifold=True, note=""):
+def _result(b0, b1, b2, dim, homotopy, margin, n_boundary=0, genus=None, manifold=True, orientable=True, note=""):
     """Assemble the invariants; chi = b0 - b1 + b2 always (Euler-Poincare formula)."""
     return {"b0": int(b0), "b1": int(b1), "b2": int(b2), "chi": int(b0 - b1 + b2), "genus": genus,
-            "n_boundary": n_boundary, "orientable": True, "dim": dim, "manifold": manifold,
+            "n_boundary": n_boundary, "orientable": orientable, "dim": dim, "manifold": manifold,
             "homotopy": homotopy, "margin": float(margin), "note": note}
 
 
@@ -60,9 +60,14 @@ def shape_topology(family: str, params: dict) -> dict:
         return _result(k, 0, 0, 3, f"{k} points", _min_pairwise(p["centroids"]) - 4 * float(p["spread"]))
     if family == "polytope":
         # Vertex set of a polytope template (source Polytope family): V isolated points (+ small spread).
+        # Source templates include 2D planar polygons (triangle, square, pentagon) and 3D polyhedra
+        # (tetrahedron, octahedron, square_antiprism; neurogeom/shapes/pointsets.py:168-174).
         v = np.asarray(p["vertices"]).reshape(-1, 3)
-        return _result(len(v), 0, 0, 0, f"{len(v)} points", _min_pairwise(v) - 4 * float(p["spread"]),
-                       note="template surface would be a 2-sphere")
+        sub = str(p.get("subtype", ""))
+        note = ("2D planar polygon template" if sub in ("triangle", "square", "pentagon")
+                else "3D polyhedron template (convex hull boundary is a 2-sphere)" if sub
+                else "convex hull of 3D templates is a 2-sphere; 2D templates are planar polygons")
+        return _result(len(v), 0, 0, 0, f"{len(v)} points", _min_pairwise(v) - 4 * float(p["spread"]), note=note)
     if family == "line":
         # Segment: contractible curve with 2 endpoints; closing it needs its endpoints to meet.
         return _result(1, 0, 0, 1, "point", 2 * float(p["half_length"]), n_boundary=2)
@@ -75,8 +80,9 @@ def shape_topology(family: str, params: dict) -> dict:
         # Open arc: contractible; it closes when its endpoint gap 2 r sin(pi (1 - frac)) reaches 0.
         return _result(1, 0, 0, 1, "point", 2 * r * math.sin(math.pi * (1 - frac)), n_boundary=2)
     if family == "ellipse":
-        # Closed ellipse = S^1; the hole collapses when the minor axis 2b reaches 0.
-        return _result(1, 1, 0, 1, "circle", 2 * float(p["b"]))
+        # Closed ellipse = S^1; the hole collapses when the minor axis 2 * min(a, b) reaches 0.
+        minor = min(float(p["a"]), float(p["b"])) if "a" in p else float(p["b"])
+        return _result(1, 1, 0, 1, "circle", 2 * minor)
     if family == "helix":
         h, turns = float(p["pitch"]), float(p["turns"])
         m = helix_end_gap(p)             # the gap between the two ends
@@ -120,12 +126,12 @@ def shape_topology(family: str, params: dict) -> dict:
             # T^2 along C gives a cylinder whose two boundary circles go to one point, so T^2 / C is S^2 with two
             # points identified, which is homotopy equivalent to S^2 v S^1 (Hatcher 2002, Example 0.8); not a
             # manifold at the centre.
-            return _result(1, 1, 1, 2, "sphere v circle", 0.0, manifold=False)
+            return _result(1, 1, 1, 2, "sphere v circle", 0.0, manifold=False, orientable=None)
         # Spindle torus (r > R): the generating circle crosses the axis, so the image is an outer "apple" and an
         # inner "lemon", each a 2-sphere, glued at the two axis points: S^2 v S^2 v S^1, (1, 1, 2), chi = 2. By
         # Alexander duality its two bounded complementary regions are its two voids (Hatcher 2002, Cor. 3.45).
         return _result(1, 1, 2, 2, "sphere v sphere v circle (self-intersecting spindle torus)", 0.0, manifold=False,
-                       note="source caps ratio <= 0.95, so this does not occur")
+                       orientable=None, note="source caps ratio <= 0.95, so this does not occur")
     raise ValueError(f"unknown family {family!r}")
 
 

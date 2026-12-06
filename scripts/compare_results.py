@@ -33,7 +33,7 @@ def same(a, b, path="") -> list[str]:
         if len(a) != len(b):
             return [f"{path}: length {len(a)} vs {len(b)}"]
         return [d for i, (x, y) in enumerate(zip(a, b)) for d in same(x, y, f"{path}[{i}]")]
-    if isinstance(a, (int, float)) and isinstance(b, (int, float)) and not isinstance(a, bool):
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)) and not isinstance(a, bool) and not isinstance(b, bool):
         if math.isclose(float(a), float(b), rel_tol=RTOL, abs_tol=ATOL):
             return []
         return [f"{path}: {a} vs {b}"]
@@ -59,7 +59,12 @@ def compare_csv(pa: Path, pb: Path) -> list[str]:
 def main(a: str, b: str, out: str | None = None) -> int:
     ra, rb = Path(a), Path(b)
     files = sorted(p.relative_to(ra) for p in ra.rglob("*") if p.is_file() and p.name not in ("env.json", "replication.json"))
+    files_b = sorted(p.relative_to(rb) for p in rb.rglob("*") if p.is_file() and p.name not in ("env.json", "replication.json"))
+    extra = sorted(set(files_b) - set(files))
     bad = 0
+    for rel in extra:
+        print(f"EXTRA {rel}")
+        bad += 1
     for rel in files:
         pa, pb = ra / rel, rb / rel
         if not pb.exists():
@@ -70,13 +75,18 @@ def main(a: str, b: str, out: str | None = None) -> int:
             diffs = same(json.loads(pa.read_text(encoding="utf-8")), json.loads(pb.read_text(encoding="utf-8")))
         elif rel.name.endswith(".json.gz"):          # gzip headers contain a timestamp: compare the content
             import gzip
-            diffs = same(json.loads(gzip.open(pa).read()), json.loads(gzip.open(pb).read()))
+            with gzip.open(pa, "rb") as fa, gzip.open(pb, "rb") as fb:
+                diffs = same(json.loads(fa.read()), json.loads(fb.read()))
         elif rel.suffix in (".csv", ".gz") and ".csv" in rel.name:
             diffs = compare_csv(pa, pb)
-        elif rel.suffix in (".npy", ".npz"):
-            za, zb = np.load(pa), np.load(pb)
-            arrs = [(za, zb)] if rel.suffix == ".npy" else [(za[k], zb[k]) for k in za.files]
-            diffs = [] if all(np.allclose(x, y, rtol=RTOL, atol=ATOL, equal_nan=True) for x, y in arrs) else ["arrays differ"]
+        elif rel.suffix == ".npy":
+            diffs = [] if np.allclose(np.load(pa), np.load(pb), rtol=RTOL, atol=ATOL, equal_nan=True) else ["arrays differ"]
+        elif rel.suffix == ".npz":
+            with np.load(pa) as za, np.load(pb) as zb:
+                if set(za.files) != set(zb.files):
+                    diffs = [f"keys {sorted(za.files)} vs {sorted(zb.files)}"]
+                else:
+                    diffs = [] if all(np.allclose(za[k], zb[k], rtol=RTOL, atol=ATOL, equal_nan=True) for k in za.files) else ["arrays differ"]
         else:
             diffs = [] if pa.read_bytes() == pb.read_bytes() else ["bytes differ"]
         if diffs:
